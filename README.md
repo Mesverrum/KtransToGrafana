@@ -42,6 +42,11 @@ envsubst --version
 
 You'll point ktranslate at a subnet and SNMP credentials; discovery works out which credential each device uses.
 
+There are two kinds of config file, and you will touch both:
+
+- **`.env`** (repo root, copied in step 2) holds settings for the whole stack: your Grafana Cloud OTLP credentials. Optional NetBox, AWS, and Grafana API settings also go here.
+- **`groups/<name>.env`** (copied in step 3) holds SNMP settings for one set of devices: the subnet to scan (`TARGETS`) and the community or SNMPv3 credentials. Each group file becomes its own poller, so add another file for another set of devices.
+
 **1. Clone.**
 
 ```

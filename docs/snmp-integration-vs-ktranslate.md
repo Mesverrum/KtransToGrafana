@@ -13,8 +13,8 @@ For the exact OTLP-to-Prometheus rename table and Alloy OTTL rules, see [docs/al
 | Area | OOTB Grafana SNMP (`snmp_exporter`) | Ktranslate (this repo + Alloy alignment) |
 |---|---|---|
 | **Collector model** | Prometheus pull (`prometheus.exporter.snmp` + `prometheus.scrape` in Alloy) | Push over OTLP gRPC (`ktranslate` → Alloy → Grafana Cloud) |
-| **Discovery** | Target-driven (static list, file SD, or external SD like NetBox/Consul); you assign `auth` and `module` per target | Built-in CIDR subnet scanner (`make discover`) that tries candidate v2c/v3 credentials, reads `sysObjectID`, and writes `state/devices-<group>.yaml`; optional NetBox source |
-| **MIB / vendor coverage** | Generated from ASN.1 MIBs via `snmp_exporter` `generator.yml` → `snmp.yml` | Curated YAML profiles (`kentik/snmp-profiles`) matched automatically by `sysObjectID` |
+| **Discovery** | Target-driven (static list, file SD, or external SD like NetBox/Consul); you manually assign `auth` and `module` per target | Built-in CIDR subnet scanner (`make discover`) that tests candidate v2c/v3 credentials, reads `sysObjectID`, and figures out automatically which profiles to use one which hardware; optional NetBox source |
+| **MIB / vendor coverage** | Generated from ASN.1 MIBs via `snmp_exporter` `generator.yml` → `snmp.yml` only covers a couple dozen vendors in the default catalog | 204 curated YAML profiles (`kentik/snmp-profiles`) matched automatically by `sysObjectID` |
 | **Interface filtering** | Walks every row in `ifTable` / `ifXTable` by default (including admin-down and internal ports) unless filtered in `generator.yml` or `prometheus.relabel` | Profile/collector filters drop inactive or ignored interfaces before export (significantly fewer active series per device) |
 | **Computed metrics** | Raw MIB OIDs only (percentages/ratios require PromQL or recording rules) | Includes normalized/computed metrics (`snmp_CPU`, `snmp_MemoryUtilization`, `snmp_PollingHealth`, `up` from `PollingStatus`) |
 | **Counter semantics** | Device's native SNMP counter value | Per-poll delta gauge converted to cumulative in Alloy (`deltatocumulative`); resets to `0` on Alloy restart |

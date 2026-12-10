@@ -24,7 +24,7 @@ REPO = Path(__file__).resolve().parents[1]
 DASH_DIR = REPO / "dashboards"
 VIZ = "13.2.0-31575599388"
 DS = {"name": "$datasource"}
-SEL = 'tags_snmp_group=~"$snmp_group",provider=~"$provider",device_name=~"$device_name"'
+SEL = 'snmp_group=~"$snmp_group",snmp_target=~"$device_name"'
 def load_env() -> None:
     candidates = [
         REPO / ".env",
@@ -109,7 +109,7 @@ def fleet_vars() -> list[dict]:
                     "datasource": DS,
                     "spec": {
                         "qryType": 1,
-                        "query": "label_values(kentik_snmp_PollingHealth,tags_snmp_group)",
+                        "query": "label_values(snmp_PollingHealth,snmp_group)",
                         "refId": "A",
                     },
                 },
@@ -139,7 +139,7 @@ def fleet_vars() -> list[dict]:
                     "datasource": DS,
                     "spec": {
                         "qryType": 1,
-                        "query": "label_values(kentik_snmp_Uptime,provider)",
+                        "query": "label_values(sysUpTime,provider)",
                         "refId": "A",
                     },
                 },
@@ -169,7 +169,7 @@ def fleet_vars() -> list[dict]:
                     "datasource": DS,
                     "spec": {
                         "qryType": 1,
-                        "query": f'label_values(kentik_snmp_PollingHealth{{{SEL}}},device_name)',
+                        "query": f'label_values(snmp_PollingHealth{{{SEL}}},snmp_target)',
                         "refId": "A",
                     },
                 },
@@ -405,7 +405,7 @@ def dashboard(
                     "url": "",
                     "tags": ["ktranslate"],
                     "asDropdown": True,
-                    "targetBlank": True,
+                    "targetBlank": False,
                     "includeVars": True,
                     "keepTime": True,
                 }
@@ -433,30 +433,30 @@ def build_inventory() -> dict:
     p_dev = add(
         "stat",
         "Devices",
-        f"count(count by(device_name) (kentik_snmp_PollingHealth{{{SEL}}})) OR vector(0)",
+        f"count(count by(snmp_target) (snmp_PollingHealth{{{SEL}}})) OR vector(0)",
         description="Unique devices reporting SNMP polling health.",
     )
     p_models = add(
         "stat",
         "Distinct models",
-        f"count(count by(tags_kentik_model) (kentik_snmp_CPU{{{SEL}}})) OR vector(0)",
+        f"count(count by(tags_kentik_model) (snmp_CPU{{{SEL}}})) OR vector(0)",
         description="Distinct tags_kentik_model values across reporting devices.",
     )
     p_prov = add(
         "stat",
         "Distinct providers",
-        f"count(count by(provider) (kentik_snmp_CPU{{{SEL}}})) OR vector(0)",
+        f"count(count by(provider) (snmp_CPU{{{SEL}}})) OR vector(0)",
     )
     p_groups = add(
         "stat",
         "SNMP groups",
-        f"count(count by(tags_snmp_group) (kentik_snmp_CPU{{{SEL}}})) OR vector(0)",
+        f"count(count by(snmp_group) (snmp_CPU{{{SEL}}})) OR vector(0)",
     )
     p_d24 = add(
         "stat",
         "Devices Δ 24h",
-        f"(count(count by(device_name) (kentik_snmp_PollingHealth{{{SEL}}})) OR vector(0))"
-        f" - (count(count by(device_name) (kentik_snmp_PollingHealth{{{SEL}}} offset 24h)) OR vector(0))",
+        f"(count(count by(snmp_target) (snmp_PollingHealth{{{SEL}}})) OR vector(0))"
+        f" - (count(count by(snmp_target) (snmp_PollingHealth{{{SEL}}} offset 24h)) OR vector(0))",
         description="Change in reporting device count vs 24h ago.",
         instant=False,
         field_defaults={"unit": "short"},
@@ -464,19 +464,19 @@ def build_inventory() -> dict:
     p_pie_model = add(
         "piechart",
         "Devices by model",
-        f"count by(tags_kentik_model) (kentik_snmp_CPU{{{SEL}}})",
+        f"count by(tags_kentik_model) (snmp_CPU{{{SEL}}})",
         legend="{{tags_kentik_model}}",
     )
     p_pie_group = add(
         "piechart",
         "Devices by SNMP group",
-        f"count by(tags_snmp_group) (kentik_snmp_CPU{{{SEL}}})",
-        legend="{{tags_snmp_group}}",
+        f"count by(snmp_group) (snmp_CPU{{{SEL}}})",
+        legend="{{snmp_group}}",
     )
     p_bar_prov = add(
         "barchart",
         "Devices by provider",
-        f"count by(provider) (kentik_snmp_CPU{{{SEL}}})",
+        f"count by(provider) (snmp_CPU{{{SEL}}})",
         legend="{{provider}}",
     )
 
@@ -484,24 +484,24 @@ def build_inventory() -> dict:
     p_dev_tbl = add(
         "table",
         "Device inventory",
-        f"max by(device_name, tags_kentik_model, provider, tags_snmp_group) (kentik_snmp_CPU{{{SEL}}})",
-        description="One row per device from kentik_snmp_CPU labels. Click through to Device Details.",
+        f"max by(snmp_target, tags_kentik_model, provider, snmp_group) (snmp_CPU{{{SEL}}})",
+        description="One row per device from snmp_CPU labels. Click through to Device Details.",
         transforms=labels_table_transforms(
             {
-                "device_name": "Device",
+                "snmp_target": "Device",
                 "tags_kentik_model": "Model",
                 "provider": "Provider",
-                "tags_snmp_group": "SNMP group",
+                "snmp_group": "SNMP group",
             }
         ),
     )
     p_uptime = add(
         "table",
         "Uptime by device",
-        f"max by(device_name, tags_snmp_group) (kentik_snmp_Uptime{{{SEL}}})",
+        f"max by(snmp_target, snmp_group) (sysUpTime{{{SEL}}})",
         description="SNMP sysUpTime-style uptime (seconds) when exported.",
         transforms=labels_table_transforms(
-            {"device_name": "Device", "tags_snmp_group": "SNMP group", "Value": "Uptime"},
+            {"snmp_target": "Device", "snmp_group": "SNMP group", "Value": "Uptime"},
             hide=["Time", "__name__", "deployment_host", "job", "service_name", "src_addr", "provider"],
         ),
         field_defaults={"unit": "s"},
@@ -509,10 +509,10 @@ def build_inventory() -> dict:
     p_health = add(
         "table",
         "Polling health",
-        f"max by(device_name, tags_snmp_group) (kentik_snmp_PollingHealth{{{SEL}}})",
+        f"max by(snmp_target, snmp_group) (snmp_PollingHealth{{{SEL}}})",
         description="1 = Healthy. Non-1 means the poller is struggling for that device.",
         transforms=labels_table_transforms(
-            {"device_name": "Device", "tags_snmp_group": "SNMP group", "Value": "Health"},
+            {"snmp_target": "Device", "snmp_group": "SNMP group", "Value": "Health"},
         ),
     )
 
@@ -520,16 +520,16 @@ def build_inventory() -> dict:
     p_serial = add(
         "table",
         "Hardware serials (chassis / FRU)",
-        f'kentik_snmp_tmnxHwOperState{{{SEL},hw_serial!="",hw_serial!="N/A"}}',
+        f'snmp_tmnxHwOperState{{{SEL},hw_serial!="",hw_serial!="N/A"}}',
         description="Nokia TIMETRA hw_serial tags (and similar when present). Lab simulators often show placeholder serials.",
         transforms=labels_table_transforms(
             {
-                "device_name": "Device",
+                "snmp_target": "Device",
                 "hw_name": "Name",
                 "hw_class": "Class",
                 "hw_serial": "Serial",
                 "tmnxHwOperState": "Oper state",
-                "tags_snmp_group": "SNMP group",
+                "snmp_group": "SNMP group",
             }
         ),
     )
@@ -538,13 +538,13 @@ def build_inventory() -> dict:
     p_fw = add(
         "table",
         "Firmware / software versions",
-        f'count by(device_name, tags_kentik_model) ({{__name__=~"(?i)kentik_snmp_.*(firmware|software.?version|sysDescr|sysdescr).*",{SEL}}}) OR on() vector(0)',
+        f'count by(snmp_target, tags_kentik_model) ({{__name__=~"(?i)kentik_snmp_.*(firmware|software.?version|sysDescr|sysdescr).*",{SEL}}}) OR on() vector(0)',
         description=(
             "Portable probe for firmware/software/sysDescr-style metrics from snmp-profiles. "
             "Empty on estates that only export model tags (e.g. current SRL lab) — use Devices + model instead."
         ),
         transforms=labels_table_transforms(
-            {"device_name": "Device", "tags_kentik_model": "Model", "__name__": "Metric"},
+            {"snmp_target": "Device", "tags_kentik_model": "Model", "__name__": "Metric"},
         ),
     )
     p_fw_note = add(
@@ -626,75 +626,75 @@ def build_risk() -> dict:
     p_unhealthy = add(
         "stat",
         "Unhealthy pollers",
-        f"count(kentik_snmp_PollingHealth{{{SEL}}} != 1) OR vector(0)",
+        f"count(snmp_PollingHealth{{{SEL}}} != 1) OR vector(0)",
         description="Devices where PollingHealth is not Healthy (1).",
         field_defaults={"thresholds": {"mode": "absolute", "steps": [{"value": 0, "color": "green"}, {"value": 1, "color": "red"}]}},
     )
     p_hw_dev = add(
         "stat",
         "Devices with hardware issues",
-        f"count(count by(device_name) (kentik_snmp_tmnxHwOperState{{{SEL}}} != 2)) OR vector(0)",
+        f"count(count by(snmp_target) (snmp_tmnxHwOperState{{{SEL}}} != 2)) OR vector(0)",
         description="Devices with any TIMETRA chassis component not inService (2).",
     )
     p_fans = add(
         "stat",
         "Non-OK fans",
-        f"count(kentik_snmp_tmnxPhysChassisFanOperStatus{{{SEL}}} != 2) OR vector(0)",
+        f"count(snmp_tmnxPhysChassisFanOperStatus{{{SEL}}} != 2) OR vector(0)",
     )
     p_psu = add(
         "stat",
         "Non-OK power supplies",
-        f'count(kentik_snmp_tmnxPhysChassisPMOutputStatus{{{SEL}}} !~ "online|notEquipped") OR vector(0)',
+        f'count(snmp_tmnxPhysChassisPMOutputStatus{{{SEL}}} !~ "online|notEquipped") OR vector(0)',
     )
     p_if_down = add(
         "stat",
         "Interfaces down (admin-up)",
-        f'count(kentik_snmp_if_OperStatus{{{SEL},if_AdminStatus!="down"}} != 1) OR vector(0)',
+        f'count(ifOperStatus{{{SEL},if_AdminStatus!="down"}} != 1) OR vector(0)',
     )
     p_bgp_bad = add(
         "stat",
         "BGP peers not established",
-        f'count(kentik_snmp_tBgpPeerNgConnState{{{SEL},tBgpPeerNgConnState!="established"}}) OR vector(0)',
+        f'count(snmp_tBgpPeerNgConnState{{{SEL},tBgpPeerNgConnState!="established"}}) OR vector(0)',
     )
 
     p_hw_tbl = add(
         "table",
         "Non-inService hardware components",
-        f'kentik_snmp_tmnxHwOperState{{{SEL},tmnxHwOperState=~"failed|outOfService|diagnosing|resetPending|booting"}}',
+        f'snmp_tmnxHwOperState{{{SEL},tmnxHwOperState=~"failed|outOfService|diagnosing|resetPending|booting"}}',
         transforms=labels_table_transforms(
             {
-                "device_name": "Device",
+                "snmp_target": "Device",
                 "hw_name": "Name",
                 "hw_class": "Class",
                 "tmnxHwOperState": "State",
-                "tags_snmp_group": "SNMP group",
+                "snmp_group": "SNMP group",
             }
         ),
     )
     p_fan_tbl = add(
         "table",
         "Fan issues",
-        f"kentik_snmp_tmnxPhysChassisFanOperStatus{{{SEL}}} != 2",
+        f"snmp_tmnxPhysChassisFanOperStatus{{{SEL}}} != 2",
         transforms=labels_table_transforms(
             {
-                "device_name": "Device",
+                "snmp_target": "Device",
                 "tmnxPhysChassisFanOperStatus": "Fan state",
-                "tags_snmp_group": "SNMP group",
+                "snmp_group": "SNMP group",
             }
         ),
     )
     p_err = add(
         "table",
         "Top interface errors",
-        f"topk(20, sum by(device_name, if_interface_name, tags_snmp_group) "
-        f"(kentik_snmp_ifInErrors{{{SEL}}} / 60) + sum by(device_name, if_interface_name, tags_snmp_group) "
-        f"(kentik_snmp_ifOutErrors{{{SEL}}} / 60))",
-        description="In+out errors/s (ktranslate delta gauges / 60s poll).",
+        f"topk(20, sum by(snmp_target, ifName, snmp_group) "
+        f"(ifInErrors{{{SEL}}} / 60) + sum by(snmp_target, ifName, snmp_group) "
+        f"(ifOutErrors{{{SEL}}} / 60))",
+        description="In+out errors/s (cumulative counters via rate()).",
         transforms=labels_table_transforms(
             {
-                "device_name": "Device",
-                "if_interface_name": "Interface",
-                "tags_snmp_group": "SNMP group",
+                "snmp_target": "Device",
+                "ifName": "Interface",
+                "snmp_group": "SNMP group",
                 "Value": "Errors/s",
             }
         ),
@@ -702,14 +702,14 @@ def build_risk() -> dict:
     p_disc = add(
         "table",
         "Top interface discards",
-        f"topk(20, sum by(device_name, if_interface_name, tags_snmp_group) "
-        f"(kentik_snmp_ifInDiscards{{{SEL}}} / 60) + sum by(device_name, if_interface_name, tags_snmp_group) "
-        f"(kentik_snmp_ifOutDiscards{{{SEL}}} / 60))",
+        f"topk(20, sum by(snmp_target, ifName, snmp_group) "
+        f"(ifInDiscards{{{SEL}}} / 60) + sum by(snmp_target, ifName, snmp_group) "
+        f"(ifOutDiscards{{{SEL}}} / 60))",
         transforms=labels_table_transforms(
             {
-                "device_name": "Device",
-                "if_interface_name": "Interface",
-                "tags_snmp_group": "SNMP group",
+                "snmp_target": "Device",
+                "ifName": "Interface",
+                "snmp_group": "SNMP group",
                 "Value": "Discards/s",
             }
         ),
@@ -717,26 +717,26 @@ def build_risk() -> dict:
     p_bgp = add(
         "table",
         "BGP sessions not established",
-        f'kentik_snmp_tBgpPeerNgConnState{{{SEL},tBgpPeerNgConnState!="established"}}',
+        f'snmp_tBgpPeerNgConnState{{{SEL},tBgpPeerNgConnState!="established"}}',
         transforms=labels_table_transforms(
             {
-                "device_name": "Device",
+                "snmp_target": "Device",
                 "tBgpPeerNgConnState": "State",
-                "tags_snmp_group": "SNMP group",
+                "snmp_group": "SNMP group",
             }
         ),
     )
     p_down_dev = add(
         "bargauge",
         "Interfaces down by device",
-        f'count by(device_name) (kentik_snmp_if_OperStatus{{{SEL},if_AdminStatus!="down"}} != 1)',
-        legend="{{device_name}}",
+        f'count by(snmp_target) (ifOperStatus{{{SEL},if_AdminStatus!="down"}} != 1)',
+        legend="{{snmp_target}}",
     )
     p_temp = add(
         "bargauge",
         "Max temperature by device",
-        f"max by(device_name) (kentik_snmp_Temperature{{{SEL}}})",
-        legend="{{device_name}}",
+        f"max by(snmp_target) (snmp_Temperature{{{SEL}}})",
+        legend="{{snmp_target}}",
         field_defaults={"unit": "celsius"},
     )
 
@@ -813,28 +813,28 @@ def build_capacity() -> dict:
     p_cpu_avg = add(
         "stat",
         "Avg fleet CPU",
-        f"avg(max by(device_name) (kentik_snmp_CPU{{{SEL}}})) OR vector(0)",
+        f"avg(max by(snmp_target) (snmp_CPU{{{SEL}}})) OR vector(0)",
         field_defaults={"unit": "percent"},
     )
     p_mem_avg = add(
         "stat",
         "Avg fleet memory",
-        f"avg(max by(device_name) (kentik_snmp_MemoryUtilization{{{SEL}}})) OR vector(0)",
+        f"avg(max by(snmp_target) (snmp_MemoryUtilization{{{SEL}}})) OR vector(0)",
         field_defaults={"unit": "percent"},
     )
     p_traf = add(
         "stat",
         "Total fleet traffic",
-        f"sum(kentik_snmp_ifHCInOctets{{{SEL}}} * 8 / 60) + sum(kentik_snmp_ifHCOutOctets{{{SEL}}} * 8 / 60)",
-        description="Sum in+out bps (ktranslate delta gauges × 8 / 60).",
+        f"sum(ifHCInOctets{{{SEL}}} * 8 / 60) + sum(ifHCOutOctets{{{SEL}}} * 8 / 60)",
+        description="Sum in+out bps (cumulative counters via rate() × 8).",
         field_defaults={"unit": "bps"},
         instant=False,
     )
     p_wan = add(
         "stat",
         "WAN traffic",
-        f'sum(kentik_snmp_ifHCInOctets{{{SEL},if_Alias=~".*WAN.*"}} * 8 / 60) '
-        f'+ sum(kentik_snmp_ifHCOutOctets{{{SEL},if_Alias=~".*WAN.*"}} * 8 / 60)',
+        f'sum(ifHCInOctets{{{SEL},ifAlias=~".*WAN.*"}} * 8 / 60) '
+        f'+ sum(ifHCOutOctets{{{SEL},ifAlias=~".*WAN.*"}} * 8 / 60)',
         description="Interfaces with ifAlias matching .*WAN.*.",
         field_defaults={"unit": "bps"},
         instant=False,
@@ -843,8 +843,8 @@ def build_capacity() -> dict:
     p_cpu_bar = add(
         "bargauge",
         "CPU by device",
-        f"sort_desc(max by(device_name) (kentik_snmp_CPU{{{SEL}}}))",
-        legend="{{device_name}}",
+        f"sort_desc(max by(snmp_target) (snmp_CPU{{{SEL}}}))",
+        legend="{{snmp_target}}",
         field_defaults={
             "unit": "percent",
             "max": 100,
@@ -861,8 +861,8 @@ def build_capacity() -> dict:
     p_mem_bar = add(
         "bargauge",
         "Memory by device",
-        f"sort_desc(max by(device_name) (kentik_snmp_MemoryUtilization{{{SEL}}}))",
-        legend="{{device_name}}",
+        f"sort_desc(max by(snmp_target) (snmp_MemoryUtilization{{{SEL}}}))",
+        legend="{{snmp_target}}",
         field_defaults={
             "unit": "percent",
             "max": 100,
@@ -879,29 +879,29 @@ def build_capacity() -> dict:
     p_cpu_ts = add(
         "timeseries",
         "CPU — top 10 devices",
-        f"topk(10, max by(device_name) (kentik_snmp_CPU{{{SEL}}}))",
-        legend="{{device_name}}",
+        f"topk(10, max by(snmp_target) (snmp_CPU{{{SEL}}}))",
+        legend="{{snmp_target}}",
         field_defaults={"unit": "percent"},
     )
     p_mem_ts = add(
         "timeseries",
         "Memory — top 10 devices",
-        f"topk(10, max by(device_name) (kentik_snmp_MemoryUtilization{{{SEL}}}))",
-        legend="{{device_name}}",
+        f"topk(10, max by(snmp_target) (snmp_MemoryUtilization{{{SEL}}}))",
+        legend="{{snmp_target}}",
         field_defaults={"unit": "percent"},
     )
     p_util = add(
         "table",
         "Top interface utilization",
-        f"topk(20, max by(device_name, if_interface_name, tags_snmp_group) "
-        f"(kentik_snmp_IfInUtilization{{{SEL}}}) or max by(device_name, if_interface_name, tags_snmp_group) "
-        f"(kentik_snmp_IfOutUtilization{{{SEL}}}))",
+        f"topk(20, max by(snmp_target, ifName, snmp_group) "
+        f"(snmp_IfInUtilization{{{SEL}}}) or max by(snmp_target, ifName, snmp_group) "
+        f"(snmp_IfOutUtilization{{{SEL}}}))",
         description="Uses IfIn/OutUtilization when present.",
         transforms=labels_table_transforms(
             {
-                "device_name": "Device",
-                "if_interface_name": "Interface",
-                "tags_snmp_group": "SNMP group",
+                "snmp_target": "Device",
+                "ifName": "Interface",
+                "snmp_group": "SNMP group",
                 "Value": "Util %",
             }
         ),
@@ -910,14 +910,14 @@ def build_capacity() -> dict:
     p_bps = add(
         "table",
         "Top interface throughput",
-        f"topk(20, sum by(device_name, if_interface_name, tags_snmp_group) "
-        f"(kentik_snmp_ifHCInOctets{{{SEL}}} * 8 / 60) + sum by(device_name, if_interface_name, tags_snmp_group) "
-        f"(kentik_snmp_ifHCOutOctets{{{SEL}}} * 8 / 60))",
+        f"topk(20, sum by(snmp_target, ifName, snmp_group) "
+        f"(ifHCInOctets{{{SEL}}} * 8 / 60) + sum by(snmp_target, ifName, snmp_group) "
+        f"(ifHCOutOctets{{{SEL}}} * 8 / 60))",
         transforms=labels_table_transforms(
             {
-                "device_name": "Device",
-                "if_interface_name": "Interface",
-                "tags_snmp_group": "SNMP group",
+                "snmp_target": "Device",
+                "ifName": "Interface",
+                "snmp_group": "SNMP group",
                 "Value": "bps",
             }
         ),
@@ -926,24 +926,24 @@ def build_capacity() -> dict:
     p_wan_ts = add(
         "timeseries",
         "WAN traffic over time",
-        f'sum by(device_name, if_Alias) (kentik_snmp_ifHCInOctets{{{SEL},if_Alias=~".*WAN.*"}} * 8 / 60) '
-        f'+ sum by(device_name, if_Alias) (kentik_snmp_ifHCOutOctets{{{SEL},if_Alias=~".*WAN.*"}} * 8 / 60)',
-        legend="{{device_name}} {{if_Alias}}",
+        f'sum by(snmp_target, ifAlias) (ifHCInOctets{{{SEL},ifAlias=~".*WAN.*"}} * 8 / 60) '
+        f'+ sum by(snmp_target, ifAlias) (ifHCOutOctets{{{SEL},ifAlias=~".*WAN.*"}} * 8 / 60)',
+        legend="{{snmp_target}} {{ifAlias}}",
         field_defaults={"unit": "bps"},
     )
     p_wan_tbl = add(
         "table",
         "WAN interfaces",
-        f'topk(20, sum by(device_name, if_interface_name, if_Alias, tags_snmp_group) '
-        f'(kentik_snmp_ifHCInOctets{{{SEL},if_Alias=~".*WAN.*"}} * 8 / 60) + '
-        f'sum by(device_name, if_interface_name, if_Alias, tags_snmp_group) '
-        f'(kentik_snmp_ifHCOutOctets{{{SEL},if_Alias=~".*WAN.*"}} * 8 / 60))',
+        f'topk(20, sum by(snmp_target, ifName, ifAlias, snmp_group) '
+        f'(ifHCInOctets{{{SEL},ifAlias=~".*WAN.*"}} * 8 / 60) + '
+        f'sum by(snmp_target, ifName, ifAlias, snmp_group) '
+        f'(ifHCOutOctets{{{SEL},ifAlias=~".*WAN.*"}} * 8 / 60))',
         transforms=labels_table_transforms(
             {
-                "device_name": "Device",
-                "if_interface_name": "Interface",
-                "if_Alias": "Alias",
-                "tags_snmp_group": "SNMP group",
+                "snmp_target": "Device",
+                "ifName": "Interface",
+                "ifAlias": "Alias",
+                "snmp_group": "SNMP group",
                 "Value": "bps",
             }
         ),
@@ -952,9 +952,9 @@ def build_capacity() -> dict:
     p_stack = add(
         "timeseries",
         "Fleet traffic by device",
-        f"sum by(device_name) (kentik_snmp_ifHCInOctets{{{SEL}}} * 8 / 60) "
-        f"+ sum by(device_name) (kentik_snmp_ifHCOutOctets{{{SEL}}} * 8 / 60)",
-        legend="{{device_name}}",
+        f"sum by(snmp_target) (ifHCInOctets{{{SEL}}} * 8 / 60) "
+        f"+ sum by(snmp_target) (ifHCOutOctets{{{SEL}}} * 8 / 60)",
+        legend="{{snmp_target}}",
         field_defaults={"unit": "bps"},
     )
 

@@ -39,7 +39,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "count(count by(device_name) (kentik_snmp_PollingHealth{tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\"})) OR vector(0)",
+                        "expr": "count(count by(snmp_target) (snmp_PollingHealth{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})) OR vector(0)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -105,7 +105,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "count(count by(tags_kentik_model) (kentik_snmp_CPU{tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\"})) OR vector(0)",
+                        "expr": "count(count by(tags_kentik_model) (snmp_CPU{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})) OR vector(0)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -171,7 +171,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "count(count by(provider) (kentik_snmp_CPU{tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\"})) OR vector(0)",
+                        "expr": "count(count by(provider) (snmp_CPU{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})) OR vector(0)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -237,7 +237,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "count(count by(tags_snmp_group) (kentik_snmp_CPU{tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\"})) OR vector(0)",
+                        "expr": "count(count by(snmp_group) (snmp_CPU{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})) OR vector(0)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -303,7 +303,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "(count(count by(device_name) (kentik_snmp_PollingHealth{tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\"})) OR vector(0)) - (count(count by(device_name) (kentik_snmp_PollingHealth{tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\"} offset 24h)) OR vector(0))",
+                        "expr": "(count(count by(snmp_target) (snmp_PollingHealth{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})) OR vector(0)) - (count(count by(snmp_target) (snmp_PollingHealth{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"} offset 24h)) OR vector(0))",
                         "instant": false,
                         "legendFormat": "__auto",
                         "range": true
@@ -369,7 +369,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "count by(tags_kentik_model) (kentik_snmp_CPU{tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\"})",
+                        "expr": "count by(tags_kentik_model) (snmp_CPU{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})",
                         "instant": true,
                         "legendFormat": "{{tags_kentik_model}}",
                         "range": false
@@ -438,9 +438,9 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "count by(tags_snmp_group) (kentik_snmp_CPU{tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\"})",
+                        "expr": "count by(snmp_group) (snmp_CPU{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})",
                         "instant": true,
-                        "legendFormat": "{{tags_snmp_group}}",
+                        "legendFormat": "{{snmp_group}}",
                         "range": false
                       }
                     },
@@ -507,7 +507,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "count by(provider) (kentik_snmp_CPU{tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\"})",
+                        "expr": "count by(provider) (snmp_CPU{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})",
                         "instant": true,
                         "legendFormat": "{{provider}}",
                         "range": false
@@ -550,7 +550,7 @@
         "spec": {
           "id": 509,
           "title": "Device inventory",
-          "description": "One row per device from kentik_snmp_CPU labels. Click through to Device Details.",
+          "description": "One row per device from snmp_CPU labels. Click through to Device Details.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -567,7 +567,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "max by(device_name, tags_kentik_model, provider, tags_snmp_group) (kentik_snmp_CPU{tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\"})",
+                        "expr": "max by(snmp_target, tags_kentik_model, provider, snmp_group) (snmp_CPU{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -667,7 +667,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "max by(device_name, tags_snmp_group) (kentik_snmp_Uptime{tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\"})",
+                        "expr": "max by(snmp_target, snmp_group) (sysUpTime{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -767,7 +767,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "max by(device_name, tags_snmp_group) (kentik_snmp_PollingHealth{tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\"})",
+                        "expr": "max by(snmp_target, snmp_group) (snmp_PollingHealth{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -866,7 +866,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "kentik_snmp_tmnxHwOperState{tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\",hw_serial!=\"\",hw_serial!=\"N/A\"}",
+                        "expr": "snmp_tmnxHwOperState{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",hw_serial!=\"\",hw_serial!=\"N/A\"}",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -968,7 +968,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "count by(device_name, tags_kentik_model) ({__name__=~\"(?i)kentik_snmp_.*(firmware|software.?version|sysDescr|sysdescr).*\",tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\"}) OR on() vector(0)",
+                        "expr": "count by(snmp_target, tags_kentik_model) ({__name__=~\"(?i)kentik_snmp_.*(firmware|software.?version|sysDescr|sysdescr).*\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}) OR on() vector(0)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -1067,7 +1067,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "count({__name__=~\"(?i)kentik_snmp_.*(firmware|software.?version|sysDescr).*\",tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\"}) OR vector(0)",
+                        "expr": "count({__name__=~\"(?i)kentik_snmp_.*(firmware|software.?version|sysDescr).*\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}) OR vector(0)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -1460,7 +1460,7 @@
           "ktranslate"
         ],
         "asDropdown": true,
-        "targetBlank": true,
+        "targetBlank": false,
         "includeVars": true,
         "keepTime": true
       }
@@ -1531,7 +1531,7 @@
             },
             "spec": {
               "qryType": 1,
-              "query": "label_values(kentik_snmp_PollingHealth,tags_snmp_group)",
+              "query": "label_values(snmp_PollingHealth,snmp_group)",
               "refId": "A"
             }
           },
@@ -1568,7 +1568,7 @@
             },
             "spec": {
               "qryType": 1,
-              "query": "label_values(kentik_snmp_Uptime,provider)",
+              "query": "label_values(sysUpTime,provider)",
               "refId": "A"
             }
           },
@@ -1605,7 +1605,7 @@
             },
             "spec": {
               "qryType": 1,
-              "query": "label_values(kentik_snmp_PollingHealth{tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\"},device_name)",
+              "query": "label_values(snmp_PollingHealth{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"},snmp_target)",
               "refId": "A"
             }
           },

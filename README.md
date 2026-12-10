@@ -153,6 +153,7 @@ The quickstart is deliberately minimal. Deeper topics live in `docs/`:
 - **[docs/operations.md](docs/operations.md)** — permissions, memory limits, image pinning, scheduled (cron) discovery, the sflow demo overlay, tagging telemetry across multiple hosts (`KTRANS_HOST`), and the full `make` reference.
 - **[docs/kubernetes.md](docs/kubernetes.md)** — same workflow on Kubernetes (`make k8s-up`). Not a fork. **Read [k8s/LIMITATIONS.md](k8s/LIMITATIONS.md) first** (ephemeral destination IPs, devices-file state, scale-up vs wide, HA).
 - **[docs/grafana.md](docs/grafana.md)** — verification queries, flow rollups & cardinality, the official netflow-integration compatibility, and the bundled dashboards/alerts/skills.
+- **[docs/alloy-relabeling-gotchas.md](docs/alloy-relabeling-gotchas.md)** — ktranslate → `snmp_exporter` metric/label alignment contract and OTTL/OTLP gotchas for devs and LLM agents.
 - **[docs/dashboards.md](docs/dashboards.md)** — import the 00–10 set; why one Device Details board uses `has_*` hide logic; fleet Inventory / Risk / Capacity / Events / Environment / Adjacency.
 - **[troubleshooting/bring-up.md](troubleshooting/bring-up.md)** — devices YAML → local Alloy `:12346` → Grafana PromQL (empty Explore, wrong metric name, two groups, blank `KTRANS_HOST`).
 - **[troubleshooting/snmp.md](troubleshooting/snmp.md)** — `snmpwalk` from the Docker host.

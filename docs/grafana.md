@@ -2,30 +2,34 @@
 
 [← back to README](../README.md)
 
-Within a couple minutes of ktranslate polling your devices there should be data in your Grafana Cloud's default Prometheus data source. Metrics start with `kentik_snmp_*` and carry labels like `device_name` and `if_interface_name` based on the SNMP profile assigned during discovery.
+Within a couple minutes of ktranslate polling your devices there should be data in your Grafana Cloud's default Prometheus data source. `config.alloy.sample` aligns ktranslate SNMP metrics **in place** to the Grafana Cloud SNMP integration (`snmp_exporter`) contract:
 
-Each poller stamps its own `service.name` (a label identifying which collector produced the data — `ktranslate-snmp-cisco`, `ktranslate-snmp-palo`, etc. — plus a `-<host>` suffix when `KTRANS_HOST` is set). SNMP metrics also carry **`tags_snmp_group`** (from `GROUP=` in `groups/*.env` via `global.user_tags.snmp_group` in the poller config, exported through OTLP). **Use `tags_snmp_group` / `$snmp_group` to filter fleet dashboards by credential group** — it is stable across hosts. Use `service_name` or `deployment_host` when you need to distinguish collectors or hosts. Discovery containers use `ktranslate-discover-<group>` for the same reason — distinguishable in logs without polluting the poller's data. See [operations.md § Telling multiple deployments apart](operations.md#telling-multiple-deployments-apart).
+- **Standard MIB metrics** use unprefixed stock names: `up` (from `PollingStatus`), `sysUpTime` (from `Uptime`), `ifOperStatus`, `ifAdminStatus`, `ifHCInOctets`, `ifHCOutOctets`, `ifHC*Pkts`, `ifInErrors`, `ifOutErrors`, `ifInDiscards`, `ifOutDiscards`. Interface counters are converted from per-poll deltas to cumulative counters via `deltatocumulative`, so PromQL `rate(...)` works identically to `snmp_exporter`.
+- **Vendor and ktranslate-specific metrics** drop the `kentik` prefix and use `snmp_*` (`snmp_CPU`, `snmp_MemoryUtilization`, `snmp_tBgpPeerNgConnState`, `snmp_tmnxHwOperState`, etc.).
+- **Standard labels**: `job="integrations/snmp/<device>"`, `job_snmp="integrations/snmp"`, `instance="<device>"`, `snmp_target="<device>"`, `snmp_group="<group>"`, `collector="ktranslate"`, and interface labels `ifName`, `ifAlias`, `ifDescr`, `ifIndex`.
+
+> **Changed behavior:** Earlier versions emitted raw `kentik_snmp_*` delta gauges with `device_name` / `if_interface_name` / `tags_snmp_group`. We now align to existing Prometheus / Grafana Cloud SNMP integration patterns so dashboards and alerts work consistently across collectors. See [docs/alloy-relabeling-gotchas.md](alloy-relabeling-gotchas.md) for full details and OTTL/OTLP gotchas.
 
 ## Quick verification
 
-This path exports **per-metric** SNMP names over OTLP. There is **no** `kentik_snmp_DeviceMetrics` series here — that name is from Grafana Cloud AWS `integrations/snmp` dashboards. An empty DeviceMetrics query is not a collector failure.
+This path exports **per-metric** SNMP names over OTLP, aligned in Alloy. There is **no** `kentik_snmp_DeviceMetrics` series here — that name is from legacy AWS `integrations/snmp` dashboards. An empty DeviceMetrics query is not a collector failure.
 
 Open Grafana Cloud → Explore → your default Prometheus data source:
 
 ```
-count by (tags_snmp_group, device_name) (kentik_snmp_CPU)
+count by (snmp_group, snmp_target) (snmp_CPU)
 ```
 
 or:
 
 ```
-count by (tags_snmp_group, device_name) (kentik_snmp_PollingHealth)
+count by (snmp_group, snmp_target) (up{job_snmp="integrations/snmp"})
 ```
 
-You should get one row per polled device, grouped by credential group (`tags_snmp_group`). To also see which collector instance produced the data:
+You should get one row per polled device, grouped by credential group (`snmp_group`). To also see which collector produced the data:
 
 ```
-count by (tags_snmp_group, device_name, service_name) (kentik_snmp_CPU)
+count by (snmp_group, snmp_target, collector) (sysUpTime)
 ```
 
 If the table is empty after a couple minutes, walk [troubleshooting/bring-up.md](../troubleshooting/bring-up.md) (devices YAML → Alloy on `localhost:12346` → this query). Do not `GET` `GC_OTLP_URL` in a browser (404). Confirm `snmpwalk` from the Docker host ([troubleshooting/snmp.md](../troubleshooting/snmp.md)). After changing `groups/*.env`, run `make generate` and restart the affected SNMP poller so `tags_snmp_group` updates on new scrapes.

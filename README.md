@@ -2,7 +2,7 @@
 
 A quick, working example of getting your network devices monitored in [Grafana Cloud](https://grafana.com/products/cloud/) using [Ktranslate](https://github.com/kentik/ktranslate/) — no deep Linux or observability background required. Follow the quickstart below and you should have SNMP data in Grafana in about 10–15 minutes.
 
-This repo is not maintained by Kentik or Grafana — it's a demonstration of connecting the two. Config questions can be raised here; bugs/feature requests for either tool belong in their own repos. If you get stuck, check the `troubleshooting/` folder.
+This repo is not maintained by Kentik or Grafana — it's a demonstration of connecting two useful tools that complement each other. Config questions can be raised here; bugs/feature requests for either tool belong in their own repos. If you get stuck, check the `troubleshooting/` folder.  I'm pretty available to discuss this and other network observability and automation tooling questions.  You can reach out to me via marcnetterfield@yahoo.com and make sure to mention KtransToGrafana in the subject so I actually notice.
 
 ## How it works
 

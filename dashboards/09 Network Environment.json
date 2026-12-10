@@ -381,7 +381,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "count by(snmp_target, entity_name, entity_sensor_type) ({__name__=~\"(?i)kentik_snmp_.*(entSensor|dBm|optical|rxPower|txPower).*\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}) OR on() vector(0)",
+                        "expr": "count by(snmp_target, entity_name, entity_sensor_type) ({__name__=~\"(?i)snmp_.*(entSensor|dBm|optical|rxPower|txPower).*\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}) OR on() vector(0)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -481,7 +481,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "count by(snmp_target) ({__name__=~\"(?i)kentik_snmp_.*(ups|battery|runtime|charge).*\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}) OR on() vector(0)",
+                        "expr": "count by(snmp_target) ({__name__=~\"(?i)snmp_.*(ups|battery|runtime|charge).*\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}) OR on() vector(0)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -579,7 +579,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "{__name__=~\"(?i)kentik_snmp_.*(entSensorValue|Temperature|Humidity|PercentRH).*\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}",
+                        "expr": "{__name__=~\"(?i)snmp_.*(entSensorValue|Temperature|Humidity|PercentRH).*\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false

@@ -538,7 +538,7 @@ def build_inventory() -> dict:
     p_fw = add(
         "table",
         "Firmware / software versions",
-        f'count by(snmp_target, tags_kentik_model) ({{__name__=~"(?i)kentik_snmp_.*(firmware|software.?version|sysDescr|sysdescr).*",{SEL}}}) OR on() vector(0)',
+        f'count by(snmp_target, tags_kentik_model) ({{__name__=~"(?i)snmp_.*(firmware|software.?version|sysDescr|sysdescr).*",{SEL}}}) OR on() vector(0)',
         description=(
             "Portable probe for firmware/software/sysDescr-style metrics from snmp-profiles. "
             "Empty on estates that only export model tags (e.g. current SRL lab) — use Devices + model instead."
@@ -550,7 +550,7 @@ def build_inventory() -> dict:
     p_fw_note = add(
         "stat",
         "Firmware series present",
-        f'count({{__name__=~"(?i)kentik_snmp_.*(firmware|software.?version|sysDescr).*",{SEL}}}) OR vector(0)',
+        f'count({{__name__=~"(?i)snmp_.*(firmware|software.?version|sysDescr).*",{SEL}}}) OR vector(0)',
         description="Non-zero when firmware-like series exist for the current filters.",
     )
 

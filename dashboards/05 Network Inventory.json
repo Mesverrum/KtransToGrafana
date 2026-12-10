@@ -968,7 +968,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "count by(snmp_target, tags_kentik_model) ({__name__=~\"(?i)kentik_snmp_.*(firmware|software.?version|sysDescr|sysdescr).*\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}) OR on() vector(0)",
+                        "expr": "count by(snmp_target, tags_kentik_model) ({__name__=~\"(?i)snmp_.*(firmware|software.?version|sysDescr|sysdescr).*\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}) OR on() vector(0)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -1067,7 +1067,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "count({__name__=~\"(?i)kentik_snmp_.*(firmware|software.?version|sysDescr).*\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}) OR vector(0)",
+                        "expr": "count({__name__=~\"(?i)snmp_.*(firmware|software.?version|sysDescr).*\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}) OR vector(0)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false

@@ -438,7 +438,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "group by(device_name, if_Address)(last_over_time(kentik_snmp_if_OperStatus{if_Address!=\"\"}[$__range])) or label_replace(label_replace(vector(0), \"device_name\", \"__no_match__\", \"\", \"\"), \"if_Address\", \"__no_match__\", \"\", \"\")",
+                        "expr": "group by(snmp_target, if_Address)(last_over_time(ifOperStatus{if_Address!=\"\"}[$__range])) or label_replace(label_replace(vector(0), \"snmp_target\", \"__no_match__\", \"\", \"\"), \"if_Address\", \"__no_match__\", \"\", \"\")",
                         "instant": true,
                         "legendFormat": "",
                         "queryType": "instant",
@@ -461,7 +461,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expression": "SELECT A.device_name AS \"Exporter\", A.__value__ AS \"Total Bytes\", B.device_name AS \"SNMP Device\" FROM A LEFT JOIN B ON A.device_name = B.if_Address ORDER BY A.__value__ DESC LIMIT 100",
+                        "expression": "SELECT A.device_name AS \"Exporter\", A.__value__ AS \"Total Bytes\", B.snmp_target AS \"SNMP Device\" FROM A LEFT JOIN B ON A.device_name = B.if_Address ORDER BY A.__value__ DESC LIMIT 100",
                         "type": "sql"
                       }
                     },

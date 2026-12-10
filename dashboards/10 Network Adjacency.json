@@ -396,7 +396,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "count by(snmp_target) ({__name__=~\"(?i)kentik_snmp_.*(ospf|OSPF).*\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}) OR on() vector(0)",
+                        "expr": "count by(snmp_target) ({__name__=~\"(?i)snmp_.*(ospf|OSPF).*\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}) OR on() vector(0)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -494,7 +494,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "count by(snmp_target) ({__name__=~\"(?i)kentik_snmp_.*(lldp|LLDP).*\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}) OR on() vector(0)",
+                        "expr": "count by(snmp_target) ({__name__=~\"(?i)snmp_.*(lldp|LLDP).*\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}) OR on() vector(0)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -592,7 +592,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "count by(snmp_target) ({__name__=~\"(?i)kentik_snmp_.*(hsrp|vrrp|stack|virtual.?chassis|csw).*\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}) OR on() vector(0)",
+                        "expr": "count by(snmp_target) ({__name__=~\"(?i)snmp_.*(hsrp|vrrp|stack|virtual.?chassis|csw).*\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}) OR on() vector(0)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -690,7 +690,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "count by(snmp_target) ({__name__=~\"(?i)kentik_snmp_.*(wlan|wireless|aire|unifi|fortiap|wlsx).*\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}) OR on() vector(0)",
+                        "expr": "count by(snmp_target) ({__name__=~\"(?i)snmp_.*(wlan|wireless|aire|unifi|fortiap|wlsx).*\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}) OR on() vector(0)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false

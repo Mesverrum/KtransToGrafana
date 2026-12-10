@@ -1,6 +1,6 @@
 # Alloy Relabeling: Alignment Contract & Gotchas (for Devs & LLM Agents)
 
-`config.alloy.sample` aligns ktranslate's OTLP SNMP output **in place** to the Grafana Cloud SNMP integration (`snmp_exporter`) contract. This lets dashboards, alerts, and queries work consistently whether the collector is ktranslate or `snmp_exporter`, without double-billing active series.
+`config.alloy.sample` aligns ktranslate's OTLP SNMP output **in place** to the Grafana Cloud SNMP integration (`snmp_exporter`) contract. This lets dashboards, alerts, and queries work consistently whether the collector is ktranslate or `snmp_exporter`, without double-billing active series. For a higher-level comparison of discovery, filtering, MIB coverage, and available data between the two collectors, see [docs/snmp-integration-vs-ktranslate.md](snmp-integration-vs-ktranslate.md).
 
 > **Breaking change from earlier KtransToGrafana releases:** ktranslate SNMP metrics are no longer emitted as `kentik_snmp_*` gauges with `device_name` / `if_interface_name` and `* 8 / 60` math. They are aligned in Alloy to existing Prometheus / Grafana Cloud SNMP patterns (cumulative counters with `rate()`, `snmp_target` / `instance` / `job`, `ifName` / `ifAlias` / `ifDescr` / `ifIndex`, and `snmp_*` for vendor metrics).
 

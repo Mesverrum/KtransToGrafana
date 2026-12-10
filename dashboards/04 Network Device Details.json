@@ -28418,7 +28418,7 @@
           "ktranslate"
         ],
         "asDropdown": true,
-        "targetBlank": false,
+        "targetBlank": true,
         "includeVars": true,
         "keepTime": true
       }

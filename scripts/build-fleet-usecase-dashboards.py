@@ -405,7 +405,7 @@ def dashboard(
                     "url": "",
                     "tags": ["ktranslate"],
                     "asDropdown": True,
-                    "targetBlank": False,
+                    "targetBlank": True,
                     "includeVars": True,
                     "keepTime": True,
                 }

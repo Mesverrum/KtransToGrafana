@@ -42,7 +42,7 @@
       }
     ],
     "cursorSync": "Off",
-    "description": "Per-device drill-down view. Select a single device to inspect CPU, memory, uptime, and per-interface traffic, errors, and packet stats.\n\nNetwork lab dashboard (04). Interface bps uses ktranslate delta gauges: `(octets) * 8 / 60`.",
+    "description": "Per-device drill-down view. Select a single device to inspect CPU, memory, uptime, and per-interface traffic, errors, and packet stats.\n\nNetwork lab dashboard (04). Aligned in Alloy to snmp_exporter contract: standard MIBs unprefixed (`ifHC*`, `ifOperStatus`, `sysUpTime`, `up`), vendor metrics `snmp_*`, cumulative counters via `rate()`.",
     "editable": true,
     "elements": {
       "panel-100": {
@@ -68,7 +68,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by(device_name)(kentik_snmp_PollingStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"})",
+                        "expr": "max by(snmp_target)(up{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})",
                         "instant": true,
                         "legendFormat": "",
                         "queryType": "instant",
@@ -172,7 +172,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by(device_name)(kentik_snmp_procNum{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"})",
+                        "expr": "max by(snmp_target)(snmp_procNum{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})",
                         "instant": true,
                         "legendFormat": "",
                         "queryType": "instant",
@@ -261,7 +261,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by(cpu_core)(kentik_snmp_multiProcUserTime{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"})",
+                        "expr": "max by(cpu_core)(snmp_multiProcUserTime{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})",
                         "instant": false,
                         "legendFormat": "User \u2013 {{cpu_core}}",
                         "queryType": "range",
@@ -284,7 +284,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by(cpu_core)(kentik_snmp_multiProcSystemTime{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"})",
+                        "expr": "max by(cpu_core)(snmp_multiProcSystemTime{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})",
                         "instant": false,
                         "legendFormat": "System \u2013 {{cpu_core}}",
                         "queryType": "range",
@@ -307,7 +307,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by(cpu_core)(kentik_snmp_multiProcIdleTime{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"})",
+                        "expr": "max by(cpu_core)(snmp_multiProcIdleTime{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})",
                         "instant": false,
                         "legendFormat": "Idle \u2013 {{cpu_core}}",
                         "queryType": "range",
@@ -418,7 +418,7 @@
         "spec": {
           "id": 104,
           "title": "Memory Used vs Free Over Time",
-          "description": "Memory used and free over time (kentik_snmp_MemoryUsed / MemoryFree, converted from KB to bytes).",
+          "description": "Memory used and free over time (snmp_MemoryUsed / MemoryFree, converted from KB to bytes).",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -436,7 +436,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by(device_name)(kentik_snmp_MemoryUsed{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}) * 1024",
+                        "expr": "max by(snmp_target)(snmp_MemoryUsed{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}) * 1024",
                         "instant": false,
                         "legendFormat": "Used",
                         "queryType": "range",
@@ -459,7 +459,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by(device_name)(kentik_snmp_MemoryFree{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}) * 1024",
+                        "expr": "max by(snmp_target)(snmp_MemoryFree{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}) * 1024",
                         "instant": false,
                         "legendFormat": "Free",
                         "queryType": "range",
@@ -587,7 +587,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by(device_name)(kentik_snmp_fwNumConn{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"})",
+                        "expr": "max by(snmp_target)(snmp_fwNumConn{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})",
                         "instant": true,
                         "legendFormat": "",
                         "queryType": "instant",
@@ -679,7 +679,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by(device_name)(kentik_snmp_fwNumConn{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"})",
+                        "expr": "max by(snmp_target)(snmp_fwNumConn{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})",
                         "instant": false,
                         "legendFormat": "Active",
                         "queryType": "range",
@@ -702,7 +702,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by(device_name)(kentik_snmp_fwPeakNumConn{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"})",
+                        "expr": "max by(snmp_target)(snmp_fwPeakNumConn{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})",
                         "instant": false,
                         "legendFormat": "Peak",
                         "queryType": "range",
@@ -830,7 +830,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by(device_name)(rate(kentik_snmp_fwAccepted{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}[$__rate_interval]))",
+                        "expr": "max by(snmp_target)(rate(snmp_fwAccepted{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}[$__rate_interval]))",
                         "instant": false,
                         "legendFormat": "Accepted",
                         "queryType": "range",
@@ -853,7 +853,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by(device_name)(rate(kentik_snmp_fwDropped{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}[$__rate_interval]))",
+                        "expr": "max by(snmp_target)(rate(snmp_fwDropped{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}[$__rate_interval]))",
                         "instant": false,
                         "legendFormat": "Dropped",
                         "queryType": "range",
@@ -876,7 +876,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by(device_name)(rate(kentik_snmp_fwRejected{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}[$__rate_interval]))",
+                        "expr": "max by(snmp_target)(rate(snmp_fwRejected{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}[$__rate_interval]))",
                         "instant": false,
                         "legendFormat": "Rejected",
                         "queryType": "range",
@@ -1004,9 +1004,9 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "clamp_max(\n  topk(25,\n    max by(if_interface_name) (\n      (kentik_snmp_ifHCInOctets{snmp_group=~\"$snmp_group\",device_name=~\"$instance\",if_interface_name=~\"$interface_name\"})\n    ) * 8 / 60\n  ),\n  100e9\n)",
+                        "expr": "clamp_max(\n  topk(25,\n    max by(ifName) (\n      rate(ifHCInOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\",ifName=~\"$interface_name\"}[$__rate_interval])\n    ) * 8\n  ),\n  100e9\n)",
                         "instant": false,
-                        "legendFormat": "{{if_interface_name}}",
+                        "legendFormat": "{{ifName}}",
                         "queryType": "range",
                         "range": true
                       }
@@ -1128,9 +1128,9 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "clamp_max(\n  topk(25,\n    max by(if_interface_name) (\n      (kentik_snmp_ifHCOutOctets{snmp_group=~\"$snmp_group\",device_name=~\"$instance\",if_interface_name=~\"$interface_name\"})\n    ) * 8 / 60\n  ),\n  100e9\n)",
+                        "expr": "clamp_max(\n  topk(25,\n    max by(ifName) (\n      rate(ifHCOutOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\",ifName=~\"$interface_name\"}[$__rate_interval])\n    ) * 8\n  ),\n  100e9\n)",
                         "instant": false,
-                        "legendFormat": "{{if_interface_name}}",
+                        "legendFormat": "{{ifName}}",
                         "queryType": "range",
                         "range": true
                       }
@@ -1252,9 +1252,9 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "topk(25,\n  max by(if_interface_name) (\n    (kentik_snmp_ifInErrors{snmp_group=~\"$snmp_group\",device_name=~\"$instance\",if_interface_name=~\"$interface_name\"}) / 60\n  )\n)",
+                        "expr": "topk(25,\n  max by(ifName) (\n    rate(ifInErrors{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\",ifName=~\"$interface_name\"}[$__rate_interval])\n  )\n)",
                         "instant": false,
-                        "legendFormat": "{{if_interface_name}}",
+                        "legendFormat": "{{ifName}}",
                         "queryType": "range",
                         "range": true
                       }
@@ -1376,9 +1376,9 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "topk(25,\n  max by(if_interface_name) (\n    (kentik_snmp_ifOutErrors{snmp_group=~\"$snmp_group\",device_name=~\"$instance\",if_interface_name=~\"$interface_name\"}) / 60\n  )\n)",
+                        "expr": "topk(25,\n  max by(ifName) (\n    rate(ifOutErrors{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\",ifName=~\"$interface_name\"}[$__rate_interval])\n  )\n)",
                         "instant": false,
-                        "legendFormat": "{{if_interface_name}}",
+                        "legendFormat": "{{ifName}}",
                         "queryType": "range",
                         "range": true
                       }
@@ -1500,9 +1500,9 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "topk(25,\n  (\n  max by(if_interface_name) (\n    kentik_snmp_ifInDiscards{snmp_group=~\"$snmp_group\",device_name=~\"$instance\",if_interface_name=~\"$interface_name\"}\n  )\n  ) > 0\n)",
+                        "expr": "topk(25,\n  (\n  max by(ifName) (\n    ifInDiscards{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\",ifName=~\"$interface_name\"}\n  )\n  ) > 0\n)",
                         "instant": false,
-                        "legendFormat": "{{if_interface_name}} discards",
+                        "legendFormat": "{{ifName}} discards",
                         "queryType": "range",
                         "range": true
                       }
@@ -1523,9 +1523,9 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "topk(25,\n  sum by(if_interface_name) (\n    kentik_snmp_ifInUnknownProtos{snmp_group=~\"$snmp_group\",device_name=~\"$instance\",if_interface_name=~\"$interface_name\"}\n  ) > 0\n)",
+                        "expr": "topk(25,\n  sum by(ifName) (\n    snmp_ifInUnknownProtos{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\",ifName=~\"$interface_name\"}\n  ) > 0\n)",
                         "instant": false,
-                        "legendFormat": "{{if_interface_name}} unknown proto",
+                        "legendFormat": "{{ifName}} unknown proto",
                         "queryType": "range",
                         "range": true
                       }
@@ -1648,9 +1648,9 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "topk(25,\n  (\n  max by(if_interface_name) (\n    kentik_snmp_ifOutDiscards{snmp_group=~\"$snmp_group\",device_name=~\"$instance\",if_interface_name=~\"$interface_name\"}\n  )\n  ) > 0\n)",
+                        "expr": "topk(25,\n  (\n  max by(ifName) (\n    ifOutDiscards{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\",ifName=~\"$interface_name\"}\n  )\n  ) > 0\n)",
                         "instant": false,
-                        "legendFormat": "{{if_interface_name}}",
+                        "legendFormat": "{{ifName}}",
                         "queryType": "range",
                         "range": true
                       }
@@ -1772,9 +1772,9 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "topk(25,\n  (\n  max by(if_interface_name) (\n    kentik_snmp_ifHCInUcastPkts{snmp_group=~\"$snmp_group\",device_name=~\"$instance\",if_interface_name=~\"$interface_name\"}\n  )\n  ) > 0\n)",
+                        "expr": "topk(25,\n  (\n  max by(ifName) (\n    rate(ifHCInUcastPkts{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\",ifName=~\"$interface_name\"}[$__rate_interval])\n  )\n  ) > 0\n)",
                         "instant": false,
-                        "legendFormat": "{{if_interface_name}}",
+                        "legendFormat": "{{ifName}}",
                         "queryType": "range",
                         "range": true
                       }
@@ -1896,9 +1896,9 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "topk(25,\n  (\n  max by(if_interface_name) (\n    kentik_snmp_ifHCInBroadcastPkts{snmp_group=~\"$snmp_group\",device_name=~\"$instance\",if_interface_name=~\"$interface_name\"}\n  )\n  ) > 0\n)",
+                        "expr": "topk(25,\n  (\n  max by(ifName) (\n    rate(ifHCInBroadcastPkts{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\",ifName=~\"$interface_name\"}[$__rate_interval])\n  )\n  ) > 0\n)",
                         "instant": false,
-                        "legendFormat": "{{if_interface_name}}",
+                        "legendFormat": "{{ifName}}",
                         "queryType": "range",
                         "range": true
                       }
@@ -2021,9 +2021,9 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "topk(25,\n  (\n  max by(if_interface_name) (\n    kentik_snmp_ifHCInMulticastPkts{snmp_group=~\"$snmp_group\",device_name=~\"$instance\",if_interface_name=~\"$interface_name\"}\n  )\n  ) > 0\n)",
+                        "expr": "topk(25,\n  (\n  max by(ifName) (\n    rate(ifHCInMulticastPkts{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\",ifName=~\"$interface_name\"}[$__rate_interval])\n  )\n  ) > 0\n)",
                         "instant": false,
-                        "legendFormat": "{{if_interface_name}}",
+                        "legendFormat": "{{ifName}}",
                         "queryType": "range",
                         "range": true
                       }
@@ -2146,9 +2146,9 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "topk(25,\n  (\n  max by(if_interface_name) (\n    kentik_snmp_ifHCOutUcastPkts{snmp_group=~\"$snmp_group\",device_name=~\"$instance\",if_interface_name=~\"$interface_name\"}\n  )\n  ) > 0\n)",
+                        "expr": "topk(25,\n  (\n  max by(ifName) (\n    rate(ifHCOutUcastPkts{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\",ifName=~\"$interface_name\"}[$__rate_interval])\n  )\n  ) > 0\n)",
                         "instant": false,
-                        "legendFormat": "{{if_interface_name}}",
+                        "legendFormat": "{{ifName}}",
                         "queryType": "range",
                         "range": true
                       }
@@ -2270,9 +2270,9 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "topk(25,\n  (\n  max by(if_interface_name) (\n    kentik_snmp_ifHCOutBroadcastPkts{snmp_group=~\"$snmp_group\",device_name=~\"$instance\",if_interface_name=~\"$interface_name\"}\n  )\n  ) > 0\n)",
+                        "expr": "topk(25,\n  (\n  max by(ifName) (\n    rate(ifHCOutBroadcastPkts{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\",ifName=~\"$interface_name\"}[$__rate_interval])\n  )\n  ) > 0\n)",
                         "instant": false,
-                        "legendFormat": "{{if_interface_name}}",
+                        "legendFormat": "{{ifName}}",
                         "queryType": "range",
                         "range": true
                       }
@@ -2394,9 +2394,9 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "topk(25,\n  (\n  max by(if_interface_name) (\n    kentik_snmp_ifHCOutMulticastPkts{snmp_group=~\"$snmp_group\",device_name=~\"$instance\",if_interface_name=~\"$interface_name\"}\n  )\n  ) > 0\n)",
+                        "expr": "topk(25,\n  (\n  max by(ifName) (\n    rate(ifHCOutMulticastPkts{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\",ifName=~\"$interface_name\"}[$__rate_interval])\n  )\n  ) > 0\n)",
                         "instant": false,
-                        "legendFormat": "{{if_interface_name}}",
+                        "legendFormat": "{{ifName}}",
                         "queryType": "range",
                         "range": true
                       }
@@ -2518,7 +2518,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "count by(entity_sensor_type) (kentik_snmp_entSensorValue{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"})",
+                        "expr": "count by(entity_sensor_type) (snmp_entSensorValue{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})",
                         "instant": true,
                         "legendFormat": "{{entity_sensor_type}}",
                         "queryType": "instant",
@@ -2602,7 +2602,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "count(kentik_snmp_entity_sensor_status{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"})",
+                        "expr": "count(snmp_entity_sensor_status{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})",
                         "instant": true,
                         "legendFormat": "Total",
                         "queryType": "instant",
@@ -2687,7 +2687,7 @@
                       "spec": {
                         "app": "grafana-assistant-app",
                         "editorMode": "code",
-                        "expr": "count(kentik_snmp_entity_sensor_status{snmp_group=~\"$snmp_group\",device_name=~\"$instance\", entity_sensor_status!=\"ok\"}) or vector(0)",
+                        "expr": "count(snmp_entity_sensor_status{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", entity_sensor_status!=\"ok\"}) or vector(0)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "Non-OK",
@@ -2776,7 +2776,7 @@
                       "spec": {
                         "app": "grafana-assistant-app",
                         "editorMode": "code",
-                        "expr": "kentik_snmp_entity_sensor_status{snmp_group=~\"$snmp_group\",device_name=~\"$instance\",entity_sensor_type=\"other\",entity_name!=\"\"}",
+                        "expr": "snmp_entity_sensor_status{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\",entity_sensor_type=\"other\",entity_name!=\"\"}",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -2936,7 +2936,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "kentik_snmp_entity_sensor_status{snmp_group=~\"$snmp_group\",device_name=~\"$instance\",entity_sensor_type=\"unknown\",entity_name!=\"\"}",
+                        "expr": "snmp_entity_sensor_status{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\",entity_sensor_type=\"unknown\",entity_name!=\"\"}",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -3100,7 +3100,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "kentik_snmp_entity_sensor_status{snmp_group=~\"$snmp_group\",device_name=~\"$instance\",entity_sensor_type=\"voltsAC\",entity_name!=\"\"}",
+                        "expr": "snmp_entity_sensor_status{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\",entity_sensor_type=\"voltsAC\",entity_name!=\"\"}",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -3246,7 +3246,7 @@
         "spec": {
           "id": 179,
           "title": "Volts",
-          "description": "Voltage sensor readings from ENTITY-SENSOR-MIB (kentik_snmp_entSensorValue, type: voltsAC/voltsDC). Multiple sensors may appear per device.",
+          "description": "Voltage sensor readings from ENTITY-SENSOR-MIB (snmp_entSensorValue, type: voltsAC/voltsDC). Multiple sensors may appear per device.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -3265,7 +3265,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "kentik_snmp_entity_sensor_status{snmp_group=~\"$snmp_group\",device_name=~\"$instance\",entity_sensor_type=\"voltsDC\",entity_name!=\"\"}",
+                        "expr": "snmp_entity_sensor_status{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\",entity_sensor_type=\"voltsDC\",entity_name!=\"\"}",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -3416,7 +3416,7 @@
         "spec": {
           "id": 180,
           "title": "Amps",
-          "description": "Current (amperes) sensor readings from ENTITY-SENSOR-MIB (kentik_snmp_entSensorValue, type: amperes). Not all devices report current sensors.",
+          "description": "Current (amperes) sensor readings from ENTITY-SENSOR-MIB (snmp_entSensorValue, type: amperes). Not all devices report current sensors.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -3435,7 +3435,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "kentik_snmp_entity_sensor_status{snmp_group=~\"$snmp_group\",device_name=~\"$instance\",entity_sensor_type=\"amperes\",entity_name!=\"\"}",
+                        "expr": "snmp_entity_sensor_status{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\",entity_sensor_type=\"amperes\",entity_name!=\"\"}",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -3604,7 +3604,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "kentik_snmp_entity_sensor_status{snmp_group=~\"$snmp_group\",device_name=~\"$instance\",entity_sensor_type=\"watts\",entity_name!=\"\"}",
+                        "expr": "snmp_entity_sensor_status{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\",entity_sensor_type=\"watts\",entity_name!=\"\"}",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -3768,7 +3768,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "kentik_snmp_entity_sensor_status{snmp_group=~\"$snmp_group\",device_name=~\"$instance\",entity_sensor_type=\"hertz\",entity_name!=\"\"}",
+                        "expr": "snmp_entity_sensor_status{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\",entity_sensor_type=\"hertz\",entity_name!=\"\"}",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -3914,7 +3914,7 @@
         "spec": {
           "id": 183,
           "title": "Temperature Sensor Data",
-          "description": "Temperature sensor readings in Celsius from ENTITY-SENSOR-MIB (kentik_snmp_entSensorValue). Values above vendor thresholds indicate cooling issues.",
+          "description": "Temperature sensor readings in Celsius from ENTITY-SENSOR-MIB (snmp_entSensorValue). Values above vendor thresholds indicate cooling issues.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -3933,7 +3933,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "kentik_snmp_entity_sensor_status{snmp_group=~\"$snmp_group\",device_name=~\"$instance\",entity_sensor_type=\"celsius\",entity_name!=\"\"}",
+                        "expr": "snmp_entity_sensor_status{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\",entity_sensor_type=\"celsius\",entity_name!=\"\"}",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -4096,7 +4096,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "kentik_snmp_entity_sensor_status{snmp_group=~\"$snmp_group\",device_name=~\"$instance\",entity_sensor_type=\"percentRH\",entity_name!=\"\"}",
+                        "expr": "snmp_entity_sensor_status{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\",entity_sensor_type=\"percentRH\",entity_name!=\"\"}",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -4260,7 +4260,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "kentik_snmp_entity_sensor_status{snmp_group=~\"$snmp_group\",device_name=~\"$instance\",entity_sensor_type=\"rpm\",entity_name!=\"\"}",
+                        "expr": "snmp_entity_sensor_status{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\",entity_sensor_type=\"rpm\",entity_name!=\"\"}",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -4424,7 +4424,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "kentik_snmp_entity_sensor_status{snmp_group=~\"$snmp_group\",device_name=~\"$instance\",entity_sensor_type=\"cmm\",entity_name!=\"\"}",
+                        "expr": "snmp_entity_sensor_status{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\",entity_sensor_type=\"cmm\",entity_name!=\"\"}",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -4570,7 +4570,7 @@
         "spec": {
           "id": 187,
           "title": "Truth Value",
-          "description": "Boolean truth-value sensor readings from ENTITY-SENSOR-MIB (kentik_snmp_entSensorValue, type: truthValue). Typically indicates fault or alarm conditions.",
+          "description": "Boolean truth-value sensor readings from ENTITY-SENSOR-MIB (snmp_entSensorValue, type: truthValue). Typically indicates fault or alarm conditions.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -4589,7 +4589,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "kentik_snmp_entity_sensor_status{snmp_group=~\"$snmp_group\",device_name=~\"$instance\",entity_sensor_type=\"truthvalue\",entity_name!=\"\"}",
+                        "expr": "snmp_entity_sensor_status{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\",entity_sensor_type=\"truthvalue\",entity_name!=\"\"}",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -4752,7 +4752,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "kentik_snmp_entity_sensor_status{snmp_group=~\"$snmp_group\",device_name=~\"$instance\",entity_sensor_type=\"specialEnum\",entity_name!=\"\"}",
+                        "expr": "snmp_entity_sensor_status{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\",entity_sensor_type=\"specialEnum\",entity_name!=\"\"}",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -4898,7 +4898,7 @@
         "spec": {
           "id": 189,
           "title": "dBm",
-          "description": "Optical signal power in dBm from ENTITY-SENSOR-MIB (kentik_snmp_entSensorValue, type: dBm). Low or very negative values indicate signal loss on optical interfaces.",
+          "description": "Optical signal power in dBm from ENTITY-SENSOR-MIB (snmp_entSensorValue, type: dBm). Low or very negative values indicate signal loss on optical interfaces.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -4917,7 +4917,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "kentik_snmp_entity_sensor_status{snmp_group=~\"$snmp_group\",device_name=~\"$instance\",entity_sensor_type=\"dBm\",entity_name!=\"\"}",
+                        "expr": "snmp_entity_sensor_status{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\",entity_sensor_type=\"dBm\",entity_name!=\"\"}",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -5080,7 +5080,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "kentik_snmp_cefcFanTrayOperStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}",
+                        "expr": "snmp_cefcFanTrayOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "",
@@ -5249,7 +5249,7 @@
                       "spec": {
                         "app": "grafana-assistant-app",
                         "editorMode": "code",
-                        "expr": "kentik_snmp_cefcModuleOperStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}",
+                        "expr": "snmp_cefcModuleOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "",
@@ -5450,7 +5450,7 @@
                       "spec": {
                         "app": "grafana-assistant-app",
                         "editorMode": "builder",
-                        "expr": "kentik_snmp_redundancy_oper_mode{snmp_group=~\"$snmp_group\",device_name=~\"$instance\", entity_name=~\".+\"}",
+                        "expr": "snmp_redundancy_oper_mode{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", entity_name=~\".+\"}",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{entity_name}}",
@@ -5620,7 +5620,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "count(max by(if_interface_name)(kentik_snmp_if_OperStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\",if_interface_name=~\"$interface_name\",if_AdminStatus!=\"down\"}))",
+                        "expr": "count(max by(ifName)(ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\",ifName=~\"$interface_name\",if_AdminStatus!=\"down\"}))",
                         "instant": true,
                         "legendFormat": "Polled",
                         "queryType": "instant",
@@ -5643,7 +5643,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "count(max by(if_interface_name)(kentik_snmp_if_OperStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\",if_interface_name=~\"$interface_name\",if_AdminStatus!=\"down\"}) == 1)",
+                        "expr": "count(max by(ifName)(ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\",ifName=~\"$interface_name\",if_AdminStatus!=\"down\"}) == 1)",
                         "instant": true,
                         "legendFormat": "Oper Up",
                         "queryType": "instant",
@@ -5666,7 +5666,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "count(max by(if_interface_name)(kentik_snmp_if_OperStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\",if_interface_name=~\"$interface_name\",if_AdminStatus!=\"down\"}) == 2)",
+                        "expr": "count(max by(ifName)(ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\",ifName=~\"$interface_name\",if_AdminStatus!=\"down\"}) == 2)",
                         "instant": true,
                         "legendFormat": "Oper Down",
                         "queryType": "instant",
@@ -5773,7 +5773,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "count(max by(if_interface_name)(kentik_snmp_if_OperStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\",if_interface_name=~\"$interface_name\",if_AdminStatus!=\"down\"})) - (count(max by(if_interface_name)(kentik_snmp_if_OperStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\",if_interface_name=~\"$interface_name\",if_AdminStatus!=\"down\"} offset 24h)) or count(max by(if_interface_name)(kentik_snmp_if_OperStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\",if_interface_name=~\"$interface_name\",if_AdminStatus!=\"down\"})))",
+                        "expr": "count(max by(ifName)(ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\",ifName=~\"$interface_name\",if_AdminStatus!=\"down\"})) - (count(max by(ifName)(ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\",ifName=~\"$interface_name\",if_AdminStatus!=\"down\"} offset 24h)) or count(max by(ifName)(ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\",ifName=~\"$interface_name\",if_AdminStatus!=\"down\"})))",
                         "instant": true,
                         "legendFormat": "\u0394 Polled",
                         "queryType": "instant",
@@ -5796,7 +5796,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "count(kentik_snmp_if_OperStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\",if_interface_name=~\"$interface_name\",if_AdminStatus!=\"down\"} == 1) - (count(kentik_snmp_if_OperStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\",if_interface_name=~\"$interface_name\",if_AdminStatus!=\"down\"} offset 24h == 1) or count(kentik_snmp_if_OperStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\",if_interface_name=~\"$interface_name\",if_AdminStatus!=\"down\"} == 1))",
+                        "expr": "count(ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\",ifName=~\"$interface_name\",if_AdminStatus!=\"down\"} == 1) - (count(ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\",ifName=~\"$interface_name\",if_AdminStatus!=\"down\"} offset 24h == 1) or count(ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\",ifName=~\"$interface_name\",if_AdminStatus!=\"down\"} == 1))",
                         "instant": true,
                         "legendFormat": "\u0394 Oper Up",
                         "queryType": "instant",
@@ -5819,7 +5819,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "count(kentik_snmp_if_OperStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\",if_interface_name=~\"$interface_name\",if_AdminStatus!=\"down\"} == 2) - (count(kentik_snmp_if_OperStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\",if_interface_name=~\"$interface_name\",if_AdminStatus!=\"down\"} offset 24h == 2) or count(kentik_snmp_if_OperStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\",if_interface_name=~\"$interface_name\",if_AdminStatus!=\"down\"} == 2))",
+                        "expr": "count(ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\",ifName=~\"$interface_name\",if_AdminStatus!=\"down\"} == 2) - (count(ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\",ifName=~\"$interface_name\",if_AdminStatus!=\"down\"} offset 24h == 2) or count(ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\",ifName=~\"$interface_name\",if_AdminStatus!=\"down\"} == 2))",
                         "instant": true,
                         "legendFormat": "\u0394 Oper Down",
                         "queryType": "instant",
@@ -5938,7 +5938,7 @@
                         "app": "grafana-assistant-app",
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "kentik_snmp_entSensorValue{snmp_group=~\"$snmp_group\",device_name=~\"$instance\",entity_name!=\"\"}",
+                        "expr": "snmp_entSensorValue{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\",entity_name!=\"\"}",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -6062,7 +6062,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "kentik_snmp_rttMonLatestRttOperCompletionTime{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"} or label_replace(label_replace(label_replace(label_replace(label_replace(vector(0), \"device_name\", \"__no_ipsla__\", \"\", \"\"), \"Index\", \"__no_ipsla__\", \"\", \"\"), \"rtt_operation_type\", \"\u2014\", \"\", \"\"), \"rtt_echo_source_address\", \"\u2014\", \"\", \"\"), \"rtt_echo_target_ip\", \"\u2014\", \"\", \"\")",
+                        "expr": "snmp_rttMonLatestRttOperCompletionTime{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"} or label_replace(label_replace(label_replace(label_replace(label_replace(vector(0), \"snmp_target\", \"__no_ipsla__\", \"\", \"\"), \"Index\", \"__no_ipsla__\", \"\", \"\"), \"rtt_operation_type\", \"\u2014\", \"\", \"\"), \"rtt_echo_source_address\", \"\u2014\", \"\", \"\"), \"rtt_echo_target_ip\", \"\u2014\", \"\", \"\")",
                         "instant": true,
                         "queryType": "instant",
                         "range": false
@@ -6445,7 +6445,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "count by(mib_name, mib_table) ({device_name=~\"$instance\"})",
+                        "expr": "count by(mib_name, mib_table) ({snmp_target=~\"$instance\"})",
                         "instant": true,
                         "legendFormat": "",
                         "queryType": "instant",
@@ -6553,7 +6553,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "min by (device_name) (time() - max_over_time(timestamp(kentik_ping_AvgRttMs{device_name=~\"$instance\"})[24h:1m]))",
+                        "expr": "min by (snmp_target) (time() - max_over_time(timestamp(kentik_ping_AvgRttMs{snmp_target=~\"$instance\"})[24h:1m]))",
                         "instant": true,
                         "legendFormat": "Ping Age",
                         "queryType": "instant",
@@ -6576,7 +6576,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "min by (device_name) (time() - max_over_time(timestamp(kentik_snmp_Uptime{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"})[24h:1m]))",
+                        "expr": "min by (snmp_target) (time() - max_over_time(timestamp(sysUpTime{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})[24h:1m]))",
                         "instant": true,
                         "legendFormat": "SNMP Age",
                         "queryType": "instant",
@@ -6668,7 +6668,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "count by(poll_duration_sec) ({device_name=~\"$instance\", poll_duration_sec!=\"\"})",
+                        "expr": "count by(poll_duration_sec) ({snmp_target=~\"$instance\", poll_duration_sec!=\"\"})",
                         "instant": true,
                         "legendFormat": "{{poll_duration_sec}}s",
                         "queryType": "instant",
@@ -6753,9 +6753,9 @@
                       "spec": {
                         "app": "grafana-assistant-app",
                         "editorMode": "code",
-                        "expr": "max by (device_name) (\n  kentik_snmp_PollingHealth{snmp_group=~\"$snmp_group\",device_name=~\"$instance\", PollingHealth=\"GOOD\"} * 1\n  or\n  kentik_snmp_PollingHealth{snmp_group=~\"$snmp_group\",device_name=~\"$instance\", PollingHealth=\"BAD\"} * 0\n)",
+                        "expr": "max by (snmp_target) (\n  snmp_PollingHealth{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", PollingHealth=\"GOOD\"} * 1\n  or\n  snmp_PollingHealth{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", PollingHealth=\"BAD\"} * 0\n)",
                         "instant": false,
-                        "legendFormat": "{{device_name}}",
+                        "legendFormat": "{{snmp_target}}",
                         "queryType": "range",
                         "range": true
                       }
@@ -6853,7 +6853,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "count({device_name=~\"$instance\"})",
+                        "expr": "count({snmp_target=~\"$instance\"})",
                         "instant": true,
                         "legendFormat": "Series",
                         "queryType": "instant",
@@ -6938,9 +6938,9 @@
                       "spec": {
                         "app": "grafana-assistant-app",
                         "editorMode": "code",
-                        "expr": "max by (device_name) (\n  kentik_snmp_PollingHealth{snmp_group=~\"$snmp_group\",device_name=~\"$instance\", PollingHealth=\"GOOD\"} * 1\n  or\n  kentik_snmp_PollingHealth{snmp_group=~\"$snmp_group\",device_name=~\"$instance\", PollingHealth=\"BAD\"} * 0\n)",
+                        "expr": "max by (snmp_target) (\n  snmp_PollingHealth{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", PollingHealth=\"GOOD\"} * 1\n  or\n  snmp_PollingHealth{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", PollingHealth=\"BAD\"} * 0\n)",
                         "instant": false,
-                        "legendFormat": "{{device_name}}",
+                        "legendFormat": "{{snmp_target}}",
                         "queryType": "range",
                         "range": true
                       }
@@ -7057,7 +7057,7 @@
                         "name": "${datasource}"
                       },
                       "spec": {
-                        "expr": "kentik_snmp_PollingHealth{snmp_group=~\"$snmp_group\",device_name=~\"$instance\", PollingHealth=\"BAD\"}",
+                        "expr": "snmp_PollingHealth{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", PollingHealth=\"BAD\"}",
                         "format": "table",
                         "instant": false,
                         "legendFormat": "",
@@ -7227,7 +7227,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by(device_name)(kentik_snmp_MemoryFree{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}) * 1024",
+                        "expr": "max by(snmp_target)(snmp_MemoryFree{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}) * 1024",
                         "instant": true,
                         "queryType": "instant",
                         "range": false
@@ -7318,7 +7318,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "(max by(device_name)(kentik_snmp_MemoryFree{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}) + max by(device_name)(kentik_snmp_MemoryUsed{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"})) * 1024",
+                        "expr": "(max by(snmp_target)(snmp_MemoryFree{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}) + max by(snmp_target)(snmp_MemoryUsed{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})) * 1024",
                         "instant": true,
                         "legendFormat": "Total",
                         "queryType": "instant",
@@ -7402,9 +7402,9 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "topk(25, max by(if_interface_name)(clamp_max(100 * kentik_snmp_ifInErrors{snmp_group=~\"$snmp_group\",device_name=~\"$instance\", if_interface_name=~\"$interface_name\"} / (kentik_snmp_ifHCInUcastPkts{snmp_group=~\"$snmp_group\",device_name=~\"$instance\", if_interface_name=~\"$interface_name\"} + 1), 100)))",
+                        "expr": "topk(25, max by(ifName)(clamp_max(100 * ifInErrors{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", ifName=~\"$interface_name\"} / (rate(ifHCInUcastPkts{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", ifName=~\"$interface_name\"}[$__rate_interval]) + 1), 100)))",
                         "instant": false,
-                        "legendFormat": "{{if_interface_name}}",
+                        "legendFormat": "{{ifName}}",
                         "queryType": "range",
                         "range": true
                       }
@@ -7530,9 +7530,9 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "topk(25, max by(if_interface_name)(clamp_max(100 * kentik_snmp_ifOutErrors{snmp_group=~\"$snmp_group\",device_name=~\"$instance\", if_interface_name=~\"$interface_name\"} / (kentik_snmp_ifHCOutUcastPkts{snmp_group=~\"$snmp_group\",device_name=~\"$instance\", if_interface_name=~\"$interface_name\"} + 1), 100)))",
+                        "expr": "topk(25, max by(ifName)(clamp_max(100 * ifOutErrors{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", ifName=~\"$interface_name\"} / (rate(ifHCOutUcastPkts{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", ifName=~\"$interface_name\"}[$__rate_interval]) + 1), 100)))",
                         "instant": false,
-                        "legendFormat": "{{if_interface_name}}",
+                        "legendFormat": "{{ifName}}",
                         "queryType": "range",
                         "range": true
                       }
@@ -7658,9 +7658,9 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by(if_interface_name)(kentik_snmp_IfInUtilization{snmp_group=~\"$snmp_group\",device_name=~\"$instance\",if_interface_name=~\"$interface_name\"})",
+                        "expr": "max by(ifName)(snmp_IfInUtilization{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\",ifName=~\"$interface_name\"})",
                         "instant": false,
-                        "legendFormat": "{{if_interface_name}}",
+                        "legendFormat": "{{ifName}}",
                         "queryType": "range",
                         "range": true
                       }
@@ -7783,9 +7783,9 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by(if_interface_name)(kentik_snmp_IfOutUtilization{snmp_group=~\"$snmp_group\",device_name=~\"$instance\",if_interface_name=~\"$interface_name\"})",
+                        "expr": "max by(ifName)(snmp_IfOutUtilization{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\",ifName=~\"$interface_name\"})",
                         "instant": false,
-                        "legendFormat": "{{if_interface_name}}",
+                        "legendFormat": "{{ifName}}",
                         "queryType": "range",
                         "range": true
                       }
@@ -7908,7 +7908,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by (device_name) (kentik_snmp_totalConnections{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"})",
+                        "expr": "max by (snmp_target) (snmp_totalConnections{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})",
                         "instant": true,
                         "legendFormat": "Total",
                         "queryType": "instant",
@@ -7992,7 +7992,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by (device_name) (kentik_snmp_establishedConnections{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"})",
+                        "expr": "max by (snmp_target) (snmp_establishedConnections{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})",
                         "instant": true,
                         "legendFormat": "Established",
                         "queryType": "instant",
@@ -8076,7 +8076,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by (device_name) (kentik_snmp_halfOpenedConnections{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"})",
+                        "expr": "max by (snmp_target) (snmp_halfOpenedConnections{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})",
                         "instant": true,
                         "legendFormat": "Half-Open",
                         "queryType": "instant",
@@ -8099,7 +8099,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by (device_name) (kentik_snmp_halfClosedConnections{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"})",
+                        "expr": "max by (snmp_target) (snmp_halfClosedConnections{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})",
                         "instant": true,
                         "legendFormat": "Half-Closed",
                         "queryType": "instant",
@@ -8179,7 +8179,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by (device_name) (kentik_snmp_optimizedConnections{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"})",
+                        "expr": "max by (snmp_target) (snmp_optimizedConnections{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})",
                         "instant": true,
                         "legendFormat": "Optimized",
                         "queryType": "instant",
@@ -8202,7 +8202,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by (device_name) (kentik_snmp_passthroughConnections{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"})",
+                        "expr": "max by (snmp_target) (snmp_passthroughConnections{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})",
                         "instant": true,
                         "legendFormat": "Passthrough",
                         "queryType": "instant",
@@ -8282,7 +8282,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by (device_name) (kentik_snmp_totalConnections{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"})",
+                        "expr": "max by (snmp_target) (snmp_totalConnections{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})",
                         "instant": false,
                         "legendFormat": "Total",
                         "queryType": "range",
@@ -8305,7 +8305,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by (device_name) (kentik_snmp_establishedConnections{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"})",
+                        "expr": "max by (snmp_target) (snmp_establishedConnections{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})",
                         "instant": false,
                         "legendFormat": "Established",
                         "queryType": "range",
@@ -8328,7 +8328,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by (device_name) (kentik_snmp_activeConnections{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"})",
+                        "expr": "max by (snmp_target) (snmp_activeConnections{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})",
                         "instant": false,
                         "legendFormat": "Active",
                         "queryType": "range",
@@ -8351,7 +8351,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by (device_name) (kentik_snmp_halfOpenedConnections{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"})",
+                        "expr": "max by (snmp_target) (snmp_halfOpenedConnections{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})",
                         "instant": false,
                         "legendFormat": "Half-Open",
                         "queryType": "range",
@@ -8374,7 +8374,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by (device_name) (kentik_snmp_halfClosedConnections{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"})",
+                        "expr": "max by (snmp_target) (snmp_halfClosedConnections{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})",
                         "instant": false,
                         "legendFormat": "Half-Closed",
                         "queryType": "range",
@@ -8502,7 +8502,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "count(kentik_snmp_ospfNbrState{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"} < 8) OR vector(0)",
+                        "expr": "count(snmp_ospfNbrState{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"} < 8) OR vector(0)",
                         "instant": true,
                         "legendFormat": "Non-Full Neighbors",
                         "queryType": "instant",
@@ -8589,9 +8589,9 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "rate(kentik_snmp_ospfNbrEvents{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}[$__rate_interval])",
+                        "expr": "rate(snmp_ospfNbrEvents{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}[$__rate_interval])",
                         "instant": false,
-                        "legendFormat": "{{device_name}}",
+                        "legendFormat": "{{snmp_target}}",
                         "queryType": "range",
                         "range": true
                       }
@@ -8713,7 +8713,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "kentik_snmp_ospfNbrState{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"} or label_replace(label_replace(label_replace(vector(0), \"neighbor_ip\", \"__no_ospf__\", \"\", \"\"), \"neighbor_id\", \"\u2014\", \"\", \"\"), \"ospfNbrState\", \"\u2014\", \"\", \"\")",
+                        "expr": "snmp_ospfNbrState{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"} or label_replace(label_replace(label_replace(vector(0), \"neighbor_ip\", \"__no_ospf__\", \"\", \"\"), \"neighbor_id\", \"\u2014\", \"\", \"\"), \"ospfNbrState\", \"\u2014\", \"\", \"\")",
                         "instant": true,
                         "queryType": "instant",
                         "range": false
@@ -8904,9 +8904,9 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by(if_interface_name) (\n  rate(kentik_snmp_cieIfInputQueueDrops{snmp_group=~\"$snmp_group\",device_name=~\"$instance\", if_interface_name=~\"$interface_name\"}[$__rate_interval])\n)",
+                        "expr": "max by(ifName) (\n  rate(snmp_cieIfInputQueueDrops{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", ifName=~\"$interface_name\"}[$__rate_interval])\n)",
                         "instant": false,
-                        "legendFormat": "{{if_interface_name}}",
+                        "legendFormat": "{{ifName}}",
                         "queryType": "range",
                         "range": true
                       }
@@ -9024,9 +9024,9 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by(if_interface_name) (\n  rate(kentik_snmp_cieIfOutputQueueDrops{snmp_group=~\"$snmp_group\",device_name=~\"$instance\", if_interface_name=~\"$interface_name\"}[$__rate_interval])\n)",
+                        "expr": "max by(ifName) (\n  rate(snmp_cieIfOutputQueueDrops{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", ifName=~\"$interface_name\"}[$__rate_interval])\n)",
                         "instant": false,
-                        "legendFormat": "{{if_interface_name}}",
+                        "legendFormat": "{{ifName}}",
                         "queryType": "range",
                         "range": true
                       }
@@ -9144,7 +9144,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "count(kentik_snmp_temp_state{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"} != 1) OR vector(0)",
+                        "expr": "count(snmp_temp_state{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"} != 1) OR vector(0)",
                         "instant": true,
                         "legendFormat": "Non-Normal Sensors",
                         "queryType": "instant",
@@ -9231,7 +9231,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "kentik_snmp_temp_value{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}",
+                        "expr": "snmp_temp_value{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}",
                         "instant": false,
                         "legendFormat": "{{temp_descr}}",
                         "queryType": "range",
@@ -9355,9 +9355,9 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "kentik_snmp_temp_value{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"} or label_replace(label_replace(label_replace(label_replace(label_replace(vector(0), \"temp_descr\", \"__no_temp__\", \"\", \"\"), \"entity_name\", \"\u2014\", \"\", \"\"), \"entity_class\", \"\u2014\", \"\", \"\"), \"temp_threshold\", \"\u2014\", \"\", \"\"), \"Index\", \"__no_temp__\", \"\", \"\")",
+                        "expr": "snmp_temp_value{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"} or label_replace(label_replace(label_replace(label_replace(label_replace(vector(0), \"temp_descr\", \"__no_temp__\", \"\", \"\"), \"entity_name\", \"\u2014\", \"\", \"\"), \"entity_class\", \"\u2014\", \"\", \"\"), \"temp_threshold\", \"\u2014\", \"\", \"\"), \"Index\", \"__no_temp__\", \"\", \"\")",
                         "instant": true,
-                        "legendFormat": "{{device_name}}",
+                        "legendFormat": "{{snmp_target}}",
                         "queryType": "instant",
                         "range": false
                       }
@@ -9378,9 +9378,9 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "kentik_snmp_temp_state{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"} or label_replace(label_replace(vector(0), \"Index\", \"__no_temp__\", \"\", \"\"), \"temp_state\", \"\u2014\", \"\", \"\")",
+                        "expr": "snmp_temp_state{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"} or label_replace(label_replace(vector(0), \"Index\", \"__no_temp__\", \"\", \"\"), \"temp_state\", \"\u2014\", \"\", \"\")",
                         "instant": true,
-                        "legendFormat": "{{device_name}}",
+                        "legendFormat": "{{snmp_target}}",
                         "queryType": "instant",
                         "range": false
                       }
@@ -9526,7 +9526,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max(kentik_snmp_cefcTotalDrawnCurrent{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"})",
+                        "expr": "max(snmp_cefcTotalDrawnCurrent{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})",
                         "instant": true,
                         "legendFormat": "Drawn (mA)",
                         "queryType": "instant",
@@ -9613,7 +9613,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "kentik_snmp_cefcTotalDrawnCurrent{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}",
+                        "expr": "snmp_cefcTotalDrawnCurrent{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}",
                         "instant": false,
                         "legendFormat": "Drawn",
                         "queryType": "range",
@@ -9636,7 +9636,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "kentik_snmp_cefcTotalAvailableCurrent{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}",
+                        "expr": "snmp_cefcTotalAvailableCurrent{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}",
                         "instant": false,
                         "legendFormat": "Available",
                         "queryType": "range",
@@ -9765,7 +9765,7 @@
                       "spec": {
                         "app": "grafana-assistant-app",
                         "editorMode": "builder",
-                        "expr": "kentik_snmp_cefcFRUCurrent{snmp_group=~\"$snmp_group\",device_name=~\"$instance\", entity_name=~\".+\"}",
+                        "expr": "snmp_cefcFRUCurrent{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", entity_name=~\".+\"}",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "",
@@ -9890,7 +9890,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "kentik_snmp_cefcFanSpeedPercent{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}",
+                        "expr": "snmp_cefcFanSpeedPercent{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}",
                         "instant": false,
                         "legendFormat": "{{entity_name}}",
                         "queryType": "range",
@@ -10018,9 +10018,9 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "kentik_snmp_cefcFanSpeed{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"} or label_replace(label_replace(vector(0), \"entity_name\", \"__no_fan__\", \"\", \"\"), \"entity_description\", \"\u2014\", \"\", \"\")",
+                        "expr": "snmp_cefcFanSpeed{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"} or label_replace(label_replace(vector(0), \"entity_name\", \"__no_fan__\", \"\", \"\"), \"entity_description\", \"\u2014\", \"\", \"\")",
                         "instant": true,
-                        "legendFormat": "{{device_name}}",
+                        "legendFormat": "{{snmp_target}}",
                         "queryType": "instant",
                         "range": false
                       }
@@ -10041,9 +10041,9 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "kentik_snmp_cefcFanSpeedPercent{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"} or label_replace(vector(0), \"entity_name\", \"__no_fan__\", \"\", \"\")",
+                        "expr": "snmp_cefcFanSpeedPercent{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"} or label_replace(vector(0), \"entity_name\", \"__no_fan__\", \"\", \"\")",
                         "instant": true,
-                        "legendFormat": "{{device_name}}",
+                        "legendFormat": "{{snmp_target}}",
                         "queryType": "instant",
                         "range": false
                       }
@@ -10138,7 +10138,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "count(kentik_snmp_cswSwitchState{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"})",
+                        "expr": "count(snmp_cswSwitchState{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})",
                         "instant": true,
                         "legendFormat": "Stack Members",
                         "queryType": "instant",
@@ -10220,7 +10220,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "kentik_snmp_cswSwitchState{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}",
+                        "expr": "snmp_cswSwitchState{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}",
                         "instant": true,
                         "queryType": "instant",
                         "range": false
@@ -10242,7 +10242,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "kentik_snmp_cswStackPortOperStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}",
+                        "expr": "snmp_cswStackPortOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}",
                         "instant": true,
                         "queryType": "instant",
                         "range": false
@@ -10456,7 +10456,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "count(kentik_snmp_cHsrpGrpStandbyState{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"} == 6) or vector(0)",
+                        "expr": "count(snmp_cHsrpGrpStandbyState{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"} == 6) or vector(0)",
                         "instant": true,
                         "legendFormat": "Active Groups",
                         "queryType": "instant",
@@ -10538,7 +10538,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "kentik_snmp_cHsrpGrpStandbyState{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}",
+                        "expr": "snmp_cHsrpGrpStandbyState{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}",
                         "instant": true,
                         "queryType": "instant",
                         "range": false
@@ -10755,7 +10755,7 @@
                       "spec": {
                         "app": "grafana-assistant-app",
                         "editorMode": "code",
-                        "expr": "sum(kentik_snmp_fan_state{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"} > bool 1)",
+                        "expr": "sum(snmp_fan_state{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"} > bool 1)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "queryType": "instant",
@@ -10841,7 +10841,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "kentik_snmp_fan_state{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}",
+                        "expr": "snmp_fan_state{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "",
@@ -11010,7 +11010,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "sum(kentik_snmp_power_supply_state{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"} > bool 1)",
+                        "expr": "sum(snmp_power_supply_state{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"} > bool 1)",
                         "instant": true,
                         "legendFormat": "",
                         "queryType": "instant",
@@ -11097,7 +11097,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "kentik_snmp_power_supply_state{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}",
+                        "expr": "snmp_power_supply_state{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "",
@@ -11267,9 +11267,9 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "kentik_snmp_tempertureSensorValue{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"} or label_replace(label_replace(vector(0), \"sensor_name\", \"__no_temp__\", \"\", \"\"), \"Index\", \"__no_temp__\", \"\", \"\")",
+                        "expr": "snmp_tempertureSensorValue{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"} or label_replace(label_replace(vector(0), \"sensor_name\", \"__no_temp__\", \"\", \"\"), \"Index\", \"__no_temp__\", \"\", \"\")",
                         "instant": true,
-                        "legendFormat": "{{device_name}}",
+                        "legendFormat": "{{snmp_target}}",
                         "queryType": "instant",
                         "range": false
                       }
@@ -11290,9 +11290,9 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "kentik_snmp_tempertureSensorStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"} or label_replace(vector(0), \"Index\", \"__no_temp__\", \"\", \"\")",
+                        "expr": "snmp_tempertureSensorStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"} or label_replace(vector(0), \"Index\", \"__no_temp__\", \"\", \"\")",
                         "instant": true,
-                        "legendFormat": "{{device_name}}",
+                        "legendFormat": "{{snmp_target}}",
                         "queryType": "instant",
                         "range": false
                       }
@@ -11432,7 +11432,7 @@
                         "app": "grafana-assistant-app",
                         "expr": "sum by(device_name)(network_io_by_flow_bytes{device_name=~\"${flow_device_ips:pipe}|$instance\"})",
                         "instant": false,
-                        "legendFormat": "{{device_name}}",
+                        "legendFormat": "{{snmp_target}}",
                         "queryType": "range",
                         "range": true
                       }
@@ -11558,7 +11558,7 @@
                         "app": "grafana-assistant-app",
                         "expr": "sum by(device_name, network_protocol_name)(network_io_by_flow_bytes{device_name=~\"${flow_device_ips:pipe}|$instance\"})",
                         "instant": false,
-                        "legendFormat": "{{device_name}} \u2014 {{network_protocol_name}}",
+                        "legendFormat": "{{snmp_target}} \u2014 {{network_protocol_name}}",
                         "queryType": "range",
                         "range": true
                       }
@@ -11684,7 +11684,7 @@
                         "app": "grafana-assistant-app",
                         "expr": "sum by(device_name, network_protocol_name)(max_over_time(network_io_by_flow_bytes{device_name=~\"${flow_device_ips:pipe}|$instance\"}[$__range]))",
                         "instant": true,
-                        "legendFormat": "{{device_name}} / {{network_protocol_name}}",
+                        "legendFormat": "{{snmp_target}} / {{network_protocol_name}}",
                         "queryType": "instant",
                         "range": false
                       }
@@ -12267,7 +12267,7 @@
                         "app": "grafana-assistant-app",
                         "expr": "topk(10, sum by(device_name, network_local_address, network_peer_address)(max_over_time(network_io_by_flow_bytes{device_name=~\"${flow_device_ips:pipe}|$instance\"}[$__range])))",
                         "instant": true,
-                        "legendFormat": "{{device_name}}: {{network_local_address}} \u2192 {{network_peer_address}}",
+                        "legendFormat": "{{snmp_target}}: {{network_local_address}} \u2192 {{network_peer_address}}",
                         "queryType": "instant",
                         "range": false
                       }
@@ -13923,9 +13923,9 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "label_replace(kentik_snmp_if_OperStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\", if_Address!=\"\"}, \"if_Alias\", \"\u2014\", \"if_Alias\", \"^$\") or label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(vector(0), \"if_Address\", \"__no_data__\", \"\", \"\"), \"if_AdminStatus\", \"__no_data__\", \"\", \"\"), \"if_Description\", \"__no_data__\", \"\", \"\"), \"if_Netmask\", \"__no_data__\", \"\", \"\"), \"if_OperStatus\", \"__no_data__\", \"\", \"\"), \"if_Alias\", \"__no_data__\", \"\", \"\")",
+                        "expr": "label_replace(ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", if_Address!=\"\"}, \"ifAlias\", \"\u2014\", \"ifAlias\", \"^$\") or label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(vector(0), \"if_Address\", \"__no_data__\", \"\", \"\"), \"if_AdminStatus\", \"__no_data__\", \"\", \"\"), \"ifDescr\", \"__no_data__\", \"\", \"\"), \"if_Netmask\", \"__no_data__\", \"\", \"\"), \"if_OperStatus\", \"__no_data__\", \"\", \"\"), \"ifAlias\", \"__no_data__\", \"\", \"\")",
                         "instant": true,
-                        "legendFormat": "{{device_name}} {{if_Description}}",
+                        "legendFormat": "{{snmp_target}} {{ifDescr}}",
                         "queryType": "instant",
                         "range": false
                       }
@@ -13948,7 +13948,7 @@
                         "app": "grafana-assistant-app",
                         "expr": "count by(device_name)(last_over_time(network_io_by_flow_bytes{device_name=~\"${flow_device_ips:pipe}|$instance\"}[$__range])) or label_replace(vector(0), \"device_name\", \"__no_match__\", \"\", \"\")",
                         "instant": true,
-                        "legendFormat": "{{device_name}}",
+                        "legendFormat": "{{snmp_target}}",
                         "queryType": "instant",
                         "range": false
                       }
@@ -14271,7 +14271,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "count(max by(if_interface_name)(kentik_snmp_if_OperStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\", if_interface_name=~\"$interface_name\", if_AdminStatus!=\"down\"}))",
+                        "expr": "count(max by(ifName)(ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", ifName=~\"$interface_name\", if_AdminStatus!=\"down\"}))",
                         "instant": false,
                         "legendFormat": "Total Interfaces",
                         "queryType": "range",
@@ -14294,7 +14294,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "count(max by(if_interface_name)(kentik_snmp_if_OperStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\", if_interface_name=~\"$interface_name\", if_OperStatus=\"down\", if_AdminStatus!=\"down\"}))",
+                        "expr": "count(max by(ifName)(ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", ifName=~\"$interface_name\", if_OperStatus=\"down\", if_AdminStatus!=\"down\"}))",
                         "instant": false,
                         "legendFormat": "Oper Down",
                         "queryType": "range",
@@ -14448,9 +14448,9 @@
                       "spec": {
                         "app": "grafana-assistant-app",
                         "editorMode": "code",
-                        "expr": "label_replace(\n  max by(if_interface_name, if_Alias, if_OperStatus, if_Speed)(\n    kentik_snmp_if_OperStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\", if_interface_name=~\"$interface_name\"}\n  ),\n  \"if_Alias\", \"\u2014\", \"if_Alias\", \"^$\"\n)",
+                        "expr": "label_replace(\n  max by(ifName, ifAlias, if_OperStatus, if_Speed)(\n    ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", ifName=~\"$interface_name\"}\n  ),\n  \"ifAlias\", \"\u2014\", \"ifAlias\", \"^$\"\n)",
                         "instant": true,
-                        "legendFormat": "{{if_interface_name}}",
+                        "legendFormat": "{{ifName}}",
                         "queryType": "instant",
                         "range": false
                       }
@@ -14471,9 +14471,9 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "(\n  sum by(if_interface_name) (\n    (kentik_snmp_ifHCInOctets{snmp_group=~\"$snmp_group\",device_name=~\"$instance\", if_interface_name=~\"$interface_name\"})\n  ) * 8 / 60\n) or (\n  max by(if_interface_name) (kentik_snmp_if_OperStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\", if_interface_name=~\"$interface_name\"}) * 0\n)",
+                        "expr": "(\n  sum by(ifName) (\n    rate(ifHCInOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", ifName=~\"$interface_name\"}[$__rate_interval])\n  ) * 8\n) or (\n  max by(ifName) (ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", ifName=~\"$interface_name\"}) * 0\n)",
                         "instant": true,
-                        "legendFormat": "{{if_interface_name}}",
+                        "legendFormat": "{{ifName}}",
                         "queryType": "instant",
                         "range": false
                       }
@@ -14494,9 +14494,9 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "(\n  sum by(if_interface_name) (\n    (kentik_snmp_ifHCOutOctets{snmp_group=~\"$snmp_group\",device_name=~\"$instance\", if_interface_name=~\"$interface_name\"})\n  ) * 8 / 60\n) or (\n  max by(if_interface_name) (kentik_snmp_if_OperStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\", if_interface_name=~\"$interface_name\"}) * 0\n)",
+                        "expr": "(\n  sum by(ifName) (\n    rate(ifHCOutOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", ifName=~\"$interface_name\"}[$__rate_interval])\n  ) * 8\n) or (\n  max by(ifName) (ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", ifName=~\"$interface_name\"}) * 0\n)",
                         "instant": true,
-                        "legendFormat": "{{if_interface_name}}",
+                        "legendFormat": "{{ifName}}",
                         "queryType": "instant",
                         "range": false
                       }
@@ -14517,9 +14517,9 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "(\n  max by(if_interface_name) (kentik_snmp_IfInUtilization{snmp_group=~\"$snmp_group\",device_name=~\"$instance\", if_interface_name=~\"$interface_name\"})\n) or (\n  max by(if_interface_name) (kentik_snmp_if_OperStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\", if_interface_name=~\"$interface_name\"}) * 0\n)",
+                        "expr": "(\n  max by(ifName) (snmp_IfInUtilization{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", ifName=~\"$interface_name\"})\n) or (\n  max by(ifName) (ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", ifName=~\"$interface_name\"}) * 0\n)",
                         "instant": true,
-                        "legendFormat": "{{if_interface_name}}",
+                        "legendFormat": "{{ifName}}",
                         "queryType": "instant",
                         "range": false
                       }
@@ -14540,9 +14540,9 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "(\n  max by(if_interface_name) (kentik_snmp_IfOutUtilization{snmp_group=~\"$snmp_group\",device_name=~\"$instance\", if_interface_name=~\"$interface_name\"})\n) or (\n  max by(if_interface_name) (kentik_snmp_if_OperStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\", if_interface_name=~\"$interface_name\"}) * 0\n)",
+                        "expr": "(\n  max by(ifName) (snmp_IfOutUtilization{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", ifName=~\"$interface_name\"})\n) or (\n  max by(ifName) (ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", ifName=~\"$interface_name\"}) * 0\n)",
                         "instant": true,
-                        "legendFormat": "{{if_interface_name}}",
+                        "legendFormat": "{{ifName}}",
                         "queryType": "instant",
                         "range": false
                       }
@@ -14867,7 +14867,7 @@
                       "spec": {
                         "app": "grafana-assistant-app",
                         "editorMode": "code",
-                        "expr": "sort_desc(changes(max by(device_name, if_interface_name)(kentik_snmp_if_OperStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\", if_interface_name=~\"$interface_name\"})[$__range:1m])) > 0",
+                        "expr": "sort_desc(changes(max by(snmp_target, ifName)(ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", ifName=~\"$interface_name\"})[$__range:1m])) > 0",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "",
@@ -14967,7 +14967,7 @@
                   {
                     "matcher": {
                       "id": "byName",
-                      "options": "device_name"
+                      "options": "snmp_target"
                     },
                     "properties": [
                       {
@@ -14983,7 +14983,7 @@
                   {
                     "matcher": {
                       "id": "byName",
-                      "options": "if_interface_name"
+                      "options": "ifName"
                     },
                     "properties": [
                       {
@@ -15068,9 +15068,9 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by(if_interface_name)(\n  kentik_snmp_if_OperStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\", if_interface_name=~\"$interface_name\"}\n)\nand on(if_interface_name)\n(\n  changes(\n    max by(if_interface_name)(kentik_snmp_if_OperStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"})[$__range:1m]\n  ) > 0\n)",
+                        "expr": "max by(ifName)(\n  ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", ifName=~\"$interface_name\"}\n)\nand on(ifName)\n(\n  changes(\n    max by(ifName)(ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})[$__range:1m]\n  ) > 0\n)",
                         "instant": false,
-                        "legendFormat": "{{if_interface_name}}",
+                        "legendFormat": "{{ifName}}",
                         "queryType": "range",
                         "range": true
                       }
@@ -15860,7 +15860,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "(count(topk by (device_name, Index) (1, kentik_snmp_tBgpPeerNgConnState{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"})) - count(topk by (device_name, Index) (1, kentik_snmp_tBgpPeerNgConnState{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}) == 6)) OR vector(0)",
+                        "expr": "(count(topk by (snmp_target, Index) (1, snmp_tBgpPeerNgConnState{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})) - count(topk by (snmp_target, Index) (1, snmp_tBgpPeerNgConnState{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}) == 6)) OR vector(0)",
                         "instant": true,
                         "queryType": "instant",
                         "range": false
@@ -15946,7 +15946,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "increase(kentik_snmp_tBgpPeerNgOperFlaps{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}[$__rate_interval])",
+                        "expr": "increase(snmp_tBgpPeerNgOperFlaps{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}[$__rate_interval])",
                         "instant": false,
                         "legendFormat": "{{src_addr}} ({{peer_group}})",
                         "queryType": "range",
@@ -16070,7 +16070,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "topk by (device_name, Index) (1, kentik_snmp_tBgpPeerNgConnState{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"})",
+                        "expr": "topk by (snmp_target, Index) (1, snmp_tBgpPeerNgConnState{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})",
                         "instant": true,
                         "queryType": "instant",
                         "range": false
@@ -16250,7 +16250,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by (device_name) (kentik_snmp_Temperature{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"})",
+                        "expr": "max by (snmp_target) (snmp_Temperature{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})",
                         "instant": true,
                         "legendFormat": "",
                         "queryType": "instant",
@@ -16342,9 +16342,9 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by (device_name) (kentik_snmp_Temperature{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"})",
+                        "expr": "max by (snmp_target) (snmp_Temperature{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})",
                         "instant": false,
-                        "legendFormat": "{{device_name}}",
+                        "legendFormat": "{{snmp_target}}",
                         "queryType": "range",
                         "range": true
                       }
@@ -16473,7 +16473,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "kentik_snmp_tmnxPhysChassisFanOperStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}",
+                        "expr": "snmp_tmnxPhysChassisFanOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "",
@@ -16623,7 +16623,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "kentik_snmp_tmnxPhysChassisPMOutputStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}",
+                        "expr": "snmp_tmnxPhysChassisPMOutputStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "",
@@ -16779,7 +16779,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "sum(count_over_time({service_name=~\"ktranslate.*\"} | json | instrumentation_name=\"ktranslate-syslog\" | device_name=~\"$instance\" [$__range]))",
+                        "expr": "sum(count_over_time({service_name=~\"ktranslate.*\"} | json | instrumentation_name=\"ktranslate-syslog\" | snmp_target=~\"$instance\" [$__range]))",
                         "instant": true,
                         "queryType": "instant",
                         "range": false
@@ -16861,7 +16861,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "{service_name=~\"ktranslate.*\"} | json | instrumentation_name=\"ktranslate-syslog\" | device_name=~\"$instance\"",
+                        "expr": "{service_name=~\"ktranslate.*\"} | json | instrumentation_name=\"ktranslate-syslog\" | snmp_target=~\"$instance\"",
                         "instant": false,
                         "queryType": "range",
                         "range": true
@@ -16929,7 +16929,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "sum(count_over_time({service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | device_name=~\"$instance\" [$__range]))",
+                        "expr": "sum(count_over_time({service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | snmp_target=~\"$instance\" [$__range]))",
                         "instant": true,
                         "queryType": "instant",
                         "range": false
@@ -17011,7 +17011,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "sum by (TrapName) (count_over_time({service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | device_name=~\"$instance\" | TrapName != \"\" [$__range]))",
+                        "expr": "sum by (TrapName) (count_over_time({service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | snmp_target=~\"$instance\" | TrapName != \"\" [$__range]))",
                         "instant": true,
                         "legendFormat": "{{TrapName}}",
                         "queryType": "instant",
@@ -17117,7 +17117,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "{service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | device_name=~\"$instance\"",
+                        "expr": "{service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | snmp_target=~\"$instance\"",
                         "instant": false,
                         "queryType": "range",
                         "range": true
@@ -17185,7 +17185,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "sum(count_over_time({service_name=~\"ktranslate.*\"} | json | instrumentation_name=\"ktranslate-syslog\" | device_name=~\"$instance\" [$__interval]))",
+                        "expr": "sum(count_over_time({service_name=~\"ktranslate.*\"} | json | instrumentation_name=\"ktranslate-syslog\" | snmp_target=~\"$instance\" [$__interval]))",
                         "instant": false,
                         "legendFormat": "Syslog events",
                         "queryType": "range",
@@ -17308,7 +17308,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "sum(count_over_time({service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | device_name=~\"$instance\" [$__interval]))",
+                        "expr": "sum(count_over_time({service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | snmp_target=~\"$instance\" [$__interval]))",
                         "instant": false,
                         "legendFormat": "Trap events",
                         "queryType": "range",
@@ -17431,7 +17431,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by (service_name) (kentik_snmp_PollingHealth{device_name=~\"$instance\"})",
+                        "expr": "max by (service_name) (snmp_PollingHealth{snmp_target=~\"$instance\"})",
                         "instant": true,
                         "legendFormat": "{{service_name}}",
                         "queryType": "instant",
@@ -17514,9 +17514,9 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by (tags_snmp_group) (kentik_snmp_PollingHealth{device_name=~\"$instance\"})",
+                        "expr": "max by (snmp_group) (snmp_PollingHealth{snmp_target=~\"$instance\"})",
                         "instant": true,
-                        "legendFormat": "{{tags_snmp_group}}",
+                        "legendFormat": "{{snmp_group}}",
                         "queryType": "instant",
                         "range": false
                       }
@@ -17597,7 +17597,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by (instrumentation_name) (kentik_snmp_PollingHealth{device_name=~\"$instance\"})",
+                        "expr": "max by (instrumentation_name) (snmp_PollingHealth{snmp_target=~\"$instance\"})",
                         "instant": true,
                         "legendFormat": "{{instrumentation_name}}",
                         "queryType": "instant",
@@ -17662,7 +17662,7 @@
         "spec": {
           "id": 37,
           "title": "Memory Utilization",
-          "description": "Current memory utilization as a percentage of total memory (kentik_snmp_MemoryUtilization). Sustained high values indicate memory pressure.",
+          "description": "Current memory utilization as a percentage of total memory (snmp_MemoryUtilization). Sustained high values indicate memory pressure.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -17680,7 +17680,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "avg by (device_name) (kentik_snmp_MemoryUtilization{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"})",
+                        "expr": "avg by (snmp_target) (snmp_MemoryUtilization{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})",
                         "instant": true,
                         "legendFormat": "",
                         "queryType": "instant",
@@ -17773,7 +17773,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "kentik_snmp_cntpPeersStratum{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"} or label_replace(vector(0), \"Index\", \"__no_ntp__\", \"\", \"\")",
+                        "expr": "snmp_cntpPeersStratum{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"} or label_replace(vector(0), \"Index\", \"__no_ntp__\", \"\", \"\")",
                         "instant": true,
                         "queryType": "instant",
                         "range": false
@@ -17925,9 +17925,9 @@
                       "spec": {
                         "app": "grafana-assistant-app",
                         "editorMode": "code",
-                        "expr": "label_replace(\n  max by(if_interface_name, if_Alias, if_OperStatus, if_Speed)(\n    kentik_snmp_if_OperStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}\n  ),\n  \"if_Alias\", \"\u2014\", \"if_Alias\", \"^$\"\n)",
+                        "expr": "label_replace(\n  max by(ifName, ifAlias, if_OperStatus, if_Speed)(\n    ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}\n  ),\n  \"ifAlias\", \"\u2014\", \"ifAlias\", \"^$\"\n)",
                         "instant": true,
-                        "legendFormat": "{{if_interface_name}}",
+                        "legendFormat": "{{ifName}}",
                         "queryType": "instant",
                         "range": false
                       }
@@ -17949,9 +17949,9 @@
                       "spec": {
                         "app": "grafana-assistant-app",
                         "editorMode": "code",
-                        "expr": "(\n  sum by(if_interface_name) (\n    (kentik_snmp_ifHCInOctets{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"})\n  ) * 8 / 60\n) or (\n  max by(if_interface_name) (kentik_snmp_if_OperStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}) * 0\n)",
+                        "expr": "(\n  sum by(ifName) (\n    rate(ifHCInOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}[$__rate_interval])\n  ) * 8\n) or (\n  max by(ifName) (ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}) * 0\n)",
                         "instant": true,
-                        "legendFormat": "{{if_interface_name}}",
+                        "legendFormat": "{{ifName}}",
                         "queryType": "instant",
                         "range": false
                       }
@@ -17973,9 +17973,9 @@
                       "spec": {
                         "app": "grafana-assistant-app",
                         "editorMode": "code",
-                        "expr": "(\n  sum by(if_interface_name) (\n    (kentik_snmp_ifHCOutOctets{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"})\n  ) * 8 / 60\n) or (\n  max by(if_interface_name) (kentik_snmp_if_OperStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}) * 0\n)",
+                        "expr": "(\n  sum by(ifName) (\n    rate(ifHCOutOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}[$__rate_interval])\n  ) * 8\n) or (\n  max by(ifName) (ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}) * 0\n)",
                         "instant": true,
-                        "legendFormat": "{{if_interface_name}}",
+                        "legendFormat": "{{ifName}}",
                         "queryType": "instant",
                         "range": false
                       }
@@ -17997,9 +17997,9 @@
                       "spec": {
                         "app": "grafana-assistant-app",
                         "editorMode": "code",
-                        "expr": "(\n  max by(if_interface_name) (kentik_snmp_IfInUtilization{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"})\n) or (\n  max by(if_interface_name) (kentik_snmp_if_OperStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}) * 0\n)",
+                        "expr": "(\n  max by(ifName) (snmp_IfInUtilization{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})\n) or (\n  max by(ifName) (ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}) * 0\n)",
                         "instant": true,
-                        "legendFormat": "{{if_interface_name}}",
+                        "legendFormat": "{{ifName}}",
                         "queryType": "instant",
                         "range": false
                       }
@@ -18021,9 +18021,9 @@
                       "spec": {
                         "app": "grafana-assistant-app",
                         "editorMode": "code",
-                        "expr": "(\n  max by(if_interface_name) (kentik_snmp_IfOutUtilization{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"})\n) or (\n  max by(if_interface_name) (kentik_snmp_if_OperStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}) * 0\n)",
+                        "expr": "(\n  max by(ifName) (snmp_IfOutUtilization{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})\n) or (\n  max by(ifName) (ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}) * 0\n)",
                         "instant": true,
-                        "legendFormat": "{{if_interface_name}}",
+                        "legendFormat": "{{ifName}}",
                         "queryType": "instant",
                         "range": false
                       }
@@ -18343,7 +18343,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "label_replace(sum by (device_name, SysName, tags_kentik_model, src_addr, instrumentation_name, SysPollInterval, SysDescr, tags_snmp_group, service_name) (topk(1, last_over_time(kentik_snmp_Uptime{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}[24h])) by (device_name)), \"tags_kentik_model\", \"N/A\", \"tags_kentik_model\", \"^$\")",
+                        "expr": "label_replace(sum by (snmp_target, SysName, tags_kentik_model, src_addr, instrumentation_name, SysPollInterval, SysDescr, snmp_group, service_name) (topk(1, last_over_time(sysUpTime{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}[24h])) by (snmp_target)), \"tags_kentik_model\", \"N/A\", \"tags_kentik_model\", \"^$\")",
                         "instant": true,
                         "legendFormat": "",
                         "queryType": "instant",
@@ -18472,7 +18472,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by (device_name) (max_over_time(timestamp(kentik_ping_AvgRttMs{device_name=~\"$instance\"})[24h:1m])) * 1000",
+                        "expr": "max by (snmp_target) (max_over_time(timestamp(kentik_ping_AvgRttMs{snmp_target=~\"$instance\"})[24h:1m])) * 1000",
                         "instant": true,
                         "legendFormat": "Last Ping",
                         "queryType": "instant",
@@ -18495,7 +18495,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by (device_name) (max_over_time(timestamp(kentik_snmp_Uptime{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"})[24h:1m])) * 1000",
+                        "expr": "max by (snmp_target) (max_over_time(timestamp(sysUpTime{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})[24h:1m])) * 1000",
                         "instant": true,
                         "legendFormat": "Last SNMP",
                         "queryType": "instant",
@@ -18582,7 +18582,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "kentik_ping_AvgRttMs{device_name=~\"$instance\"}",
+                        "expr": "kentik_ping_AvgRttMs{snmp_target=~\"$instance\"}",
                         "instant": true,
                         "legendFormat": "Avg RTT",
                         "queryType": "instant",
@@ -18673,7 +18673,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "kentik_ping_AvgRttMs{device_name=~\"$instance\"}",
+                        "expr": "kentik_ping_AvgRttMs{snmp_target=~\"$instance\"}",
                         "instant": false,
                         "legendFormat": "Avg RTT",
                         "queryType": "range",
@@ -18696,7 +18696,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "kentik_ping_MinRttMs{device_name=~\"$instance\"}",
+                        "expr": "kentik_ping_MinRttMs{snmp_target=~\"$instance\"}",
                         "instant": false,
                         "legendFormat": "Min RTT",
                         "queryType": "range",
@@ -18719,7 +18719,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "kentik_ping_MaxRttMs{device_name=~\"$instance\"}",
+                        "expr": "kentik_ping_MaxRttMs{snmp_target=~\"$instance\"}",
                         "instant": false,
                         "legendFormat": "Max RTT",
                         "queryType": "range",
@@ -18847,7 +18847,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "kentik_ping_PacketLossPct{device_name=~\"$instance\"}",
+                        "expr": "kentik_ping_PacketLossPct{snmp_target=~\"$instance\"}",
                         "instant": false,
                         "legendFormat": "Packet Loss %",
                         "queryType": "range",
@@ -18976,7 +18976,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "kentik_ping_PacketLossPct{device_name=~\"$instance\"}",
+                        "expr": "kentik_ping_PacketLossPct{snmp_target=~\"$instance\"}",
                         "instant": true,
                         "legendFormat": "Packet Loss",
                         "queryType": "instant",
@@ -19070,7 +19070,7 @@
                       "spec": {
                         "app": "grafana-assistant-app",
                         "editorMode": "code",
-                        "expr": "max by (device_name) (kentik_snmp_MemoryUtilization{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"})",
+                        "expr": "max by (snmp_target) (snmp_MemoryUtilization{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})",
                         "instant": false,
                         "legendFormat": "Memory",
                         "queryType": "range",
@@ -19205,7 +19205,7 @@
                       "spec": {
                         "app": "grafana-assistant-app",
                         "editorMode": "code",
-                        "expr": "count(kentik_snmp_if_OperStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"})",
+                        "expr": "count(ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})",
                         "instant": true,
                         "legendFormat": "Polled",
                         "queryType": "instant",
@@ -19229,7 +19229,7 @@
                       "spec": {
                         "app": "grafana-assistant-app",
                         "editorMode": "code",
-                        "expr": "count(kentik_snmp_if_OperStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"} == 1)",
+                        "expr": "count(ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"} == 1)",
                         "instant": true,
                         "legendFormat": "Oper Up",
                         "queryType": "instant",
@@ -19253,7 +19253,7 @@
                       "spec": {
                         "app": "grafana-assistant-app",
                         "editorMode": "code",
-                        "expr": "count(kentik_snmp_if_OperStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"} == 2)",
+                        "expr": "count(ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"} == 2)",
                         "instant": true,
                         "legendFormat": "Oper Down",
                         "queryType": "instant",
@@ -19361,7 +19361,7 @@
                       "spec": {
                         "app": "grafana-assistant-app",
                         "editorMode": "code",
-                        "expr": "count(kentik_snmp_if_OperStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}) - (count(kentik_snmp_if_OperStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"} offset 24h) or count(kentik_snmp_if_OperStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}))",
+                        "expr": "count(ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}) - (count(ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"} offset 24h) or count(ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}))",
                         "instant": true,
                         "legendFormat": "\u0394 Polled",
                         "queryType": "instant",
@@ -19384,7 +19384,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "count(kentik_snmp_if_OperStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"} == 1) - (count(kentik_snmp_if_OperStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"} offset 24h == 1) or count(kentik_snmp_if_OperStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"} == 1))",
+                        "expr": "count(ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"} == 1) - (count(ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"} offset 24h == 1) or count(ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"} == 1))",
                         "instant": true,
                         "legendFormat": "\u0394 Oper Up",
                         "queryType": "instant",
@@ -19407,7 +19407,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "count(kentik_snmp_if_OperStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"} == 2) - (count(kentik_snmp_if_OperStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"} offset 24h == 2) or count(kentik_snmp_if_OperStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"} == 2))",
+                        "expr": "count(ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"} == 2) - (count(ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"} offset 24h == 2) or count(ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"} == 2))",
                         "instant": true,
                         "legendFormat": "\u0394 Oper Down",
                         "queryType": "instant",
@@ -19524,9 +19524,9 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by(disk_name)(kentik_snmp_multiDiskSize{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}) or label_replace(vector(0), \"disk_name\", \"__no_disk__\", \"\", \"\")",
+                        "expr": "max by(disk_name)(snmp_multiDiskSize{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}) or label_replace(vector(0), \"disk_name\", \"__no_disk__\", \"\", \"\")",
                         "instant": true,
-                        "legendFormat": "{{device_name}}",
+                        "legendFormat": "{{snmp_target}}",
                         "queryType": "instant",
                         "range": false
                       }
@@ -19547,9 +19547,9 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by(disk_name)(kentik_snmp_multiDiskUsed{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}) or label_replace(vector(0), \"disk_name\", \"__no_disk__\", \"\", \"\")",
+                        "expr": "max by(disk_name)(snmp_multiDiskUsed{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}) or label_replace(vector(0), \"disk_name\", \"__no_disk__\", \"\", \"\")",
                         "instant": true,
-                        "legendFormat": "{{device_name}}",
+                        "legendFormat": "{{snmp_target}}",
                         "queryType": "instant",
                         "range": false
                       }
@@ -19570,9 +19570,9 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by(disk_name)(kentik_snmp_multiDiskFreeAvailableBytes{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}) or label_replace(vector(0), \"disk_name\", \"__no_disk__\", \"\", \"\")",
+                        "expr": "max by(disk_name)(snmp_multiDiskFreeAvailableBytes{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}) or label_replace(vector(0), \"disk_name\", \"__no_disk__\", \"\", \"\")",
                         "instant": true,
-                        "legendFormat": "{{device_name}}",
+                        "legendFormat": "{{snmp_target}}",
                         "queryType": "instant",
                         "range": false
                       }
@@ -19593,9 +19593,9 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by(disk_name)(kentik_snmp_multiDiskFreeAvailablePercent{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"})",
+                        "expr": "max by(disk_name)(snmp_multiDiskFreeAvailablePercent{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})",
                         "instant": true,
-                        "legendFormat": "{{device_name}}",
+                        "legendFormat": "{{snmp_target}}",
                         "queryType": "instant",
                         "range": false
                       }
@@ -19788,7 +19788,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "100 - max by(disk_name)(kentik_snmp_multiDiskFreeAvailablePercent{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"})",
+                        "expr": "100 - max by(disk_name)(snmp_multiDiskFreeAvailablePercent{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})",
                         "instant": false,
                         "legendFormat": "{{disk_name}}",
                         "queryType": "range",
@@ -19903,7 +19903,7 @@
         "spec": {
           "id": 85,
           "title": "CPU Utilization",
-          "description": "Current CPU utilization averaged across all cores (kentik_snmp_CPU). Sustained values above 90% indicate saturation.",
+          "description": "Current CPU utilization averaged across all cores (snmp_CPU). Sustained values above 90% indicate saturation.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -19921,7 +19921,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "avg by (device_name) (kentik_snmp_CPU{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"})",
+                        "expr": "avg by (snmp_target) (snmp_CPU{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})",
                         "instant": true,
                         "legendFormat": "",
                         "queryType": "instant",
@@ -20015,7 +20015,7 @@
                       "spec": {
                         "app": "grafana-assistant-app",
                         "editorMode": "code",
-                        "expr": "max by (device_name) (kentik_snmp_CPU{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"})",
+                        "expr": "max by (snmp_target) (snmp_CPU{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})",
                         "instant": false,
                         "legendFormat": "CPU",
                         "queryType": "range",
@@ -20149,7 +20149,7 @@
                       "spec": {
                         "app": "grafana-assistant-app",
                         "editorMode": "code",
-                        "expr": "max by(device_name)(kentik_snmp_multiProcUsage{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"})",
+                        "expr": "max by(snmp_target)(snmp_multiProcUsage{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})",
                         "instant": true,
                         "legendFormat": "",
                         "queryType": "instant",
@@ -20242,7 +20242,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by(cpu_core)(kentik_snmp_multiProcUsage{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"})",
+                        "expr": "max by(cpu_core)(snmp_multiProcUsage{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})",
                         "instant": false,
                         "legendFormat": "Core {{cpu_core}}",
                         "queryType": "range",
@@ -20375,7 +20375,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by(device_name)(kentik_snmp_PollingHealth{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"})",
+                        "expr": "max by(snmp_target)(snmp_PollingHealth{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})",
                         "instant": true,
                         "legendFormat": "",
                         "queryType": "instant",
@@ -20483,7 +20483,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "kentik_snmp_bgpPeerState{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}",
+                        "expr": "snmp_bgpPeerState{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "",
@@ -20614,7 +20614,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "kentik_snmp_sensor_value{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}",
+                        "expr": "snmp_sensor_value{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "",
@@ -20745,7 +20745,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "kentik_snmp_hrSWRunStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}",
+                        "expr": "snmp_hrSWRunStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "",
@@ -20876,7 +20876,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "kentik_snmp_hrProcessorLoad{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}",
+                        "expr": "snmp_hrProcessorLoad{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "",
@@ -21007,7 +21007,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "kentik_snmp_hrStorageUsed{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}",
+                        "expr": "snmp_hrStorageUsed{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "",
@@ -21138,7 +21138,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "kentik_snmp_hrSystemProcesses{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}",
+                        "expr": "snmp_hrSystemProcesses{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -21219,7 +21219,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "kentik_snmp_ipIfStatsHCInOctets{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}",
+                        "expr": "snmp_ipIfStatsHCInOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "",
@@ -21350,7 +21350,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "kentik_snmp_ipSystemStatsHCInReceives{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}",
+                        "expr": "snmp_ipSystemStatsHCInReceives{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -21431,7 +21431,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "kentik_snmp_lenovoEnvMibFanState{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}",
+                        "expr": "snmp_lenovoEnvMibFanState{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "",
@@ -21562,7 +21562,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "kentik_snmp_hwGlobalHealthStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}",
+                        "expr": "snmp_hwGlobalHealthStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -21643,7 +21643,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "kentik_snmp_lenovoEnvMibPowerSupplyState{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}",
+                        "expr": "snmp_lenovoEnvMibPowerSupplyState{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "",
@@ -21774,7 +21774,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "kentik_snmp_lldpRemSysName{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}",
+                        "expr": "snmp_lldpRemSysName{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "",
@@ -21905,7 +21905,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "kentik_snmp_ospfIfState{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}",
+                        "expr": "snmp_ospfIfState{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "",
@@ -22036,7 +22036,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "kentik_snmp_tcpCurrEstab{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}",
+                        "expr": "snmp_tcpCurrEstab{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -22117,7 +22117,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "kentik_snmp_tmnxHwOperState{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}",
+                        "expr": "snmp_tmnxHwOperState{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "",
@@ -22248,7 +22248,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "kentik_snmp_ssCpuIdle{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}",
+                        "expr": "snmp_ssCpuIdle{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -22329,7 +22329,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "kentik_snmp_dskPercent{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}",
+                        "expr": "snmp_dskPercent{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "",
@@ -22460,7 +22460,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "kentik_snmp_diskIOReads{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}",
+                        "expr": "snmp_diskIOReads{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "",
@@ -22591,7 +22591,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "kentik_snmp_memCached{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}",
+                        "expr": "snmp_memCached{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -22672,7 +22672,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "kentik_snmp_memAvailSwap{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}",
+                        "expr": "snmp_memAvailSwap{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -22753,7 +22753,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "kentik_snmp_udpHCInDatagrams{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}",
+                        "expr": "snmp_udpHCInDatagrams{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -22834,7 +22834,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "kentik_snmp_upsAlarmTime{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}",
+                        "expr": "snmp_upsAlarmTime{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "",
@@ -22965,7 +22965,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "kentik_snmp_upsBatteryStatus{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}",
+                        "expr": "snmp_upsBatteryStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -23046,7 +23046,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "kentik_snmp_upsBypassVoltage{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}",
+                        "expr": "snmp_upsBypassVoltage{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "",
@@ -23177,7 +23177,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "kentik_snmp_upsInputVoltage{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}",
+                        "expr": "snmp_upsInputVoltage{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "",
@@ -23308,7 +23308,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "kentik_snmp_upsOutputPercentLoad{snmp_group=~\"$snmp_group\",device_name=~\"$instance\"}",
+                        "expr": "snmp_upsOutputPercentLoad{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "",
@@ -25039,14 +25039,14 @@
                       },
                       "spec": {
                         "qryType": 1,
-                        "query": "label_values(kentik_snmp_if_OperStatus{device_name=\"$instance\"},if_interface_name)",
+                        "query": "label_values(ifOperStatus{snmp_target=\"$instance\"},ifName)",
                         "refId": "PrometheusVariableQueryEditor-VariableQuery"
                       }
                     },
                     "regex": "",
                     "regexApplyTo": "value",
                     "sort": "alphabeticalAsc",
-                    "definition": "label_values(kentik_snmp_if_OperStatus{device_name=\"$instance\"},if_interface_name)",
+                    "definition": "label_values(ifOperStatus{snmp_target=\"$instance\"},ifName)",
                     "options": [],
                     "multi": false,
                     "includeAll": true,
@@ -28493,9 +28493,9 @@
             },
             "spec": {
               "label": "snmp_group",
-              "metric": "kentik_snmp_PollingHealth",
+              "metric": "snmp_PollingHealth",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_PollingHealth,snmp_group)",
+              "query": "label_values(snmp_PollingHealth,snmp_group)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -28530,9 +28530,9 @@
             },
             "spec": {
               "label": "provider",
-              "metric": "kentik_snmp_Uptime",
+              "metric": "sysUpTime",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_Uptime,provider)",
+              "query": "label_values(sysUpTime,provider)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -28566,7 +28566,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "snmp_group",
@@ -28579,9 +28579,9 @@
                   "value": "$provider"
                 }
               ],
-              "metric": "kentik_snmp_Uptime",
+              "metric": "sysUpTime",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_Uptime{snmp_group=~\"$snmp_group\",provider=~\"$provider\"},device_name)",
+              "query": "label_values(sysUpTime{snmp_group=~\"$snmp_group\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -28613,7 +28613,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -28623,7 +28623,7 @@
               ],
               "metric": "kentik_ping_PacketLossPct",
               "qryType": 1,
-              "query": "label_values(kentik_ping_PacketLossPct{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(kentik_ping_PacketLossPct{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -28655,7 +28655,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -28663,9 +28663,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_CPU",
+              "metric": "snmp_CPU",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_CPU{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_CPU{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -28697,7 +28697,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -28705,9 +28705,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_multiProcUsage",
+              "metric": "snmp_multiProcUsage",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_multiProcUsage{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_multiProcUsage{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -28739,7 +28739,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -28747,9 +28747,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_MemoryUsed",
+              "metric": "snmp_MemoryUsed",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_MemoryUsed{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_MemoryUsed{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -28781,7 +28781,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -28789,9 +28789,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_if_OperStatus",
+              "metric": "ifOperStatus",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_if_OperStatus{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(ifOperStatus{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -28824,7 +28824,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -28832,9 +28832,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_multiDiskSize",
+              "metric": "snmp_multiDiskSize",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_multiDiskSize{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_multiDiskSize{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -28866,7 +28866,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -28874,9 +28874,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_entSensorValue",
+              "metric": "snmp_entSensorValue",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_entSensorValue{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_entSensorValue{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -28908,7 +28908,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -28916,9 +28916,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_PollingHealth",
+              "metric": "snmp_PollingHealth",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_PollingHealth{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_PollingHealth{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -28950,7 +28950,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -28958,9 +28958,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_procNum",
+              "metric": "snmp_procNum",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_procNum{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_procNum{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -28992,7 +28992,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -29000,9 +29000,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_memFreeReal",
+              "metric": "snmp_memFreeReal",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_memFreeReal{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_memFreeReal{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -29034,7 +29034,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -29042,9 +29042,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_fwNumConn",
+              "metric": "snmp_fwNumConn",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_fwNumConn{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_fwNumConn{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -29076,7 +29076,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -29084,9 +29084,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_cntpPeersStratum",
+              "metric": "snmp_cntpPeersStratum",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_cntpPeersStratum{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_cntpPeersStratum{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -29118,7 +29118,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -29126,9 +29126,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_redundancy_oper_mode",
+              "metric": "snmp_redundancy_oper_mode",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_redundancy_oper_mode{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_redundancy_oper_mode{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -29173,9 +29173,9 @@
                   "value": "celsius"
                 }
               ],
-              "metric": "kentik_snmp_entSensorValue",
+              "metric": "snmp_entSensorValue",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_entSensorValue{device_name=~\"$instance\",entity_sensor_type=\"celsius\"},entity_sensor_type)",
+              "query": "label_values(snmp_entSensorValue{snmp_target=~\"$instance\",entity_sensor_type=\"celsius\"},entity_sensor_type)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -29220,9 +29220,9 @@
                   "value": "voltsDC"
                 }
               ],
-              "metric": "kentik_snmp_entSensorValue",
+              "metric": "snmp_entSensorValue",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_entSensorValue{device_name=~\"$instance\",entity_sensor_type=\"voltsDC\"},entity_sensor_type)",
+              "query": "label_values(snmp_entSensorValue{snmp_target=~\"$instance\",entity_sensor_type=\"voltsDC\"},entity_sensor_type)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -29267,9 +29267,9 @@
                   "value": "amperes"
                 }
               ],
-              "metric": "kentik_snmp_entSensorValue",
+              "metric": "snmp_entSensorValue",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_entSensorValue{device_name=~\"$instance\",entity_sensor_type=\"amperes\"},entity_sensor_type)",
+              "query": "label_values(snmp_entSensorValue{snmp_target=~\"$instance\",entity_sensor_type=\"amperes\"},entity_sensor_type)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -29314,9 +29314,9 @@
                   "value": "truthvalue"
                 }
               ],
-              "metric": "kentik_snmp_entSensorValue",
+              "metric": "snmp_entSensorValue",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_entSensorValue{device_name=~\"$instance\",entity_sensor_type=\"truthvalue\"},entity_sensor_type)",
+              "query": "label_values(snmp_entSensorValue{snmp_target=~\"$instance\",entity_sensor_type=\"truthvalue\"},entity_sensor_type)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -29361,9 +29361,9 @@
                   "value": "dBm"
                 }
               ],
-              "metric": "kentik_snmp_entSensorValue",
+              "metric": "snmp_entSensorValue",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_entSensorValue{device_name=~\"$instance\",entity_sensor_type=\"dBm\"},entity_sensor_type)",
+              "query": "label_values(snmp_entSensorValue{snmp_target=~\"$instance\",entity_sensor_type=\"dBm\"},entity_sensor_type)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -29408,9 +29408,9 @@
                   "value": "voltsAC"
                 }
               ],
-              "metric": "kentik_snmp_entSensorValue",
+              "metric": "snmp_entSensorValue",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_entSensorValue{device_name=~\"$instance\",entity_sensor_type=\"voltsAC\"},entity_sensor_type)",
+              "query": "label_values(snmp_entSensorValue{snmp_target=~\"$instance\",entity_sensor_type=\"voltsAC\"},entity_sensor_type)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -29455,9 +29455,9 @@
                   "value": "watts"
                 }
               ],
-              "metric": "kentik_snmp_entSensorValue",
+              "metric": "snmp_entSensorValue",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_entSensorValue{device_name=~\"$instance\",entity_sensor_type=\"watts\"},entity_sensor_type)",
+              "query": "label_values(snmp_entSensorValue{snmp_target=~\"$instance\",entity_sensor_type=\"watts\"},entity_sensor_type)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -29502,9 +29502,9 @@
                   "value": "hertz"
                 }
               ],
-              "metric": "kentik_snmp_entSensorValue",
+              "metric": "snmp_entSensorValue",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_entSensorValue{device_name=~\"$instance\",entity_sensor_type=\"hertz\"},entity_sensor_type)",
+              "query": "label_values(snmp_entSensorValue{snmp_target=~\"$instance\",entity_sensor_type=\"hertz\"},entity_sensor_type)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -29549,9 +29549,9 @@
                   "value": "percentRH"
                 }
               ],
-              "metric": "kentik_snmp_entSensorValue",
+              "metric": "snmp_entSensorValue",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_entSensorValue{device_name=~\"$instance\",entity_sensor_type=\"percentRH\"},entity_sensor_type)",
+              "query": "label_values(snmp_entSensorValue{snmp_target=~\"$instance\",entity_sensor_type=\"percentRH\"},entity_sensor_type)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -29596,9 +29596,9 @@
                   "value": "rpm"
                 }
               ],
-              "metric": "kentik_snmp_entSensorValue",
+              "metric": "snmp_entSensorValue",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_entSensorValue{device_name=~\"$instance\",entity_sensor_type=\"rpm\"},entity_sensor_type)",
+              "query": "label_values(snmp_entSensorValue{snmp_target=~\"$instance\",entity_sensor_type=\"rpm\"},entity_sensor_type)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -29643,9 +29643,9 @@
                   "value": "cmm"
                 }
               ],
-              "metric": "kentik_snmp_entSensorValue",
+              "metric": "snmp_entSensorValue",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_entSensorValue{device_name=~\"$instance\",entity_sensor_type=\"cmm\"},entity_sensor_type)",
+              "query": "label_values(snmp_entSensorValue{snmp_target=~\"$instance\",entity_sensor_type=\"cmm\"},entity_sensor_type)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -29690,9 +29690,9 @@
                   "value": "specialEnum"
                 }
               ],
-              "metric": "kentik_snmp_entSensorValue",
+              "metric": "snmp_entSensorValue",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_entSensorValue{device_name=~\"$instance\",entity_sensor_type=\"specialEnum\"},entity_sensor_type)",
+              "query": "label_values(snmp_entSensorValue{snmp_target=~\"$instance\",entity_sensor_type=\"specialEnum\"},entity_sensor_type)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -29737,9 +29737,9 @@
                   "value": "other"
                 }
               ],
-              "metric": "kentik_snmp_entSensorValue",
+              "metric": "snmp_entSensorValue",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_entSensorValue{device_name=~\"$instance\",entity_sensor_type=\"other\"},entity_sensor_type)",
+              "query": "label_values(snmp_entSensorValue{snmp_target=~\"$instance\",entity_sensor_type=\"other\"},entity_sensor_type)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -29784,9 +29784,9 @@
                   "value": "unknown"
                 }
               ],
-              "metric": "kentik_snmp_entSensorValue",
+              "metric": "snmp_entSensorValue",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_entSensorValue{device_name=~\"$instance\",entity_sensor_type=\"unknown\"},entity_sensor_type)",
+              "query": "label_values(snmp_entSensorValue{snmp_target=~\"$instance\",entity_sensor_type=\"unknown\"},entity_sensor_type)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -29818,7 +29818,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -29826,9 +29826,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_cefcFanTrayOperStatus",
+              "metric": "snmp_cefcFanTrayOperStatus",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_cefcFanTrayOperStatus{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_cefcFanTrayOperStatus{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -29860,7 +29860,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -29868,9 +29868,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_cefcModuleOperStatus",
+              "metric": "snmp_cefcModuleOperStatus",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_cefcModuleOperStatus{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_cefcModuleOperStatus{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -29903,7 +29903,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -29911,9 +29911,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_rttMonLatestRttOperCompletionTime",
+              "metric": "snmp_rttMonLatestRttOperCompletionTime",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_rttMonLatestRttOperCompletionTime{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_rttMonLatestRttOperCompletionTime{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -29946,7 +29946,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -29954,9 +29954,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_activeConnections",
+              "metric": "snmp_activeConnections",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_activeConnections{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_activeConnections{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -29988,7 +29988,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -29996,9 +29996,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_ospfNbrState",
+              "metric": "snmp_ospfNbrState",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_ospfNbrState{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_ospfNbrState{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -30030,7 +30030,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -30038,9 +30038,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_cieIfInputQueueDrops",
+              "metric": "snmp_cieIfInputQueueDrops",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_cieIfInputQueueDrops{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_cieIfInputQueueDrops{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -30072,7 +30072,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -30080,9 +30080,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_temp_value",
+              "metric": "snmp_temp_value",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_temp_value{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_temp_value{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -30114,7 +30114,7 @@
               "name": "${datasource}"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -30122,9 +30122,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_fan_state",
+              "metric": "snmp_fan_state",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_fan_state{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_fan_state{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -30156,7 +30156,7 @@
               "name": "${datasource}"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -30164,9 +30164,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_cefcTotalDrawnCurrent",
+              "metric": "snmp_cefcTotalDrawnCurrent",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_cefcTotalDrawnCurrent{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_cefcTotalDrawnCurrent{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -30198,7 +30198,7 @@
               "name": "${datasource}"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -30206,9 +30206,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_cswSwitchState",
+              "metric": "snmp_cswSwitchState",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_cswSwitchState{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_cswSwitchState{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -30240,7 +30240,7 @@
               "name": "${datasource}"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -30248,9 +30248,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_cHsrpGrpStandbyState",
+              "metric": "snmp_cHsrpGrpStandbyState",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_cHsrpGrpStandbyState{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_cHsrpGrpStandbyState{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -30282,7 +30282,7 @@
               "name": "${datasource}"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -30290,9 +30290,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_cefcFanSpeed",
+              "metric": "snmp_cefcFanSpeed",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_cefcFanSpeed{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_cefcFanSpeed{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -30324,7 +30324,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -30332,9 +30332,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_power_supply_state",
+              "metric": "snmp_power_supply_state",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_power_supply_state{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_power_supply_state{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -30366,13 +30366,13 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "metric": "kentik_snmp_lenovoEnvMibFanState",
+              "metric": "snmp_lenovoEnvMibFanState",
               "qryType": 2,
-              "query": "metrics(kentik_snmp_lenovoEnvMibFanState)",
+              "query": "metrics(snmp_lenovoEnvMibFanState)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
-          "regex": "kentik_snmp_fan_state",
+          "regex": "snmp_fan_state",
           "regexApplyTo": "value",
           "sort": "disabled",
           "options": [],
@@ -30400,13 +30400,13 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "metric": "kentik_snmp_lenovoEnvMibTempSensorState",
+              "metric": "snmp_lenovoEnvMibTempSensorState",
               "qryType": 2,
-              "query": "metrics(kentik_snmp_lenovoEnvMibTempSensorState)",
+              "query": "metrics(snmp_lenovoEnvMibTempSensorState)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
-          "regex": "kentik_snmp_tempertureSensorValue",
+          "regex": "snmp_tempertureSensorValue",
           "regexApplyTo": "value",
           "sort": "disabled",
           "options": [],
@@ -30454,7 +30454,7 @@
               ],
               "metric": "",
               "qryType": 1,
-              "query": "label_values({device_name=~\"$instance\",if_Address!=\"\"},if_Address)",
+              "query": "label_values({snmp_target=~\"$instance\",if_Address!=\"\"},if_Address)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -30504,9 +30504,9 @@
                   "value": ""
                 }
               ],
-              "metric": "kentik_snmp_if_OperStatus",
+              "metric": "ifOperStatus",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_if_OperStatus{device_name=~\"$instance\",if_Address!=\"\"},if_Address)",
+              "query": "label_values(ifOperStatus{snmp_target=~\"$instance\",if_Address!=\"\"},if_Address)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -30538,7 +30538,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -30664,7 +30664,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -30672,9 +30672,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_tBgpPeerNgConnState",
+              "metric": "snmp_tBgpPeerNgConnState",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_tBgpPeerNgConnState{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_tBgpPeerNgConnState{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -30706,7 +30706,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -30714,9 +30714,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_tmnxPhysChassisFanOperStatus",
+              "metric": "snmp_tmnxPhysChassisFanOperStatus",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_tmnxPhysChassisFanOperStatus{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_tmnxPhysChassisFanOperStatus{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -30748,7 +30748,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -30756,9 +30756,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_tmnxHwOperState",
+              "metric": "snmp_tmnxHwOperState",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_tmnxHwOperState{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_tmnxHwOperState{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -30790,7 +30790,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -30798,9 +30798,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_hwGlobalHealthStatus",
+              "metric": "snmp_hwGlobalHealthStatus",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_hwGlobalHealthStatus{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_hwGlobalHealthStatus{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -30832,7 +30832,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -30840,9 +30840,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_lenovoEnvMibPowerSupplyState",
+              "metric": "snmp_lenovoEnvMibPowerSupplyState",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_lenovoEnvMibPowerSupplyState{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_lenovoEnvMibPowerSupplyState{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -30874,7 +30874,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -30882,9 +30882,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_lenovoEnvMibFanState",
+              "metric": "snmp_lenovoEnvMibFanState",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_lenovoEnvMibFanState{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_lenovoEnvMibFanState{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -30916,7 +30916,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -30924,9 +30924,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_bgpPeerState",
+              "metric": "snmp_bgpPeerState",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_bgpPeerState{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_bgpPeerState{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -30958,7 +30958,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -30966,9 +30966,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_sensor_value",
+              "metric": "snmp_sensor_value",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_sensor_value{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_sensor_value{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -31000,7 +31000,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -31008,9 +31008,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_hrSystemProcesses",
+              "metric": "snmp_hrSystemProcesses",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_hrSystemProcesses{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_hrSystemProcesses{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -31042,7 +31042,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -31050,9 +31050,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_hrStorageUsed",
+              "metric": "snmp_hrStorageUsed",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_hrStorageUsed{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_hrStorageUsed{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -31084,7 +31084,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -31092,9 +31092,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_hrProcessorLoad",
+              "metric": "snmp_hrProcessorLoad",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_hrProcessorLoad{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_hrProcessorLoad{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -31126,7 +31126,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -31134,9 +31134,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_ipSystemStatsHCInReceives",
+              "metric": "snmp_ipSystemStatsHCInReceives",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_ipSystemStatsHCInReceives{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_ipSystemStatsHCInReceives{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -31168,7 +31168,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -31176,9 +31176,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_ipIfStatsHCInOctets",
+              "metric": "snmp_ipIfStatsHCInOctets",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_ipIfStatsHCInOctets{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_ipIfStatsHCInOctets{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -31210,7 +31210,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -31218,9 +31218,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_lldpRemSysName",
+              "metric": "snmp_lldpRemSysName",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_lldpRemSysName{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_lldpRemSysName{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -31252,7 +31252,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -31260,9 +31260,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_ospfIfState",
+              "metric": "snmp_ospfIfState",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_ospfIfState{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_ospfIfState{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -31294,7 +31294,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -31302,9 +31302,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_tcpCurrEstab",
+              "metric": "snmp_tcpCurrEstab",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_tcpCurrEstab{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_tcpCurrEstab{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -31336,7 +31336,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -31344,9 +31344,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_udpHCInDatagrams",
+              "metric": "snmp_udpHCInDatagrams",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_udpHCInDatagrams{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_udpHCInDatagrams{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -31378,7 +31378,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -31386,9 +31386,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_dskPercent",
+              "metric": "snmp_dskPercent",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_dskPercent{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_dskPercent{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -31420,7 +31420,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -31428,9 +31428,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_diskIOReads",
+              "metric": "snmp_diskIOReads",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_diskIOReads{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_diskIOReads{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -31462,7 +31462,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -31470,9 +31470,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_memAvailSwap",
+              "metric": "snmp_memAvailSwap",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_memAvailSwap{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_memAvailSwap{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -31504,7 +31504,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -31512,9 +31512,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_ssCpuIdle",
+              "metric": "snmp_ssCpuIdle",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_ssCpuIdle{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_ssCpuIdle{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -31546,7 +31546,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -31554,9 +31554,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_upsBatteryStatus",
+              "metric": "snmp_upsBatteryStatus",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_upsBatteryStatus{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_upsBatteryStatus{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -31588,7 +31588,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -31596,9 +31596,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_upsOutputPercentLoad",
+              "metric": "snmp_upsOutputPercentLoad",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_upsOutputPercentLoad{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_upsOutputPercentLoad{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -31630,7 +31630,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -31638,9 +31638,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_upsInputVoltage",
+              "metric": "snmp_upsInputVoltage",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_upsInputVoltage{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_upsInputVoltage{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -31672,7 +31672,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -31680,9 +31680,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_upsBypassVoltage",
+              "metric": "snmp_upsBypassVoltage",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_upsBypassVoltage{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_upsBypassVoltage{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -31714,7 +31714,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -31722,9 +31722,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_upsAlarmTime",
+              "metric": "snmp_upsAlarmTime",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_upsAlarmTime{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_upsAlarmTime{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -31756,7 +31756,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -31764,9 +31764,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_memCached",
+              "metric": "snmp_memCached",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_memCached{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_memCached{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },
@@ -31798,7 +31798,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -31806,9 +31806,9 @@
                   "value": "$instance"
                 }
               ],
-              "metric": "kentik_snmp_hrSWRunStatus",
+              "metric": "snmp_hrSWRunStatus",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_hrSWRunStatus{device_name=~\"$instance\"},device_name)",
+              "query": "label_values(snmp_hrSWRunStatus{snmp_target=~\"$instance\"},snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },

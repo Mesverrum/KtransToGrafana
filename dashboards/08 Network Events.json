@@ -171,9 +171,9 @@
                         "name": "$loki"
                       },
                       "spec": {
-                        "expr": "sum by (device_name) (count_over_time({service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | device_name=~\"$device_name\" [$__interval]))",
+                        "expr": "sum by (snmp_target) (count_over_time({service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | snmp_target=~\"$snmp_target\" [$__interval]))",
                         "instant": false,
-                        "legendFormat": "{{device_name}}",
+                        "legendFormat": "{{snmp_target}}",
                         "queryType": "range",
                         "range": true
                       }
@@ -236,9 +236,9 @@
                         "name": "$loki"
                       },
                       "spec": {
-                        "expr": "sum by (device_name) (count_over_time({service_name=~\"ktranslate.*\"} | json | instrumentation_name=\"ktranslate-syslog\" | device_name=~\"$device_name\" [$__interval]))",
+                        "expr": "sum by (snmp_target) (count_over_time({service_name=~\"ktranslate.*\"} | json | instrumentation_name=\"ktranslate-syslog\" | snmp_target=~\"$snmp_target\" [$__interval]))",
                         "instant": false,
-                        "legendFormat": "{{device_name}}",
+                        "legendFormat": "{{snmp_target}}",
                         "queryType": "range",
                         "range": true
                       }
@@ -435,9 +435,9 @@
                         "name": "$loki"
                       },
                       "spec": {
-                        "expr": "sum by (device_name) (count_over_time({service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | device_name=~\"$device_name\" [$__interval]))",
+                        "expr": "sum by (snmp_target) (count_over_time({service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | snmp_target=~\"$snmp_target\" [$__interval]))",
                         "instant": false,
-                        "legendFormat": "traps {{device_name}}",
+                        "legendFormat": "traps {{snmp_target}}",
                         "queryType": "range",
                         "range": true
                       }
@@ -500,9 +500,9 @@
                         "name": "$loki"
                       },
                       "spec": {
-                        "expr": "sum by (device_name, TrapName) (count_over_time({service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | TrapName =~ \"(?i).*link.*\" [$__interval]))",
+                        "expr": "sum by (snmp_target, TrapName) (count_over_time({service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | TrapName =~ \"(?i).*link.*\" [$__interval]))",
                         "instant": false,
-                        "legendFormat": "{{device_name}} {{TrapName}}",
+                        "legendFormat": "{{snmp_target}} {{TrapName}}",
                         "queryType": "range",
                         "range": true
                       }
@@ -565,7 +565,7 @@
                         "name": "$loki"
                       },
                       "spec": {
-                        "expr": "{service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | device_name=~\"$device_name\"",
+                        "expr": "{service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | snmp_target=~\"$snmp_target\"",
                         "instant": false,
                         "legendFormat": "__auto",
                         "queryType": "range",
@@ -629,7 +629,7 @@
                         "name": "$loki"
                       },
                       "spec": {
-                        "expr": "{service_name=~\"ktranslate.*\"} | json | instrumentation_name=\"ktranslate-syslog\" | device_name=~\"$device_name\"",
+                        "expr": "{service_name=~\"ktranslate.*\"} | json | instrumentation_name=\"ktranslate-syslog\" | snmp_target=~\"$snmp_target\"",
                         "instant": false,
                         "legendFormat": "__auto",
                         "queryType": "range",
@@ -693,7 +693,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "count(kentik_snmp_if_OperStatus{tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\",if_AdminStatus!=\"down\"} != 1) OR vector(0)",
+                        "expr": "count(ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",if_AdminStatus!=\"down\"} != 1) OR vector(0)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -1154,7 +1154,7 @@
             },
             "spec": {
               "qryType": 1,
-              "query": "label_values(kentik_snmp_PollingHealth,tags_snmp_group)",
+              "query": "label_values(snmp_PollingHealth,snmp_group)",
               "refId": "A"
             }
           },
@@ -1191,7 +1191,7 @@
             },
             "spec": {
               "qryType": 1,
-              "query": "label_values(kentik_snmp_Uptime,provider)",
+              "query": "label_values(sysUpTime,provider)",
               "refId": "A"
             }
           },
@@ -1228,7 +1228,7 @@
             },
             "spec": {
               "qryType": 1,
-              "query": "label_values(kentik_snmp_PollingHealth{tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\"},device_name)",
+              "query": "label_values(snmp_PollingHealth{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"},snmp_target)",
               "refId": "A"
             }
           },

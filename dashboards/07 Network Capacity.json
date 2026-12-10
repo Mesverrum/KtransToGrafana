@@ -39,7 +39,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "avg(max by(device_name) (kentik_snmp_CPU{tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\"})) OR vector(0)",
+                        "expr": "avg(max by(snmp_target) (snmp_CPU{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})) OR vector(0)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -105,7 +105,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "avg(max by(device_name) (kentik_snmp_MemoryUtilization{tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\"})) OR vector(0)",
+                        "expr": "avg(max by(snmp_target) (snmp_MemoryUtilization{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})) OR vector(0)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -171,7 +171,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "sum(kentik_snmp_ifHCInOctets{tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\"} * 8 / 60) + sum(kentik_snmp_ifHCOutOctets{tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\"} * 8 / 60)",
+                        "expr": "sum(rate(ifHCInOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval]) * 8) + sum(rate(ifHCOutOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval]) * 8)",
                         "instant": false,
                         "legendFormat": "__auto",
                         "range": true
@@ -237,7 +237,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "sum(kentik_snmp_ifHCInOctets{tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\",if_Alias=~\".*WAN.*\"} * 8 / 60) + sum(kentik_snmp_ifHCOutOctets{tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\",if_Alias=~\".*WAN.*\"} * 8 / 60)",
+                        "expr": "sum(rate(ifHCInOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",ifAlias=~\".*WAN.*\"}[$__rate_interval]) * 8) + sum(rate(ifHCOutOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",ifAlias=~\".*WAN.*\"}[$__rate_interval]) * 8)",
                         "instant": false,
                         "legendFormat": "__auto",
                         "range": true
@@ -303,9 +303,9 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "sort_desc(max by(device_name) (kentik_snmp_CPU{tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\"}))",
+                        "expr": "sort_desc(max by(snmp_target) (snmp_CPU{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))",
                         "instant": true,
-                        "legendFormat": "{{device_name}}",
+                        "legendFormat": "{{snmp_target}}",
                         "range": false
                       }
                     },
@@ -385,9 +385,9 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "sort_desc(max by(device_name) (kentik_snmp_MemoryUtilization{tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\"}))",
+                        "expr": "sort_desc(max by(snmp_target) (snmp_MemoryUtilization{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))",
                         "instant": true,
-                        "legendFormat": "{{device_name}}",
+                        "legendFormat": "{{snmp_target}}",
                         "range": false
                       }
                     },
@@ -467,9 +467,9 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "topk(10, max by(device_name) (kentik_snmp_CPU{tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\"}))",
+                        "expr": "topk(10, max by(snmp_target) (snmp_CPU{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))",
                         "instant": false,
-                        "legendFormat": "{{device_name}}",
+                        "legendFormat": "{{snmp_target}}",
                         "range": true
                       }
                     },
@@ -530,9 +530,9 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "topk(10, max by(device_name) (kentik_snmp_MemoryUtilization{tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\"}))",
+                        "expr": "topk(10, max by(snmp_target) (snmp_MemoryUtilization{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))",
                         "instant": false,
-                        "legendFormat": "{{device_name}}",
+                        "legendFormat": "{{snmp_target}}",
                         "range": true
                       }
                     },
@@ -593,7 +593,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "topk(20, max by(device_name, if_interface_name, tags_snmp_group) (kentik_snmp_IfInUtilization{tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\"}) or max by(device_name, if_interface_name, tags_snmp_group) (kentik_snmp_IfOutUtilization{tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\"}))",
+                        "expr": "topk(20, max by(snmp_target, ifName, snmp_group) (snmp_IfInUtilization{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}) or max by(snmp_target, ifName, snmp_group) (snmp_IfOutUtilization{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -695,7 +695,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "topk(20, sum by(device_name, if_interface_name, tags_snmp_group) (kentik_snmp_ifHCInOctets{tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\"} * 8 / 60) + sum by(device_name, if_interface_name, tags_snmp_group) (kentik_snmp_ifHCOutOctets{tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\"} * 8 / 60))",
+                        "expr": "topk(20, sum by(snmp_target, ifName, snmp_group) (rate(ifHCInOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval]) * 8) + sum by(snmp_target, ifName, snmp_group) (rate(ifHCOutOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval]) * 8))",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -797,9 +797,9 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "sum by(device_name, if_Alias) (kentik_snmp_ifHCInOctets{tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\",if_Alias=~\".*WAN.*\"} * 8 / 60) + sum by(device_name, if_Alias) (kentik_snmp_ifHCOutOctets{tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\",if_Alias=~\".*WAN.*\"} * 8 / 60)",
+                        "expr": "sum by(snmp_target, ifAlias) (rate(ifHCInOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",ifAlias=~\".*WAN.*\"}[$__rate_interval]) * 8) + sum by(snmp_target, ifAlias) (rate(ifHCOutOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",ifAlias=~\".*WAN.*\"}[$__rate_interval]) * 8)",
                         "instant": false,
-                        "legendFormat": "{{device_name}} {{if_Alias}}",
+                        "legendFormat": "{{snmp_target}} {{ifAlias}}",
                         "range": true
                       }
                     },
@@ -860,7 +860,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "topk(20, sum by(device_name, if_interface_name, if_Alias, tags_snmp_group) (kentik_snmp_ifHCInOctets{tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\",if_Alias=~\".*WAN.*\"} * 8 / 60) + sum by(device_name, if_interface_name, if_Alias, tags_snmp_group) (kentik_snmp_ifHCOutOctets{tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\",if_Alias=~\".*WAN.*\"} * 8 / 60))",
+                        "expr": "topk(20, sum by(snmp_target, ifName, ifAlias, snmp_group) (rate(ifHCInOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",ifAlias=~\".*WAN.*\"}[$__rate_interval]) * 8) + sum by(snmp_target, ifName, ifAlias, snmp_group) (rate(ifHCOutOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",ifAlias=~\".*WAN.*\"}[$__rate_interval]) * 8))",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -963,9 +963,9 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "sum by(device_name) (kentik_snmp_ifHCInOctets{tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\"} * 8 / 60) + sum by(device_name) (kentik_snmp_ifHCOutOctets{tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\"} * 8 / 60)",
+                        "expr": "sum by(snmp_target) (rate(ifHCInOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval]) * 8) + sum by(snmp_target) (rate(ifHCOutOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval]) * 8)",
                         "instant": false,
-                        "legendFormat": "{{device_name}}",
+                        "legendFormat": "{{snmp_target}}",
                         "range": true
                       }
                     },
@@ -1427,7 +1427,7 @@
             },
             "spec": {
               "qryType": 1,
-              "query": "label_values(kentik_snmp_PollingHealth,tags_snmp_group)",
+              "query": "label_values(snmp_PollingHealth,snmp_group)",
               "refId": "A"
             }
           },
@@ -1464,7 +1464,7 @@
             },
             "spec": {
               "qryType": 1,
-              "query": "label_values(kentik_snmp_Uptime,provider)",
+              "query": "label_values(sysUpTime,provider)",
               "refId": "A"
             }
           },
@@ -1501,7 +1501,7 @@
             },
             "spec": {
               "qryType": 1,
-              "query": "label_values(kentik_snmp_PollingHealth{tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\"},device_name)",
+              "query": "label_values(snmp_PollingHealth{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"},snmp_target)",
               "refId": "A"
             }
           },

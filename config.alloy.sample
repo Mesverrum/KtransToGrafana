@@ -65,6 +65,186 @@ otelcol.processor.transform "preprocessing" {
         }
 
         output {
+                // Replace-in-place split: non-SNMP metrics (flow, CHF, etc.) go straight
+                // to resourcedetection; ktranslate SNMP metrics go through the
+                // snmp_exporter alignment pipeline below.
+                metrics = [
+                        otelcol.processor.filter.non_ktrans_snmp.input,
+                        otelcol.processor.filter.ktrans_snmp_only.input,
+                ]
+        }
+}
+
+// --- ktranslate -> snmp_exporter alignment (replace in place) ---------------
+// Aligns ktranslate SNMP metrics to the Grafana Cloud SNMP integration
+// (snmp_exporter) contract so dashboards and alerts work consistently across
+// ktranslate and snmp_exporter:
+//   - Standard MIB metrics use unprefixed stock names: up (PollingStatus),
+//     sysUpTime (Uptime), ifOperStatus, ifAdminStatus, ifHC*Octets, ifHC*Pkts,
+//     ifIn*/ifOut*Errors, ifIn*/ifOut*Discards.
+//   - Vendor / ktranslate-specific metrics drop the "kentik" prefix and keep
+//     "snmp_": kentik.snmp.CPU -> snmp_CPU, snmp_MemoryUtilization,
+//     snmp_tBgpPeerNgConnState, snmp_tmnxHwOperState, etc.
+//   - Delta counters go through convert_gauge_to_sum("delta", true) ->
+//     deltatocumulative -> convert_sum_to_gauge() so PromQL rate() works
+//     identically to snmp_exporter without appending "_total".
+//   - Per-device resources (groupbyattrs on device_name) set service.name =
+//     "integrations/snmp/<device>" and service.instance.id = "<device>" so
+//     Prometheus job / instance match snmp_exporter.
+//   - Requires Alloy --stability.level=experimental (for deltatocumulative).
+//   - See docs/alloy-relabeling-gotchas.md for the OTTL / OTLP edge cases.
+otelcol.processor.filter "non_ktrans_snmp" {
+        error_mode = "ignore"
+
+        metrics {
+                metric = [
+                        `IsMatch(metric.name, "^kentik[.]snmp[.].*")`,
+                ]
+        }
+
+        output {
+                metrics = [otelcol.processor.resourcedetection.default.input]
+        }
+}
+
+otelcol.processor.filter "ktrans_snmp_only" {
+        error_mode = "ignore"
+
+        metrics {
+                metric = [
+                        `not IsMatch(metric.name, "^kentik[.]snmp[.].*")`,
+                ]
+        }
+
+        output {
+                metrics = [otelcol.processor.transform.ktrans_align.input]
+        }
+}
+
+otelcol.processor.transform "ktrans_align" {
+        error_mode = "ignore"
+
+        metric_statements {
+                context    = "metric"
+                statements = [
+                        // Standard MIB metrics -> stock snmp_exporter names (unprefixed)
+                        `set(metric.name, "up") where metric.name == "kentik.snmp.PollingStatus"`,
+                        `set(metric.name, "sysUpTime") where metric.name == "kentik.snmp.Uptime"`,
+                        `set(metric.name, "ifOperStatus") where metric.name == "kentik.snmp.if_OperStatus"`,
+                        `set(metric.name, "ifAdminStatus") where metric.name == "kentik.snmp.if_AdminStatus"`,
+                        `set(metric.name, "ifHCInOctets") where metric.name == "kentik.snmp.ifHCInOctets"`,
+                        `set(metric.name, "ifHCOutOctets") where metric.name == "kentik.snmp.ifHCOutOctets"`,
+                        `set(metric.name, "ifHCInUcastPkts") where metric.name == "kentik.snmp.ifHCInUcastPkts"`,
+                        `set(metric.name, "ifHCOutUcastPkts") where metric.name == "kentik.snmp.ifHCOutUcastPkts"`,
+                        `set(metric.name, "ifHCInMulticastPkts") where metric.name == "kentik.snmp.ifHCInMulticastPkts"`,
+                        `set(metric.name, "ifHCOutMulticastPkts") where metric.name == "kentik.snmp.ifHCOutMulticastPkts"`,
+                        `set(metric.name, "ifHCInBroadcastPkts") where metric.name == "kentik.snmp.ifHCInBroadcastPkts"`,
+                        `set(metric.name, "ifHCOutBroadcastPkts") where metric.name == "kentik.snmp.ifHCOutBroadcastPkts"`,
+                        `set(metric.name, "ifInErrors") where metric.name == "kentik.snmp.ifInErrors"`,
+                        `set(metric.name, "ifOutErrors") where metric.name == "kentik.snmp.ifOutErrors"`,
+                        `set(metric.name, "ifInDiscards") where metric.name == "kentik.snmp.ifInDiscards"`,
+                        `set(metric.name, "ifOutDiscards") where metric.name == "kentik.snmp.ifOutDiscards"`,
+                        // Remaining vendor / ktranslate metrics -> snmp_<Name>
+                        `replace_pattern(metric.name, "^kentik[.]snmp[.](.+)$", "snmp_$1")`,
+                        // Convert ktranslate per-poll delta gauges into delta sums for deltatocumulative
+                        `convert_gauge_to_sum("delta", true) where IsMatch(metric.name, "^(ifHC(In|Out)(Octets|UcastPkts|MulticastPkts|BroadcastPkts)|if(In|Out)(Errors|Discards))$")`,
+                ]
+        }
+
+        metric_statements {
+                context    = "datapoint"
+                statements = [
+                        `set(datapoint.attributes["collector"], "ktranslate")`,
+                        `set(datapoint.attributes["job_snmp"], "integrations/snmp")`,
+                        `set(datapoint.attributes["snmp_target"], datapoint.attributes["device_name"]) where datapoint.attributes["device_name"] != nil`,
+                        `set(datapoint.attributes["snmp_group"], datapoint.attributes["tags.snmp_group"]) where datapoint.attributes["tags.snmp_group"] != nil`,
+                        `set(datapoint.attributes["snmp_group"], datapoint.attributes["tags_snmp_group"]) where datapoint.attributes["tags_snmp_group"] != nil and datapoint.attributes["snmp_group"] == nil`,
+                        `set(datapoint.attributes["ifName"], datapoint.attributes["if_interface_name"]) where datapoint.attributes["if_interface_name"] != nil`,
+                        `set(datapoint.attributes["ifAlias"], datapoint.attributes["if_Alias"]) where datapoint.attributes["if_Alias"] != nil`,
+                        `set(datapoint.attributes["ifDescr"], datapoint.attributes["if_Description"]) where datapoint.attributes["if_Description"] != nil`,
+                        `set(datapoint.attributes["ifIndex"], datapoint.attributes["if_Index"]) where datapoint.attributes["if_Index"] != nil`,
+                        // Drop redundant ktranslate wrapper attributes (both dotted and underscored
+                        // forms because OTLP attributes may use dots before Prometheus sanitization).
+                        // Keep device_name until groupbyattrs splits per-device resources.
+                        `delete_key(datapoint.attributes, "if_interface_name")`,
+                        `delete_key(datapoint.attributes, "if_Alias")`,
+                        `delete_key(datapoint.attributes, "if_Description")`,
+                        `delete_key(datapoint.attributes, "if_Index")`,
+                        `delete_key(datapoint.attributes, "eventType")`,
+                        `delete_key(datapoint.attributes, "provider")`,
+                        `delete_key(datapoint.attributes, "src_as_name")`,
+                        `delete_key(datapoint.attributes, "src_geo")`,
+                        `delete_key(datapoint.attributes, "mib_name")`,
+                        `delete_key(datapoint.attributes, "mib.name")`,
+                        `delete_key(datapoint.attributes, "mib_table")`,
+                        `delete_key(datapoint.attributes, "mib.table")`,
+                        `delete_key(datapoint.attributes, "objectIdentifier")`,
+                        `delete_key(datapoint.attributes, "tags_container_service")`,
+                        `delete_key(datapoint.attributes, "tags.container_service")`,
+                        `delete_key(datapoint.attributes, "tags_snmp_group")`,
+                        `delete_key(datapoint.attributes, "tags.snmp_group")`,
+                        `delete_key(datapoint.attributes, "SysLogLevel")`,
+                        `delete_key(datapoint.attributes, "SysPollInterval")`,
+                        // Keep up clean (one series per device, no PollingHealth churn).
+                        `delete_key(datapoint.attributes, "PollingHealth") where metric.name == "up"`,
+                        `delete_key(datapoint.attributes, "PollingHealthReason") where metric.name == "up"`,
+                ]
+        }
+
+        output {
+                metrics = [otelcol.processor.groupbyattrs.ktrans_per_device.input]
+        }
+}
+
+// One resource per device so job / instance match snmp_exporter (OTLP maps
+// resource service.name -> job and service.instance.id -> instance).
+otelcol.processor.groupbyattrs "ktrans_per_device" {
+        keys = ["device_name"]
+
+        output {
+                metrics = [otelcol.processor.transform.ktrans_resource.input]
+        }
+}
+
+otelcol.processor.transform "ktrans_resource" {
+        error_mode = "ignore"
+
+        metric_statements {
+                context    = "resource"
+                statements = [
+                        `set(resource.attributes["service.name"], Concat(["integrations/snmp/", resource.attributes["device_name"]], "")) where resource.attributes["device_name"] != nil`,
+                        `set(resource.attributes["service.instance.id"], resource.attributes["device_name"]) where resource.attributes["device_name"] != nil`,
+                        `delete_key(resource.attributes, "device_name")`,
+                ]
+        }
+
+        output {
+                metrics = [otelcol.processor.deltatocumulative.ktrans_delta.input]
+        }
+}
+
+otelcol.processor.deltatocumulative "ktrans_delta" {
+        max_stale = "10m"
+
+        output {
+                metrics = [otelcol.processor.transform.ktrans_gauge.input]
+        }
+}
+
+// Stock snmp_exporter counters arrive without a "_total" suffix. A monotonic
+// OTLP Sum gets "_total" appended on Prometheus ingest; converting back to a
+// Gauge after deltatocumulative preserves cumulative values and clean names.
+otelcol.processor.transform "ktrans_gauge" {
+        error_mode = "ignore"
+
+        metric_statements {
+                context    = "metric"
+                statements = [
+                        `convert_sum_to_gauge() where IsMatch(metric.name, "^(ifHC(In|Out)(Octets|UcastPkts|MulticastPkts|BroadcastPkts)|if(In|Out)(Errors|Discards))$")`,
+                ]
+        }
+
+        output {
                 metrics = [otelcol.processor.resourcedetection.default.input]
         }
 }

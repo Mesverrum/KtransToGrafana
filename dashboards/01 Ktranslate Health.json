@@ -150,10 +150,10 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by(device_name, src_addr, service_name) (last_over_time(kentik_snmp_PollingHealth{snmp_group=~\"$snmp_group\"}[$__range]))",
+                        "expr": "max by(snmp_target, src_addr, service_name) (last_over_time(snmp_PollingHealth{snmp_group=~\"$snmp_group\"}[$__range]))",
                         "format": "table",
                         "instant": true,
-                        "legendFormat": "{{device_name}} ({{service_name}})",
+                        "legendFormat": "{{snmp_target}} ({{service_name}})",
                         "queryType": "instant",
                         "range": false
                       }
@@ -266,10 +266,10 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by(device_name, src_addr, SysName, service_name) (last_over_time(kentik_snmp_Uptime{snmp_group=~\"$snmp_group\"}[$__range]))",
+                        "expr": "max by(snmp_target, src_addr, SysName, service_name) (last_over_time(sysUpTime{snmp_group=~\"$snmp_group\"}[$__range]))",
                         "format": "table",
                         "instant": true,
-                        "legendFormat": "{{device_name}} ({{service_name}})",
+                        "legendFormat": "{{snmp_target}} ({{service_name}})",
                         "queryType": "instant",
                         "range": false
                       }
@@ -537,7 +537,7 @@
                         "app": "grafana-assistant-app",
                         "expr": "kentik_ktranslate_chf_kkc_inputq_len",
                         "instant": false,
-                        "legendFormat": "{{device_name}} ({{service_name}})",
+                        "legendFormat": "{{snmp_target}} ({{service_name}})",
                         "queryType": "range",
                         "range": true
                       }
@@ -659,7 +659,7 @@
                         "app": "grafana-assistant-app",
                         "expr": "kentik_ktranslate_chf_kkc_outputq_len",
                         "instant": false,
-                        "legendFormat": "{{device_name}} ({{service_name}})",
+                        "legendFormat": "{{snmp_target}} ({{service_name}})",
                         "queryType": "range",
                         "range": true
                       }
@@ -1175,7 +1175,7 @@
                         "app": "grafana-assistant-app",
                         "expr": "rate(kentik_ktranslate_chf_kkc_baseserver_healthcheck_execution_total[$__rate_interval])",
                         "instant": false,
-                        "legendFormat": "{{device_name}} ({{service_name}})",
+                        "legendFormat": "{{snmp_target}} ({{service_name}})",
                         "queryType": "range",
                         "range": true
                       }
@@ -1334,9 +1334,9 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by(device_name, service_name) (last_over_time(kentik_snmp_PollingStatus{snmp_group=~\"$snmp_group\"}[$__range]))",
+                        "expr": "max by(snmp_target, service_name) (last_over_time(up{snmp_group=~\"$snmp_group\"}[$__range]))",
                         "instant": true,
-                        "legendFormat": "{{device_name}} ({{service_name}})",
+                        "legendFormat": "{{snmp_target}} ({{service_name}})",
                         "queryType": "instant",
                         "range": false
                       }
@@ -1492,7 +1492,7 @@
                         "app": "grafana-assistant-app",
                         "expr": "kentik_ktranslate_chf_kkc_snmp_errors",
                         "instant": false,
-                        "legendFormat": "{{device_name}} ({{service_name}})",
+                        "legendFormat": "{{snmp_target}} ({{service_name}})",
                         "queryType": "range",
                         "range": true
                       }
@@ -1615,7 +1615,7 @@
                         "app": "grafana-assistant-app",
                         "expr": "kentik_ktranslate_chf_kkc_snmp_fail",
                         "instant": false,
-                        "legendFormat": "{{device_name}} ({{service_name}})",
+                        "legendFormat": "{{snmp_target}} ({{service_name}})",
                         "queryType": "range",
                         "range": true
                       }
@@ -1738,7 +1738,7 @@
                         "app": "grafana-assistant-app",
                         "expr": "kentik_ktranslate_chf_kkc_snmp_missing",
                         "instant": false,
-                        "legendFormat": "{{device_name}} ({{service_name}})",
+                        "legendFormat": "{{snmp_target}} ({{service_name}})",
                         "queryType": "range",
                         "range": true
                       }
@@ -1861,7 +1861,7 @@
                         "app": "grafana-assistant-app",
                         "expr": "kentik_ktranslate_chf_kkc_device_metrics",
                         "instant": false,
-                        "legendFormat": "{{device_name}} ({{service_name}})",
+                        "legendFormat": "{{snmp_target}} ({{service_name}})",
                         "queryType": "range",
                         "range": true
                       }
@@ -1984,7 +1984,7 @@
                         "app": "grafana-assistant-app",
                         "expr": "kentik_ktranslate_chf_kkc_interface_metrics",
                         "instant": false,
-                        "legendFormat": "{{device_name}} ({{service_name}})",
+                        "legendFormat": "{{snmp_target}} ({{service_name}})",
                         "queryType": "range",
                         "range": true
                       }
@@ -2107,7 +2107,7 @@
                         "app": "grafana-assistant-app",
                         "expr": "kentik_ktranslate_chf_kkc_snmp_traps",
                         "instant": false,
-                        "legendFormat": "{{device_name}} ({{service_name}})",
+                        "legendFormat": "{{snmp_target}} ({{service_name}})",
                         "queryType": "range",
                         "range": true
                       }
@@ -2230,7 +2230,7 @@
                         "app": "grafana-assistant-app",
                         "expr": "kentik_ktranslate_chf_kkc_syslog_messages",
                         "instant": false,
-                        "legendFormat": "{{device_name}} ({{service_name}})",
+                        "legendFormat": "{{snmp_target}} ({{service_name}})",
                         "queryType": "range",
                         "range": true
                       }
@@ -2353,7 +2353,7 @@
                         "app": "grafana-assistant-app",
                         "expr": "kentik_ktranslate_chf_kkc_syslog_errors",
                         "instant": false,
-                        "legendFormat": "{{device_name}} ({{service_name}})",
+                        "legendFormat": "{{snmp_target}} ({{service_name}})",
                         "queryType": "range",
                         "range": true
                       }
@@ -3263,7 +3263,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "max by(service_name,device_name)(last_over_time(kentik_ktranslate_chf_kkc_snmp_fail[6h]))",
+                        "expr": "max by(service_name,snmp_target)(last_over_time(kentik_ktranslate_chf_kkc_snmp_fail[6h]))",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{service_name}}",
@@ -3772,7 +3772,7 @@
         "spec": {
           "id": 5,
           "title": "Devices Reporting Metrics to Prometheus",
-          "description": "Unique device_names actively reporting kentik_snmp_PollingHealth to Prometheus. Devices absent here have no metrics landing.",
+          "description": "Unique device_names actively reporting snmp_PollingHealth to Prometheus. Devices absent here have no metrics landing.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -3790,7 +3790,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "count by(service_name) (count by(device_name, service_name) (kentik_snmp_PollingHealth{snmp_group=~\"$snmp_group\"}))",
+                        "expr": "count by(service_name) (count by(snmp_target, service_name) (snmp_PollingHealth{snmp_group=~\"$snmp_group\"}))",
                         "instant": false,
                         "legendFormat": "{{service_name}}",
                         "queryType": "range",
@@ -3879,7 +3879,7 @@
                         "app": "grafana-assistant-app",
                         "expr": "kentik_ktranslate_chf_kkc_snmp_missing_meta",
                         "instant": false,
-                        "legendFormat": "{{device_name}} ({{service_name}})",
+                        "legendFormat": "{{snmp_target}} ({{service_name}})",
                         "queryType": "range",
                         "range": true
                       }
@@ -6187,9 +6187,9 @@
             },
             "spec": {
               "label": "snmp_group",
-              "metric": "kentik_snmp_PollingHealth",
+              "metric": "snmp_PollingHealth",
               "qryType": 1,
-              "query": "label_values(kentik_snmp_PollingHealth,snmp_group)",
+              "query": "label_values(snmp_PollingHealth,snmp_group)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },

@@ -39,7 +39,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "count(kentik_snmp_tBgpPeerNgConnState{tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\"} == 6) OR count(kentik_snmp_tBgpPeerNgConnState{tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\",tBgpPeerNgConnState=\"established\"}) OR vector(0)",
+                        "expr": "count(snmp_tBgpPeerNgConnState{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"} == 6) OR count(snmp_tBgpPeerNgConnState{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",tBgpPeerNgConnState=\"established\"}) OR vector(0)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -105,7 +105,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "count(kentik_snmp_tBgpPeerNgConnState{tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\",tBgpPeerNgConnState!=\"established\"}) OR vector(0)",
+                        "expr": "count(snmp_tBgpPeerNgConnState{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",tBgpPeerNgConnState!=\"established\"}) OR vector(0)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -171,9 +171,9 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "sort_desc(100 * count by(device_name) (kentik_snmp_tBgpPeerNgConnState{tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\"} == 6) / count by(device_name) (kentik_snmp_tBgpPeerNgConnState{tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\"}))",
+                        "expr": "sort_desc(100 * count by(snmp_target) (snmp_tBgpPeerNgConnState{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"} == 6) / count by(snmp_target) (snmp_tBgpPeerNgConnState{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))",
                         "instant": true,
-                        "legendFormat": "{{device_name}}",
+                        "legendFormat": "{{snmp_target}}",
                         "range": false
                       }
                     },
@@ -236,7 +236,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "kentik_snmp_tBgpPeerNgConnState{tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\",tBgpPeerNgConnState!=\"established\"}",
+                        "expr": "snmp_tBgpPeerNgConnState{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",tBgpPeerNgConnState!=\"established\"}",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -335,9 +335,9 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "topk(10, sum by(device_name) (increase(kentik_snmp_tBgpPeerNgOperFlaps{tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\"}[$__range])))",
+                        "expr": "topk(10, sum by(snmp_target) (increase(snmp_tBgpPeerNgOperFlaps{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__range])))",
                         "instant": false,
-                        "legendFormat": "{{device_name}}",
+                        "legendFormat": "{{snmp_target}}",
                         "range": true
                       }
                     },
@@ -396,7 +396,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "count by(device_name) ({__name__=~\"(?i)kentik_snmp_.*(ospf|OSPF).*\",tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\"}) OR on() vector(0)",
+                        "expr": "count by(snmp_target) ({__name__=~\"(?i)snmp_.*(ospf|OSPF).*\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}) OR on() vector(0)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -494,7 +494,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "count by(device_name) ({__name__=~\"(?i)kentik_snmp_.*(lldp|LLDP).*\",tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\"}) OR on() vector(0)",
+                        "expr": "count by(snmp_target) ({__name__=~\"(?i)snmp_.*(lldp|LLDP).*\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}) OR on() vector(0)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -592,7 +592,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "count by(device_name) ({__name__=~\"(?i)kentik_snmp_.*(hsrp|vrrp|stack|virtual.?chassis|csw).*\",tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\"}) OR on() vector(0)",
+                        "expr": "count by(snmp_target) ({__name__=~\"(?i)snmp_.*(hsrp|vrrp|stack|virtual.?chassis|csw).*\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}) OR on() vector(0)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -690,7 +690,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "count by(device_name) ({__name__=~\"(?i)kentik_snmp_.*(wlan|wireless|aire|unifi|fortiap|wlsx).*\",tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\"}) OR on() vector(0)",
+                        "expr": "count by(snmp_target) ({__name__=~\"(?i)snmp_.*(wlan|wireless|aire|unifi|fortiap|wlsx).*\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}) OR on() vector(0)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -788,7 +788,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "max by(device_name, tags_snmp_group) (kentik_snmp_tBgpPeerNgOperActivePrefixes{tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\"})",
+                        "expr": "max by(snmp_target, snmp_group) (snmp_tBgpPeerNgOperActivePrefixes{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -1233,7 +1233,7 @@
             },
             "spec": {
               "qryType": 1,
-              "query": "label_values(kentik_snmp_PollingHealth,tags_snmp_group)",
+              "query": "label_values(snmp_PollingHealth,snmp_group)",
               "refId": "A"
             }
           },
@@ -1270,7 +1270,7 @@
             },
             "spec": {
               "qryType": 1,
-              "query": "label_values(kentik_snmp_Uptime,provider)",
+              "query": "label_values(sysUpTime,provider)",
               "refId": "A"
             }
           },
@@ -1307,7 +1307,7 @@
             },
             "spec": {
               "qryType": 1,
-              "query": "label_values(kentik_snmp_PollingHealth{tags_snmp_group=~\"$snmp_group\",provider=~\"$provider\",device_name=~\"$device_name\"},device_name)",
+              "query": "label_values(snmp_PollingHealth{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"},snmp_target)",
               "refId": "A"
             }
           },

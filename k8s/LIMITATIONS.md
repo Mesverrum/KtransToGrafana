@@ -104,7 +104,7 @@ A failed discovery that publishes `devices: {}` wipes the poller. A poller that 
 1. **Two collector sites** (two `KTRANS_HOST` values, two destination IPs). Many platforms can send traps and NetFlow to **two destinations**. That is real redundancy: either site can be down.
 2. **One active poller per estate.** Do not active-active the walk. A warm standby is `replicas: 0` on another node/cluster, or a second site that only *receives* traps/flow until you fail polling over.
 3. **VIP failover** (keepalived, MetalLB, cloud NLB with a reserved IP) if you need the *same* address to move. The process is still one replica; the address is what the gear believes in.
-4. Accept **seconds of UDP loss** on restart. Alert on `kentik_snmp_PollingHealth` and trap/flow rate, not on pod count.
+4. Accept **seconds of UDP loss** on restart. Alert on `snmp_PollingHealth` and trap/flow rate, not on pod count.
 
 **What still hurts.**
 

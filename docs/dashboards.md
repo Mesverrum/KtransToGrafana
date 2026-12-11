@@ -39,13 +39,13 @@ Details: [grafana.md § Dashboards](grafana.md#dashboards-alerts-and-skills). Us
 ### Why
 
 - Operators pick a **device** and stay on one board. Tabs (Overview, Interfaces, Hardware Sensors, Connections, Flow, Events, Telemetry) stay stable; only the rows that apply to *that* device appear.
-- ktranslate already normalizes many SNMP profiles into shared metric families (`kentik_snmp_*`). When a new profile reuses those names, **existing rows light up with no dashboard change**.
+- ktranslate already normalizes many SNMP profiles into shared metric families (`snmp_*`, plus stock names such as `ifHCInOctets` after Alloy alignment). When a new profile reuses those names, **existing rows light up with no dashboard change**.
 - Vendor-specific extras (BGP peers, UPS battery, WLAN stations, …) sit behind **`has_*` gates**: if the selected device does not export the gate metric, the row stays hidden. You do not scroll past empty Cisco panels on a UPS, or empty UPS panels on a spine.
 - Maintaining **one** TabsLayout board is cheaper than keeping N vendor clones in sync when PromQL patterns, bps math, or table transforms change.
 
 ### How `has_*` hide logic works
 
-1. Hidden dashboard variables named `has_<capability>` run a small Prometheus query (usually `label_values` on a gate metric filtered by `$instance` / `device_name`).
+1. Hidden dashboard variables named `has_<capability>` run a small Prometheus query (usually `label_values` on a gate metric filtered by `$instance` / `snmp_target`).
 2. Each conditional **row** is tied to one of those variables: non-empty → show; empty → hide.
 3. Panels inside a shown row query the same families the gate tested for — so visibility and data stay aligned.
 
@@ -59,4 +59,4 @@ Adding coverage for a new MIB or vendor is usually: pick a gate metric that exis
 
 ### PromQL caveat (hyphenated metric names)
 
-Some profiles export names with hyphens (e.g. RoomAlert `kentik_snmp_digital-sen1-1`). Those are **illegal** as bare PromQL identifiers. Gates and panel exprs must use `{__name__="kentik_snmp_…", …}` instead of `kentik_snmp_…{…}`.
+Some profiles export names with hyphens (e.g. RoomAlert `snmp_digital-sen1-1`). Those are **illegal** as bare PromQL identifiers. Gates and panel exprs must use `{__name__="snmp_…", …}` instead of `snmp_…{…}`.

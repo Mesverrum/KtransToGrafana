@@ -56,21 +56,21 @@ docker logs alloy --tail 80
 
 ## Hop 3 — Grafana Cloud, with the right PromQL
 
-This stack exports **per-metric** SNMP names over OTLP (`kentik_snmp_CPU`, `kentik_snmp_PollingHealth`, `kentik_snmp_ifHCInOctets`, …). There is **no** `kentik_snmp_DeviceMetrics` series here. That name belongs to Grafana Cloud’s AWS `integrations/snmp` dashboards. An empty DeviceMetrics query is not proof that the collector is down.
+This stack exports **per-metric** SNMP names over OTLP (`snmp_CPU`, `snmp_PollingHealth`, `ifHCInOctets`, …, aligned in Alloy to the snmp_exporter contract). There is **no** `kentik_snmp_DeviceMetrics` series here. That name belongs to Grafana Cloud’s AWS `integrations/snmp` dashboards. An empty DeviceMetrics query is not proof that the collector is down.
 
 In Explore → Prometheus:
 
 ```
-count by (tags_snmp_group, device_name) (kentik_snmp_CPU)
+count by (snmp_group, snmp_target) (snmp_CPU)
 ```
 
 or:
 
 ```
-count by (tags_snmp_group, device_name) (kentik_snmp_PollingHealth)
+count by (snmp_group, snmp_target) (snmp_PollingHealth)
 ```
 
-One row per polled device. `tags_snmp_group` matches the `GROUP=` name in `groups/*.env`.
+One row per polled device. `snmp_group` matches the `GROUP=` name in `groups/*.env`.
 
 If hop 2 is green and these queries are still empty:
 
@@ -89,7 +89,7 @@ These are the ones operators hit when following the samples literally.
 | `make generate GROUP=onboarding` or `make up GROUP=onboarding` | `GROUP=` is ignored. Those targets always process every `groups/*.env`. Only `make discover GROUP=…` uses it. |
 | `chmod +x` on one script at a time after “Permission denied” | Git on Windows / some zip extracts drop `+x`. `make` already runs `bash scripts/…`. One-shot: `chmod a+x scripts/*.sh` (also done by `make preflight`). |
 | `curl` / browser GET on `GC_OTLP_URL` | 404. Use hop 2 (`localhost:12346`) instead. |
-| Queried `kentik_snmp_DeviceMetrics` | Empty on this path even when SNMP is healthy. Use `kentik_snmp_CPU` / `kentik_snmp_PollingHealth`. |
+| Queried `kentik_snmp_DeviceMetrics` | Empty on this path even when SNMP is healthy. Use `snmp_CPU` / `snmp_PollingHealth`. |
 | `rate(network_io_by_flow_bytes[5m])` | ktranslate flow rollups are **gauges** emitted every `--rollup_interval` (60s). Throughput is `sum(network_io_by_flow_bytes) * 8 / 60`. Use `max_over_time` on dashboards, not `rate()`. |
 | Raw `docker compose up` with blank `KTRANS_HOST` | Compose interpolates `deployment.host=` and Alloy can crash. Prefer `make up`. |
 | Scripts invoked as `./scripts/foo.sh` from cron | Still needs `+x`, or write `bash scripts/foo.sh`. |

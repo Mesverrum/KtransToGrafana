@@ -18343,7 +18343,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "label_replace(sum by (snmp_target, SysName, tags_kentik_model, src_addr, instrumentation_name, SysPollInterval, SysDescr, snmp_group, service_name) (topk(1, last_over_time(sysUpTime{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}[24h])) by (snmp_target)), \"tags_kentik_model\", \"N/A\", \"tags_kentik_model\", \"^$\")",
+                        "expr": "label_replace(sum by (snmp_target, SysName, tags_kentik_model, src_addr, instrumentation_name, SysDescr, snmp_group, service_name) (bottomk(1, last_over_time(sysUpTime{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\",SysName!=\"\"}[15m])) by (snmp_target)), \"tags_kentik_model\", \"N/A\", \"tags_kentik_model\", \"^$\")",
                         "instant": true,
                         "legendFormat": "",
                         "queryType": "instant",
@@ -18366,7 +18366,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expression": "SELECT DISTINCT Field, Details FROM (\n  SELECT 'Device Name' AS Field, COALESCE(SysName, 'N/A') AS Details FROM A\n  UNION ALL SELECT 'Model', COALESCE(tags_kentik_model, 'N/A') FROM A\n  UNION ALL SELECT 'IP Address', COALESCE(src_addr, 'N/A') FROM A\n  UNION ALL SELECT 'SNMP Group', COALESCE(tags_snmp_group, 'N/A') FROM A\n  UNION ALL SELECT 'Poll Interval', COALESCE(SysPollInterval, 'N/A') FROM A\n  UNION ALL SELECT 'Uptime', CONCAT(FLOOR(__value__ / 8640000), 'd ', FLOOR(__value__ / 100 % 86400 / 3600), 'h ', FLOOR(__value__ / 100 % 3600 / 60), 'm') FROM A\n  UNION ALL SELECT 'Description', COALESCE(SysDescr, 'N/A') FROM A\n) t\nLIMIT 10",
+                        "expression": "SELECT DISTINCT Field, Details FROM (\n  SELECT 'Device Name' AS Field, COALESCE(SysName, 'N/A') AS Details FROM A\n  UNION ALL SELECT 'Model', COALESCE(tags_kentik_model, 'N/A') FROM A\n  UNION ALL SELECT 'IP Address', COALESCE(src_addr, 'N/A') FROM A\n  UNION ALL SELECT 'SNMP Group', COALESCE(snmp_group, 'N/A') FROM A\n  UNION ALL SELECT 'Uptime', CONCAT(FLOOR(__value__ / 8640000), 'd ', FLOOR(__value__ / 100 % 86400 / 3600), 'h ', FLOOR(__value__ / 100 % 3600 / 60), 'm') FROM A\n  UNION ALL SELECT 'Description', COALESCE(SysDescr, 'N/A') FROM A\n) t\nLIMIT 10",
                         "type": "sql"
                       }
                     },

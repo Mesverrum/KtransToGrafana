@@ -1077,7 +1077,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "last_over_time(kentik_ktranslate_chf_kkc_baseserver_healthcheck_execution_time[6h])",
+                        "expr": "(last_over_time(kentik_ktranslate_chf_kkc_baseserver_healthcheck_execution_time[6h])) or on() label_replace(label_replace(label_replace(label_replace(vector(0), \"service_name\", \"__no_data__\", \"\", \"\"), \"mean\", \"0\", \"\", \"\"), \"key_99_percentile\", \"0\", \"\", \"\"), \"max\", \"0\", \"\", \"\")",
                         "format": "table",
                         "instant": true,
                         "range": false
@@ -1095,7 +1095,7 @@
                       "group": "__expr__",
                       "version": "v0",
                       "spec": {
-                        "expression": "SELECT service_name AS container_service, MAX(CAST(mean AS DOUBLE))/100 AS mean_ms, MAX(CAST(key_99_percentile AS DOUBLE))/100 AS p99_ms, MAX(CAST(max AS DOUBLE))/100 AS max_ms FROM A GROUP BY service_name",
+                        "expression": "SELECT service_name AS container_service, MAX(CAST(mean AS DOUBLE))/100 AS mean_ms, MAX(CAST(key_99_percentile AS DOUBLE))/100 AS p99_ms, MAX(CAST(max AS DOUBLE))/100 AS max_ms FROM A WHERE service_name != '__no_data__' GROUP BY service_name",
                         "type": "sql"
                       }
                     },
@@ -2873,7 +2873,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "max by(service_name, svc) (last_over_time(kentik_ktranslate_chf_kkc_baseserver_healthcheck_execution_total[6h]))",
+                        "expr": "(max by(service_name, svc) (last_over_time(kentik_ktranslate_chf_kkc_baseserver_healthcheck_execution_total[6h]))) or on() label_replace(label_replace(vector(0), \"service_name\", \"__no_data__\", \"\", \"\"), \"svc\", \"__no_data__\", \"\", \"\")",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{service_name}}",
@@ -2895,7 +2895,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "max by(service_name) (last_over_time(timestamp(kentik_ktranslate_chf_kkc_baseserver_healthcheck_execution_total)[6h:1m]))",
+                        "expr": "(max by(service_name) (last_over_time(timestamp(kentik_ktranslate_chf_kkc_baseserver_healthcheck_execution_total)[6h:1m]))) or on() label_replace(vector(0), \"service_name\", \"__no_data__\", \"\", \"\")",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{service_name}}",
@@ -2914,7 +2914,7 @@
                       "group": "__expr__",
                       "version": "v0",
                       "spec": {
-                        "expression": "SELECT A.service_name AS container_service, A.svc AS container_type, B.__value__*1000 AS last_seen FROM A JOIN B ON A.service_name=B.service_name LIMIT 100",
+                        "expression": "SELECT A.service_name AS container_service, A.svc AS container_type, B.__value__*1000 AS last_seen FROM A LEFT JOIN B ON A.service_name=B.service_name WHERE A.service_name != '__no_data__' LIMIT 100",
                         "type": "sql"
                       }
                     },
@@ -3007,7 +3007,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "sum by(service_name) (last_over_time(kentik_ktranslate_chf_kkc_baseserver_healthcheck_execution_total[6h]))",
+                        "expr": "(sum by(service_name) (last_over_time(kentik_ktranslate_chf_kkc_baseserver_healthcheck_execution_total[6h]))) or on() label_replace(vector(0), \"service_name\", \"__no_data__\", \"\", \"\")",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{service_name}}",
@@ -3029,7 +3029,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "sum by(service_name) (last_over_time(kentik_ktranslate_chf_kkc_inputq[6h]))",
+                        "expr": "(sum by(service_name) (last_over_time(kentik_ktranslate_chf_kkc_inputq[6h]))) or on() label_replace(vector(0), \"service_name\", \"__no_data__\", \"\", \"\")",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{service_name}}",
@@ -3051,7 +3051,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "max by(service_name) (last_over_time(kentik_ktranslate_chf_kkc_jchfq[6h]))",
+                        "expr": "(max by(service_name) (last_over_time(kentik_ktranslate_chf_kkc_jchfq[6h]))) or on() label_replace(vector(0), \"service_name\", \"__no_data__\", \"\", \"\")",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{service_name}}",
@@ -3070,7 +3070,7 @@
                       "group": "__expr__",
                       "version": "v0",
                       "spec": {
-                        "expression": "SELECT A.service_name AS container_service, A.__value__ AS healthcheck_total, B.__value__ AS input_per_second, C.__value__ AS buffer FROM A JOIN B ON A.service_name = B.service_name JOIN C ON A.service_name = C.service_name LIMIT 100",
+                        "expression": "SELECT A.service_name AS container_service, A.__value__ AS healthcheck_total, B.__value__ AS input_per_second, C.__value__ AS buffer FROM A LEFT JOIN B ON A.service_name = B.service_name LEFT JOIN C ON A.service_name = C.service_name WHERE A.service_name != '__no_data__' LIMIT 100",
                         "type": "sql"
                       }
                     },
@@ -3146,7 +3146,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "sum by(service_name) (last_over_time(kentik_ktranslate_chf_kkc_device_metrics[6h]))",
+                        "expr": "(sum by(service_name) (last_over_time(kentik_ktranslate_chf_kkc_device_metrics[6h]))) or on() label_replace(vector(0), \"service_name\", \"__no_data__\", \"\", \"\")",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{service_name}}",
@@ -3168,7 +3168,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "sum by(service_name) (last_over_time(kentik_ktranslate_chf_kkc_interface_metrics[6h]))",
+                        "expr": "(sum by(service_name) (last_over_time(kentik_ktranslate_chf_kkc_interface_metrics[6h]))) or on() label_replace(vector(0), \"service_name\", \"__no_data__\", \"\", \"\")",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{service_name}}",
@@ -3187,7 +3187,7 @@
                       "group": "__expr__",
                       "version": "v0",
                       "spec": {
-                        "expression": "SELECT A.service_name AS container_service, A.__value__ AS device_polls_per_second, B.__value__ AS interface_polls_per_second FROM A JOIN B ON A.service_name = B.service_name LIMIT 100",
+                        "expression": "SELECT A.service_name AS container_service, A.__value__ AS device_polls_per_second, B.__value__ AS interface_polls_per_second FROM A LEFT JOIN B ON A.service_name = B.service_name WHERE A.service_name != '__no_data__' LIMIT 100",
                         "type": "sql"
                       }
                     },
@@ -3263,7 +3263,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "max by(service_name,device_name)(last_over_time(kentik_ktranslate_chf_kkc_snmp_fail[6h]))",
+                        "expr": "(max by(service_name,device_name)(last_over_time(kentik_ktranslate_chf_kkc_snmp_fail[6h]))) or on() label_replace(label_replace(vector(0), \"service_name\", \"__no_data__\", \"\", \"\"), \"device_name\", \"__no_data__\", \"\", \"\")",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{service_name}}",
@@ -3358,7 +3358,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "max by(service_name)(last_over_time(kentik_ktranslate_chf_kkc_syslog_queue[6h]))",
+                        "expr": "(max by(service_name)(last_over_time(kentik_ktranslate_chf_kkc_syslog_queue[6h]))) or on() label_replace(vector(0), \"service_name\", \"__no_data__\", \"\", \"\")",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{service_name}}",
@@ -3380,7 +3380,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "max by(service_name)(last_over_time(kentik_ktranslate_chf_kkc_syslog_errors[6h]))",
+                        "expr": "(max by(service_name)(last_over_time(kentik_ktranslate_chf_kkc_syslog_errors[6h]))) or on() label_replace(vector(0), \"service_name\", \"__no_data__\", \"\", \"\")",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{service_name}}",
@@ -3402,7 +3402,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "max by(service_name)(last_over_time(kentik_ktranslate_chf_kkc_syslog_messages[6h]))",
+                        "expr": "(max by(service_name)(last_over_time(kentik_ktranslate_chf_kkc_syslog_messages[6h]))) or on() label_replace(vector(0), \"service_name\", \"__no_data__\", \"\", \"\")",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{service_name}}",
@@ -3421,7 +3421,7 @@
                       "group": "__expr__",
                       "version": "v0",
                       "spec": {
-                        "expression": "SELECT A.service_name AS container_service, A.__value__ AS syslog_queue_total, B.__value__ AS syslog_errors_per_second, C.__value__ AS syslog_messages_per_second FROM A JOIN B ON A.service_name=B.service_name JOIN C ON A.service_name=C.service_name LIMIT 100",
+                        "expression": "SELECT A.service_name AS container_service, A.__value__ AS syslog_queue_total, B.__value__ AS syslog_errors_per_second, C.__value__ AS syslog_messages_per_second FROM A LEFT JOIN B ON A.service_name=B.service_name LEFT JOIN C ON A.service_name=C.service_name WHERE A.service_name != '__no_data__' LIMIT 100",
                         "type": "sql"
                       }
                     },

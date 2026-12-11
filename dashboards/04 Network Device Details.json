@@ -6445,7 +6445,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "count by(mib_name, mib_table) ({snmp_target=~\"$instance\"})",
+                        "expr": "(count by(mib_name, mib_table) ({snmp_target=~\"$instance\"})) or on() label_replace(label_replace(vector(0), \"mib_name\", \"__no_data__\", \"\", \"\"), \"mib_table\", \"__no_data__\", \"\", \"\")",
                         "instant": true,
                         "legendFormat": "",
                         "queryType": "instant",
@@ -6468,7 +6468,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expression": "SELECT mib_name AS MIB, mib_table AS `Table`, avg(__value__) AS Series FROM A GROUP BY mib_name, mib_table ORDER BY Series DESC LIMIT 100",
+                        "expression": "SELECT mib_name AS MIB, mib_table AS `Table`, avg(__value__) AS Series FROM A WHERE mib_name != '__no_data__' GROUP BY mib_name, mib_table ORDER BY Series DESC LIMIT 100",
                         "type": "sql"
                       }
                     },
@@ -14448,7 +14448,7 @@
                       "spec": {
                         "app": "grafana-assistant-app",
                         "editorMode": "code",
-                        "expr": "label_replace(\n  max by(ifName, ifAlias, if_OperStatus, if_Speed)(\n    ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", ifName=~\"$interface_name\"}\n  ),\n  \"ifAlias\", \"\u2014\", \"ifAlias\", \"^$\"\n)",
+                        "expr": "(label_replace(\n  max by(ifName, ifAlias, if_OperStatus, if_Speed)(\n    ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", ifName=~\"$interface_name\"}\n  ),\n  \"ifAlias\", \"\u2014\", \"ifAlias\", \"^$\"\n)) or on() label_replace(label_replace(label_replace(label_replace(vector(0), \"ifName\", \"__no_data__\", \"\", \"\"), \"ifAlias\", \"__no_data__\", \"\", \"\"), \"if_OperStatus\", \"__no_data__\", \"\", \"\"), \"if_Speed\", \"0\", \"\", \"\")",
                         "instant": true,
                         "legendFormat": "{{ifName}}",
                         "queryType": "instant",
@@ -14471,7 +14471,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "(\n  sum by(ifName) (\n    rate(ifHCInOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", ifName=~\"$interface_name\"}[$__rate_interval])\n  ) * 8\n) or (\n  max by(ifName) (ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", ifName=~\"$interface_name\"}) * 0\n)",
+                        "expr": "((\n  sum by(ifName) (\n    rate(ifHCInOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", ifName=~\"$interface_name\"}[$__rate_interval])\n  ) * 8\n) or (\n  max by(ifName) (ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", ifName=~\"$interface_name\"}) * 0\n)) or on() label_replace(vector(0), \"ifName\", \"__no_data__\", \"\", \"\")",
                         "instant": true,
                         "legendFormat": "{{ifName}}",
                         "queryType": "instant",
@@ -14494,7 +14494,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "(\n  sum by(ifName) (\n    rate(ifHCOutOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", ifName=~\"$interface_name\"}[$__rate_interval])\n  ) * 8\n) or (\n  max by(ifName) (ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", ifName=~\"$interface_name\"}) * 0\n)",
+                        "expr": "((\n  sum by(ifName) (\n    rate(ifHCOutOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", ifName=~\"$interface_name\"}[$__rate_interval])\n  ) * 8\n) or (\n  max by(ifName) (ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", ifName=~\"$interface_name\"}) * 0\n)) or on() label_replace(vector(0), \"ifName\", \"__no_data__\", \"\", \"\")",
                         "instant": true,
                         "legendFormat": "{{ifName}}",
                         "queryType": "instant",
@@ -14517,7 +14517,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "(\n  max by(ifName) (snmp_IfInUtilization{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", ifName=~\"$interface_name\"})\n) or (\n  max by(ifName) (ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", ifName=~\"$interface_name\"}) * 0\n)",
+                        "expr": "((\n  max by(ifName) (snmp_IfInUtilization{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", ifName=~\"$interface_name\"})\n) or (\n  max by(ifName) (ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", ifName=~\"$interface_name\"}) * 0\n)) or on() label_replace(vector(0), \"ifName\", \"__no_data__\", \"\", \"\")",
                         "instant": true,
                         "legendFormat": "{{ifName}}",
                         "queryType": "instant",
@@ -14540,7 +14540,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "(\n  max by(ifName) (snmp_IfOutUtilization{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", ifName=~\"$interface_name\"})\n) or (\n  max by(ifName) (ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", ifName=~\"$interface_name\"}) * 0\n)",
+                        "expr": "((\n  max by(ifName) (snmp_IfOutUtilization{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", ifName=~\"$interface_name\"})\n) or (\n  max by(ifName) (ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", ifName=~\"$interface_name\"}) * 0\n)) or on() label_replace(vector(0), \"ifName\", \"__no_data__\", \"\", \"\")",
                         "instant": true,
                         "legendFormat": "{{ifName}}",
                         "queryType": "instant",
@@ -14563,7 +14563,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expression": "SELECT A.ifName AS Interface, MAX(A.ifAlias) AS Alias, MIN(A.if_OperStatus) AS \"Oper Status\", MAX(CAST(A.if_Speed AS DOUBLE)) AS Speed, MAX(B.__value__) AS \"In BPS (avg)\", MAX(C.__value__) AS \"Out BPS (avg)\", MAX(E.__value__) AS \"In Util % (latest)\", MAX(F.__value__) AS \"Out Util % (latest)\" FROM A LEFT JOIN B ON A.ifName = B.ifName LEFT JOIN C ON A.ifName = C.ifName LEFT JOIN E ON A.ifName = E.ifName LEFT JOIN F ON A.ifName = F.ifName GROUP BY A.ifName ORDER BY 6 DESC LIMIT 1000",
+                        "expression": "SELECT A.ifName AS Interface, MAX(A.ifAlias) AS Alias, MIN(A.if_OperStatus) AS \"Oper Status\", MAX(CAST(A.if_Speed AS DOUBLE)) AS Speed, MAX(B.__value__) AS \"In BPS (avg)\", MAX(C.__value__) AS \"Out BPS (avg)\", MAX(E.__value__) AS \"In Util % (latest)\", MAX(F.__value__) AS \"Out Util % (latest)\" FROM A LEFT JOIN B ON A.ifName = B.ifName LEFT JOIN C ON A.ifName = C.ifName LEFT JOIN E ON A.ifName = E.ifName LEFT JOIN F ON A.ifName = F.ifName WHERE A.ifName != '__no_data__' GROUP BY A.ifName ORDER BY 6 DESC LIMIT 1000",
                         "type": "sql"
                       }
                     },
@@ -17925,7 +17925,7 @@
                       "spec": {
                         "app": "grafana-assistant-app",
                         "editorMode": "code",
-                        "expr": "label_replace(\n  max by(ifName, ifAlias, if_OperStatus, if_Speed)(\n    ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}\n  ),\n  \"ifAlias\", \"\u2014\", \"ifAlias\", \"^$\"\n)",
+                        "expr": "(label_replace(\n  max by(ifName, ifAlias, if_OperStatus, if_Speed)(\n    ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}\n  ),\n  \"ifAlias\", \"\u2014\", \"ifAlias\", \"^$\"\n)) or on() label_replace(label_replace(label_replace(label_replace(vector(0), \"ifName\", \"__no_data__\", \"\", \"\"), \"ifAlias\", \"__no_data__\", \"\", \"\"), \"if_OperStatus\", \"__no_data__\", \"\", \"\"), \"if_Speed\", \"0\", \"\", \"\")",
                         "instant": true,
                         "legendFormat": "{{ifName}}",
                         "queryType": "instant",
@@ -17949,7 +17949,7 @@
                       "spec": {
                         "app": "grafana-assistant-app",
                         "editorMode": "code",
-                        "expr": "(\n  sum by(ifName) (\n    rate(ifHCInOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}[$__rate_interval])\n  ) * 8\n) or (\n  max by(ifName) (ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}) * 0\n)",
+                        "expr": "((\n  sum by(ifName) (\n    rate(ifHCInOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}[$__rate_interval])\n  ) * 8\n) or (\n  max by(ifName) (ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}) * 0\n)) or on() label_replace(vector(0), \"ifName\", \"__no_data__\", \"\", \"\")",
                         "instant": true,
                         "legendFormat": "{{ifName}}",
                         "queryType": "instant",
@@ -17973,7 +17973,7 @@
                       "spec": {
                         "app": "grafana-assistant-app",
                         "editorMode": "code",
-                        "expr": "(\n  sum by(ifName) (\n    rate(ifHCOutOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}[$__rate_interval])\n  ) * 8\n) or (\n  max by(ifName) (ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}) * 0\n)",
+                        "expr": "((\n  sum by(ifName) (\n    rate(ifHCOutOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}[$__rate_interval])\n  ) * 8\n) or (\n  max by(ifName) (ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}) * 0\n)) or on() label_replace(vector(0), \"ifName\", \"__no_data__\", \"\", \"\")",
                         "instant": true,
                         "legendFormat": "{{ifName}}",
                         "queryType": "instant",
@@ -17997,7 +17997,7 @@
                       "spec": {
                         "app": "grafana-assistant-app",
                         "editorMode": "code",
-                        "expr": "(\n  max by(ifName) (snmp_IfInUtilization{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})\n) or (\n  max by(ifName) (ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}) * 0\n)",
+                        "expr": "((\n  max by(ifName) (snmp_IfInUtilization{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})\n) or (\n  max by(ifName) (ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}) * 0\n)) or on() label_replace(vector(0), \"ifName\", \"__no_data__\", \"\", \"\")",
                         "instant": true,
                         "legendFormat": "{{ifName}}",
                         "queryType": "instant",
@@ -18021,7 +18021,7 @@
                       "spec": {
                         "app": "grafana-assistant-app",
                         "editorMode": "code",
-                        "expr": "(\n  max by(ifName) (snmp_IfOutUtilization{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})\n) or (\n  max by(ifName) (ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}) * 0\n)",
+                        "expr": "((\n  max by(ifName) (snmp_IfOutUtilization{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"})\n) or (\n  max by(ifName) (ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\"}) * 0\n)) or on() label_replace(vector(0), \"ifName\", \"__no_data__\", \"\", \"\")",
                         "instant": true,
                         "legendFormat": "{{ifName}}",
                         "queryType": "instant",
@@ -18044,7 +18044,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expression": "SELECT A.ifName AS Interface, MAX(A.ifAlias) AS Alias, MIN(A.if_OperStatus) AS \"Oper Status\", MAX(CAST(A.if_Speed AS DOUBLE)) AS Speed, MAX(B.__value__) AS \"In BPS (avg)\", MAX(C.__value__) AS \"Out BPS (avg)\", MAX(E.__value__) AS \"In Util % (latest)\", MAX(F.__value__) AS \"Out Util % (latest)\" FROM A LEFT JOIN B ON A.ifName = B.ifName LEFT JOIN C ON A.ifName = C.ifName LEFT JOIN E ON A.ifName = E.ifName LEFT JOIN F ON A.ifName = F.ifName GROUP BY A.ifName ORDER BY 1 LIMIT 1000",
+                        "expression": "SELECT A.ifName AS Interface, MAX(A.ifAlias) AS Alias, MIN(A.if_OperStatus) AS \"Oper Status\", MAX(CAST(A.if_Speed AS DOUBLE)) AS Speed, MAX(B.__value__) AS \"In BPS (avg)\", MAX(C.__value__) AS \"Out BPS (avg)\", MAX(E.__value__) AS \"In Util % (latest)\", MAX(F.__value__) AS \"Out Util % (latest)\" FROM A LEFT JOIN B ON A.ifName = B.ifName LEFT JOIN C ON A.ifName = C.ifName LEFT JOIN E ON A.ifName = E.ifName LEFT JOIN F ON A.ifName = F.ifName WHERE A.ifName != '__no_data__' GROUP BY A.ifName ORDER BY 1 LIMIT 1000",
                         "type": "sql"
                       }
                     },
@@ -18343,7 +18343,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "label_replace(sum by (snmp_target, SysName, tags_kentik_model, src_addr, instrumentation_name, SysDescr, snmp_group, service_name) (bottomk(1, last_over_time(sysUpTime{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\",SysName!=\"\"}[15m])) by (snmp_target)), \"tags_kentik_model\", \"N/A\", \"tags_kentik_model\", \"^$\")",
+                        "expr": "(label_replace(sum by (snmp_target, SysName, tags_kentik_model, src_addr, instrumentation_name, SysDescr, snmp_group, service_name) (bottomk(1, last_over_time(sysUpTime{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\",SysName!=\"\"}[15m])) by (snmp_target)), \"tags_kentik_model\", \"N/A\", \"tags_kentik_model\", \"^$\")) or on() label_replace(label_replace(label_replace(label_replace(label_replace(vector(0), \"SysName\", \"__no_data__\", \"\", \"\"), \"tags_kentik_model\", \"__no_data__\", \"\", \"\"), \"src_addr\", \"__no_data__\", \"\", \"\"), \"SysDescr\", \"__no_data__\", \"\", \"\"), \"snmp_group\", \"__no_data__\", \"\", \"\")",
                         "instant": true,
                         "legendFormat": "",
                         "queryType": "instant",
@@ -18366,7 +18366,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expression": "SELECT DISTINCT Field, Details FROM (\n  SELECT 'Device Name' AS Field, COALESCE(SysName, 'N/A') AS Details FROM A\n  UNION ALL SELECT 'Model', COALESCE(tags_kentik_model, 'N/A') FROM A\n  UNION ALL SELECT 'IP Address', COALESCE(src_addr, 'N/A') FROM A\n  UNION ALL SELECT 'SNMP Group', COALESCE(snmp_group, 'N/A') FROM A\n  UNION ALL SELECT 'Uptime', CONCAT(FLOOR(__value__ / 8640000), 'd ', FLOOR(__value__ / 100 % 86400 / 3600), 'h ', FLOOR(__value__ / 100 % 3600 / 60), 'm') FROM A\n  UNION ALL SELECT 'Description', COALESCE(SysDescr, 'N/A') FROM A\n) t\nLIMIT 10",
+                        "expression": "SELECT DISTINCT Field, Details FROM (\n  SELECT 'Device Name' AS Field, COALESCE(SysName, 'N/A') AS Details FROM A WHERE SysName != '__no_data__'\n  UNION ALL SELECT 'Model', COALESCE(tags_kentik_model, 'N/A') FROM A WHERE SysName != '__no_data__'\n  UNION ALL SELECT 'IP Address', COALESCE(src_addr, 'N/A') FROM A WHERE SysName != '__no_data__'\n  UNION ALL SELECT 'SNMP Group', COALESCE(snmp_group, 'N/A') FROM A WHERE SysName != '__no_data__'\n  UNION ALL SELECT 'Uptime', CONCAT(FLOOR(__value__ / 8640000), 'd ', FLOOR(__value__ / 100 % 86400 / 3600), 'h ', FLOOR(__value__ / 100 % 3600 / 60), 'm') FROM A WHERE SysName != '__no_data__'\n  UNION ALL SELECT 'Description', COALESCE(SysDescr, 'N/A') FROM A WHERE SysName != '__no_data__'\n) t\nLIMIT 10",
                         "type": "sql"
                       }
                     },

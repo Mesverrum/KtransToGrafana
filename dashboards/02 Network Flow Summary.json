@@ -415,7 +415,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "sum by(device_name) (max_over_time(network_io_by_flow_bytes{device_name=~\"${device_name:pipe}\",network_local_address=~\"${src_addr:pipe}\",network_peer_address=~\"${dst_addr:pipe}\",src_host=~\"${src_host:pipe}\",dst_host=~\"${dst_host:pipe}\",network_protocol_name=~\"${application:pipe}\"}[$__range]))",
+                        "expr": "(sum by(device_name) (max_over_time(network_io_by_flow_bytes{device_name=~\"${device_name:pipe}\",network_local_address=~\"${src_addr:pipe}\",network_peer_address=~\"${dst_addr:pipe}\",src_host=~\"${src_host:pipe}\",dst_host=~\"${dst_host:pipe}\",network_protocol_name=~\"${application:pipe}\"}[$__range]))) or on() label_replace(vector(0), \"device_name\", \"__no_data__\", \"\", \"\")",
                         "instant": true,
                         "legendFormat": "{{device_name}}",
                         "queryType": "instant",
@@ -461,7 +461,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expression": "SELECT A.device_name AS \"Exporter\", A.__value__ AS \"Total Bytes\", B.snmp_target AS \"SNMP Device\" FROM A LEFT JOIN B ON A.device_name = B.if_Address ORDER BY A.__value__ DESC LIMIT 100",
+                        "expression": "SELECT A.device_name AS \"Exporter\", A.__value__ AS \"Total Bytes\", B.snmp_target AS \"SNMP Device\" FROM A LEFT JOIN B ON A.device_name = B.if_Address WHERE A.device_name != '__no_data__' ORDER BY A.__value__ DESC LIMIT 100",
                         "type": "sql"
                       }
                     },

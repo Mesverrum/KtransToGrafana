@@ -3263,7 +3263,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "max by(service_name,snmp_target)(last_over_time(kentik_ktranslate_chf_kkc_snmp_fail[6h]))",
+                        "expr": "max by(service_name,device_name)(last_over_time(kentik_ktranslate_chf_kkc_snmp_fail[6h]))",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{service_name}}",

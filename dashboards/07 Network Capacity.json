@@ -1444,44 +1444,7 @@
       {
         "kind": "QueryVariable",
         "spec": {
-          "name": "provider",
-          "current": {
-            "text": "All",
-            "value": [
-              "$__all"
-            ]
-          },
-          "label": "Provider",
-          "hide": "dontHide",
-          "refresh": "onTimeRangeChanged",
-          "skipUrlSync": false,
-          "query": {
-            "kind": "DataQuery",
-            "group": "prometheus",
-            "version": "v0",
-            "datasource": {
-              "name": "$datasource"
-            },
-            "spec": {
-              "qryType": 1,
-              "query": "label_values(sysUpTime,provider)",
-              "refId": "A"
-            }
-          },
-          "regex": "",
-          "regexApplyTo": "value",
-          "sort": "alphabeticalAsc",
-          "options": [],
-          "multi": true,
-          "includeAll": true,
-          "allValue": ".*",
-          "allowCustomValue": true
-        }
-      },
-      {
-        "kind": "QueryVariable",
-        "spec": {
-          "name": "device_name",
+          "name": "snmp_target",
           "current": {
             "text": "All",
             "value": [
@@ -1501,8 +1464,9 @@
             },
             "spec": {
               "qryType": 1,
-              "query": "label_values(snmp_PollingHealth{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"},snmp_target)",
-              "refId": "A"
+              "query": "label_values(snmp_PollingHealth{snmp_group=~\"$snmp_group\"},snmp_target)",
+              "refId": "A",
+              "labelFilters": []
             }
           },
           "regex": "",

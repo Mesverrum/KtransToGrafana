@@ -8535,46 +8535,7 @@
       {
         "kind": "QueryVariable",
         "spec": {
-          "name": "provider",
-          "current": {
-            "text": "All",
-            "value": [
-              "$__all"
-            ]
-          },
-          "label": "Provider",
-          "hide": "dontHide",
-          "refresh": "onTimeRangeChanged",
-          "skipUrlSync": false,
-          "query": {
-            "kind": "DataQuery",
-            "group": "prometheus",
-            "version": "v0",
-            "datasource": {
-              "name": "$datasource"
-            },
-            "spec": {
-              "label": "provider",
-              "metric": "sysUpTime",
-              "qryType": 1,
-              "query": "label_values(sysUpTime,provider)",
-              "refId": "PrometheusVariableQueryEditor-VariableQuery"
-            }
-          },
-          "regex": "",
-          "regexApplyTo": "value",
-          "sort": "alphabeticalAsc",
-          "options": [],
-          "multi": true,
-          "includeAll": true,
-          "allValue": ".*",
-          "allowCustomValue": true
-        }
-      },
-      {
-        "kind": "QueryVariable",
-        "spec": {
-          "name": "device_name",
+          "name": "snmp_target",
           "current": {
             "text": "All",
             "value": [
@@ -8596,14 +8557,9 @@
               "label": "snmp_target",
               "labelFilters": [
                 {
-                  "label": "tags_snmp_group",
+                  "label": "snmp_group",
                   "op": "=~",
                   "value": "$snmp_group"
-                },
-                {
-                  "label": "provider",
-                  "op": "=~",
-                  "value": "$provider"
                 }
               ],
               "metric": "snmp_PollingHealth",
@@ -8618,7 +8574,8 @@
           "options": [],
           "multi": true,
           "includeAll": true,
-          "allowCustomValue": true
+          "allowCustomValue": true,
+          "allValue": ".*"
         }
       }
     ],

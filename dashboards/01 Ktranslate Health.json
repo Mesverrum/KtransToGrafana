@@ -2856,7 +2856,7 @@
         "spec": {
           "id": 40,
           "title": "KTranslate Containers (CHF heartbeat)",
-          "description": "Per-container build version and last CHF heartbeat via baseserver_healthcheck_execution_total (OTLP service_name label).",
+          "description": "Per-container type (svc label) and last CHF heartbeat via baseserver_healthcheck_execution_total (OTLP service_name label). Build version is not shown: ktranslate does not stamp a version label on CHF metrics, and the lab image logs a blank version.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -2873,7 +2873,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "max by(service_name, ver) (last_over_time(kentik_ktranslate_chf_kkc_baseserver_healthcheck_execution_total[6h]))",
+                        "expr": "max by(service_name, svc) (last_over_time(kentik_ktranslate_chf_kkc_baseserver_healthcheck_execution_total[6h]))",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{service_name}}",
@@ -2914,7 +2914,7 @@
                       "group": "__expr__",
                       "version": "v0",
                       "spec": {
-                        "expression": "SELECT A.service_name AS container_service, A.ver AS ver, B.__value__*1000 AS last_seen FROM A JOIN B ON A.service_name=B.service_name LIMIT 100",
+                        "expression": "SELECT A.service_name AS container_service, A.svc AS container_type, B.__value__*1000 AS last_seen FROM A JOIN B ON A.service_name=B.service_name LIMIT 100",
                         "type": "sql"
                       }
                     },

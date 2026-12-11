@@ -40,7 +40,7 @@
       }
     ],
     "cursorSync": "Off",
-    "description": "Designed to visualize flow data coming in from Kentik's Ktranslate open source flow collector.\n\nNetwork lab dashboard (02). Interface bps uses ktranslate delta gauges: `(octets) * 8 / 60`.",
+    "description": "Designed to visualize flow data coming in from Kentik's Ktranslate open source flow collector.\n\nNetwork lab dashboard (02). Flow throughput uses ktranslate 60s rollup gauges: `sum(network_io_by_flow_bytes) * 8 / 60`.",
     "editable": true,
     "elements": {
       "panel-10": {

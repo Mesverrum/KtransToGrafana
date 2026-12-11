@@ -616,7 +616,7 @@
                         "device_name": "Device",
                         "platform": "Platform",
                         "tags_kentik_model": "Model",
-                        "tags_snmp_group": "SNMP group"
+                        "snmp_group": "SNMP group"
                       }
                     }
                   }
@@ -714,7 +714,7 @@
                       "renameByName": {
                         "Value": "Uptime",
                         "device_name": "Device",
-                        "tags_snmp_group": "SNMP group"
+                        "snmp_group": "SNMP group"
                       }
                     }
                   }
@@ -815,7 +815,7 @@
                       "renameByName": {
                         "Value": "Health",
                         "device_name": "Device",
-                        "tags_snmp_group": "SNMP group"
+                        "snmp_group": "SNMP group"
                       }
                     }
                   }
@@ -916,8 +916,8 @@
                         "hw_class": "Class",
                         "hw_name": "Name",
                         "hw_serial": "Serial",
-                        "tags_snmp_group": "SNMP group",
-                        "tmnxHwOperState": "Oper state"
+                        "tmnxHwOperState": "Oper state",
+                        "snmp_group": "SNMP group"
                       }
                     }
                   }

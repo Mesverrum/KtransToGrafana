@@ -986,7 +986,7 @@
         "spec": {
           "id": 155,
           "title": "Traffic In",
-          "description": "Inbound traffic rate per interface (ifHCInOctets). Top 25 interfaces. Use `match_attributes` in snmp-base.yaml to filter which interfaces ktranslate collects (e.g. `if_interface_name: \"^Ten.*|^Gig.*\"`), reducing series at the source.\n\nInterface bps assumes ktranslate delta gauges with a 60s SNMP poll (octets \u00d7 8 / 60). When poll_duration_sec is absent, 60s is assumed.",
+          "description": "Inbound traffic rate per interface (ifHCInOctets). Top 25 interfaces. Use `match_attributes` in snmp-base.yaml to filter which interfaces ktranslate collects (e.g. `if_interface_name: \"^Ten.*|^Gig.*\"`, the raw ktranslate attribute that Alloy renames to `ifName`), reducing series at the source.\n\nInterface bps is rate(ifHCInOctets / ifHCOutOctets) x 8 over the dashboard rate interval (cumulative counters, same as snmp_exporter).",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -1110,7 +1110,7 @@
         "spec": {
           "id": 156,
           "title": "Traffic Out",
-          "description": "Outbound traffic rate per interface (ifHCOutOctets). Top 25 interfaces. Use `match_attributes` in snmp-base.yaml to filter which interfaces ktranslate collects (e.g. `if_interface_name: \"^Ten.*|^Gig.*\"`), reducing series at the source.\n\nInterface bps assumes ktranslate delta gauges with a 60s SNMP poll (octets \u00d7 8 / 60). When poll_duration_sec is absent, 60s is assumed.",
+          "description": "Outbound traffic rate per interface (ifHCOutOctets). Top 25 interfaces. Use `match_attributes` in snmp-base.yaml to filter which interfaces ktranslate collects (e.g. `if_interface_name: \"^Ten.*|^Gig.*\"`, the raw ktranslate attribute that Alloy renames to `ifName`), reducing series at the source.\n\nInterface bps is rate(ifHCInOctets / ifHCOutOctets) x 8 over the dashboard rate interval (cumulative counters, same as snmp_exporter).",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -1234,7 +1234,7 @@
         "spec": {
           "id": 157,
           "title": "Errors In",
-          "description": "Inbound error rate per interface (ifInErrors). Use `match_attributes` in snmp-base.yaml to filter which interfaces ktranslate collects (e.g. `if_interface_name: \"^Ten.*|^Gig.*\"`), reducing series at the source.\n\nError/s assumes ktranslate delta gauges with a 60s SNMP poll (errors / 60). Error % is recomputed as clamp_max(100 * errors / (ifHC*UcastPkts + 1), 100) instead of ktranslate if*ErrorPercent (can exceed 100%).",
+          "description": "Inbound error rate per interface (ifInErrors). Use `match_attributes` in snmp-base.yaml to filter which interfaces ktranslate collects (e.g. `if_interface_name: \"^Ten.*|^Gig.*\"`, the raw ktranslate attribute that Alloy renames to `ifName`), reducing series at the source.\n\nError/s is rate(ifInErrors / ifOutErrors) over the dashboard rate interval. Error % is clamp_max(100 * error rate / (ifHC*UcastPkts rate + 1), 100).",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -1358,7 +1358,7 @@
         "spec": {
           "id": 158,
           "title": "Errors Out",
-          "description": "Outbound error rate per interface (ifOutErrors). Use `match_attributes` in snmp-base.yaml to filter which interfaces ktranslate collects (e.g. `if_interface_name: \"^Ten.*|^Gig.*\"`), reducing series at the source.\n\nError/s assumes ktranslate delta gauges with a 60s SNMP poll (errors / 60). Error % is recomputed as clamp_max(100 * errors / (ifHC*UcastPkts + 1), 100) instead of ktranslate if*ErrorPercent (can exceed 100%).",
+          "description": "Outbound error rate per interface (ifOutErrors). Use `match_attributes` in snmp-base.yaml to filter which interfaces ktranslate collects (e.g. `if_interface_name: \"^Ten.*|^Gig.*\"`, the raw ktranslate attribute that Alloy renames to `ifName`), reducing series at the source.\n\nError/s is rate(ifInErrors / ifOutErrors) over the dashboard rate interval. Error % is clamp_max(100 * error rate / (ifHC*UcastPkts rate + 1), 100).",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -1482,7 +1482,7 @@
         "spec": {
           "id": 159,
           "title": "Drops In",
-          "description": "Inbound discards and unknown protocol drops per interface (ifInDiscards, ifInUnknownProtos). Use `match_attributes` in snmp-base.yaml to filter which interfaces ktranslate collects (e.g. `if_interface_name: \"^Ten.*|^Gig.*\"`), reducing series at the source.",
+          "description": "Inbound discards and unknown protocol drops per interface (ifInDiscards, ifInUnknownProtos). Use `match_attributes` in snmp-base.yaml to filter which interfaces ktranslate collects (e.g. `if_interface_name: \"^Ten.*|^Gig.*\"`, the raw ktranslate attribute that Alloy renames to `ifName`), reducing series at the source.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -1630,7 +1630,7 @@
         "spec": {
           "id": 160,
           "title": "Drops Out",
-          "description": "Outbound discards per interface (ifOutDiscards). Use `match_attributes` in snmp-base.yaml to filter which interfaces ktranslate collects (e.g. `if_interface_name: \"^Ten.*|^Gig.*\"`), reducing series at the source.",
+          "description": "Outbound discards per interface (ifOutDiscards). Use `match_attributes` in snmp-base.yaml to filter which interfaces ktranslate collects (e.g. `if_interface_name: \"^Ten.*|^Gig.*\"`, the raw ktranslate attribute that Alloy renames to `ifName`), reducing series at the source.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -1754,7 +1754,7 @@
         "spec": {
           "id": 161,
           "title": "Unicast In",
-          "description": "Inbound unicast packet count per interface (ifHCInUcastPkts). Use `match_attributes` in snmp-base.yaml to filter which interfaces ktranslate collects (e.g. `if_interface_name: \"^Ten.*|^Gig.*\"`), reducing series at the source.",
+          "description": "Inbound unicast packet count per interface (ifHCInUcastPkts). Use `match_attributes` in snmp-base.yaml to filter which interfaces ktranslate collects (e.g. `if_interface_name: \"^Ten.*|^Gig.*\"`, the raw ktranslate attribute that Alloy renames to `ifName`), reducing series at the source.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -1878,7 +1878,7 @@
         "spec": {
           "id": 162,
           "title": "Broadcast In",
-          "description": "Inbound broadcast packet count per interface (ifHCInBroadcastPkts). Use `match_attributes` in snmp-base.yaml to filter which interfaces ktranslate collects (e.g. `if_interface_name: \"^Ten.*|^Gig.*\"`), reducing series at the source.",
+          "description": "Inbound broadcast packet count per interface (ifHCInBroadcastPkts). Use `match_attributes` in snmp-base.yaml to filter which interfaces ktranslate collects (e.g. `if_interface_name: \"^Ten.*|^Gig.*\"`, the raw ktranslate attribute that Alloy renames to `ifName`), reducing series at the source.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -2003,7 +2003,7 @@
         "spec": {
           "id": 163,
           "title": "Multicast In",
-          "description": "Inbound multicast packet count per interface (ifHCInMulticastPkts). Use `match_attributes` in snmp-base.yaml to filter which interfaces ktranslate collects (e.g. `if_interface_name: \"^Ten.*|^Gig.*\"`), reducing series at the source.",
+          "description": "Inbound multicast packet count per interface (ifHCInMulticastPkts). Use `match_attributes` in snmp-base.yaml to filter which interfaces ktranslate collects (e.g. `if_interface_name: \"^Ten.*|^Gig.*\"`, the raw ktranslate attribute that Alloy renames to `ifName`), reducing series at the source.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -2128,7 +2128,7 @@
         "spec": {
           "id": 164,
           "title": "Unicast Out",
-          "description": "Outbound unicast packet count per interface (ifHCOutUcastPkts). Use `match_attributes` in snmp-base.yaml to filter which interfaces ktranslate collects (e.g. `if_interface_name: \"^Ten.*|^Gig.*\"`), reducing series at the source.",
+          "description": "Outbound unicast packet count per interface (ifHCOutUcastPkts). Use `match_attributes` in snmp-base.yaml to filter which interfaces ktranslate collects (e.g. `if_interface_name: \"^Ten.*|^Gig.*\"`, the raw ktranslate attribute that Alloy renames to `ifName`), reducing series at the source.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -2252,7 +2252,7 @@
         "spec": {
           "id": 165,
           "title": "Broadcast Out",
-          "description": "Outbound broadcast packet count per interface (ifHCOutBroadcastPkts). Use `match_attributes` in snmp-base.yaml to filter which interfaces ktranslate collects (e.g. `if_interface_name: \"^Ten.*|^Gig.*\"`), reducing series at the source.",
+          "description": "Outbound broadcast packet count per interface (ifHCOutBroadcastPkts). Use `match_attributes` in snmp-base.yaml to filter which interfaces ktranslate collects (e.g. `if_interface_name: \"^Ten.*|^Gig.*\"`, the raw ktranslate attribute that Alloy renames to `ifName`), reducing series at the source.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -2376,7 +2376,7 @@
         "spec": {
           "id": 166,
           "title": "Multicast Out",
-          "description": "Outbound multicast packet count per interface (ifHCOutMulticastPkts). Use `match_attributes` in snmp-base.yaml to filter which interfaces ktranslate collects (e.g. `if_interface_name: \"^Ten.*|^Gig.*\"`), reducing series at the source.",
+          "description": "Outbound multicast packet count per interface (ifHCOutMulticastPkts). Use `match_attributes` in snmp-base.yaml to filter which interfaces ktranslate collects (e.g. `if_interface_name: \"^Ten.*|^Gig.*\"`, the raw ktranslate attribute that Alloy renames to `ifName`), reducing series at the source.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -5110,7 +5110,6 @@
                         "eventType": true,
                         "instrumentation_name": true,
                         "job": true,
-                        "kentik_snmp_cefcFanTrayOperStatus": true,
                         "mib_name": true,
                         "mib_table": true,
                         "objectIdentifier": true,
@@ -5277,7 +5276,6 @@
                         "eventType": true,
                         "instrumentation_name": true,
                         "job": true,
-                        "kentik_snmp_cefcModuleOperStatus": true,
                         "mib_name": true,
                         "mib_table": true,
                         "objectIdentifier": true,
@@ -5479,7 +5477,6 @@
                         "eventType": true,
                         "instrumentation_name": true,
                         "job": true,
-                        "kentik_snmp_redundancy_oper_mode": true,
                         "mib_name": true,
                         "mib_table": true,
                         "objectIdentifier": true,
@@ -6102,7 +6099,6 @@
                         "eventType": true,
                         "instrumentation_name": true,
                         "job": true,
-                        "kentik_snmp_rttMonLatestRttOperCompletionTime": true,
                         "mib_name": true,
                         "mib_table": true,
                         "objectIdentifier": true,
@@ -7093,7 +7089,6 @@
                         "device_name": true,
                         "eventType": true,
                         "job": true,
-                        "kentik_snmp_PollingHealth": true,
                         "mib_name": true,
                         "objectIdentifier": true,
                         "service_name": true,
@@ -7384,7 +7379,7 @@
         "spec": {
           "id": 214,
           "title": "Error % In",
-          "description": "Per-interface inbound error percentage (ifInErrorPercent). Rate of errored frames as % of total in-frames. Use `match_attributes` in snmp-base.yaml to filter which interfaces ktranslate collects (e.g. `if_interface_name: \"^Ten.*|^Gig.*\"`), reducing series at the source.\n\nError/s assumes ktranslate delta gauges with a 60s SNMP poll (errors / 60). Error % is recomputed as clamp_max(100 * errors / (ifHC*UcastPkts + 1), 100) instead of ktranslate if*ErrorPercent (can exceed 100%).",
+          "description": "Per-interface inbound error percentage (ifInErrorPercent). Rate of errored frames as % of total in-frames. Use `match_attributes` in snmp-base.yaml to filter which interfaces ktranslate collects (e.g. `if_interface_name: \"^Ten.*|^Gig.*\"`, the raw ktranslate attribute that Alloy renames to `ifName`), reducing series at the source.\n\nError/s is rate(ifInErrors / ifOutErrors) over the dashboard rate interval. Error % is clamp_max(100 * error rate / (ifHC*UcastPkts rate + 1), 100).",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -7402,7 +7397,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "topk(25, max by(ifName)(clamp_max(100 * ifInErrors{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", ifName=~\"$interface_name\"} / (rate(ifHCInUcastPkts{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", ifName=~\"$interface_name\"}[$__rate_interval]) + 1), 100)))",
+                        "expr": "topk(25, max by(ifName)(clamp_max(100 * rate(ifInErrors{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", ifName=~\"$interface_name\"}[$__rate_interval]) / (rate(ifHCInUcastPkts{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", ifName=~\"$interface_name\"}[$__rate_interval]) + 1), 100)))",
                         "instant": false,
                         "legendFormat": "{{ifName}}",
                         "queryType": "range",
@@ -7512,7 +7507,7 @@
         "spec": {
           "id": 215,
           "title": "Error % Out",
-          "description": "Per-interface outbound error percentage (ifOutErrorPercent). Rate of errored frames as % of total out-frames. Use `match_attributes` in snmp-base.yaml to filter which interfaces ktranslate collects (e.g. `if_interface_name: \"^Ten.*|^Gig.*\"`), reducing series at the source.\n\nError/s assumes ktranslate delta gauges with a 60s SNMP poll (errors / 60). Error % is recomputed as clamp_max(100 * errors / (ifHC*UcastPkts + 1), 100) instead of ktranslate if*ErrorPercent (can exceed 100%).",
+          "description": "Per-interface outbound error percentage (ifOutErrorPercent). Rate of errored frames as % of total out-frames. Use `match_attributes` in snmp-base.yaml to filter which interfaces ktranslate collects (e.g. `if_interface_name: \"^Ten.*|^Gig.*\"`, the raw ktranslate attribute that Alloy renames to `ifName`), reducing series at the source.\n\nError/s is rate(ifInErrors / ifOutErrors) over the dashboard rate interval. Error % is clamp_max(100 * error rate / (ifHC*UcastPkts rate + 1), 100).",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -7530,7 +7525,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "topk(25, max by(ifName)(clamp_max(100 * ifOutErrors{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", ifName=~\"$interface_name\"} / (rate(ifHCOutUcastPkts{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", ifName=~\"$interface_name\"}[$__rate_interval]) + 1), 100)))",
+                        "expr": "topk(25, max by(ifName)(clamp_max(100 * rate(ifOutErrors{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", ifName=~\"$interface_name\"}[$__rate_interval]) / (rate(ifHCOutUcastPkts{snmp_group=~\"$snmp_group\",snmp_target=~\"$instance\", ifName=~\"$interface_name\"}[$__rate_interval]) + 1), 100)))",
                         "instant": false,
                         "legendFormat": "{{ifName}}",
                         "queryType": "range",
@@ -7640,7 +7635,7 @@
         "spec": {
           "id": 217,
           "title": "Utilization In",
-          "description": "Inbound bandwidth utilization % per interface (IfInUtilization). Only calculated for interfaces with a Speed value set in SNMP. Use `match_attributes` in snmp-base.yaml to filter which interfaces ktranslate collects (e.g. `if_interface_name: \"^Ten.*|^Gig.*\"`), reducing series at the source.",
+          "description": "Inbound bandwidth utilization % per interface (IfInUtilization). Only calculated for interfaces with a Speed value set in SNMP. Use `match_attributes` in snmp-base.yaml to filter which interfaces ktranslate collects (e.g. `if_interface_name: \"^Ten.*|^Gig.*\"`, the raw ktranslate attribute that Alloy renames to `ifName`), reducing series at the source.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -7765,7 +7760,7 @@
         "spec": {
           "id": 218,
           "title": "Utilization Out",
-          "description": "Outbound bandwidth utilization % per interface (IfOutUtilization). Only calculated for interfaces with a Speed value set in SNMP. Use `match_attributes` in snmp-base.yaml to filter which interfaces ktranslate collects (e.g. `if_interface_name: \"^Ten.*|^Gig.*\"`), reducing series at the source.",
+          "description": "Outbound bandwidth utilization % per interface (IfOutUtilization). Only calculated for interfaces with a Speed value set in SNMP. Use `match_attributes` in snmp-base.yaml to filter which interfaces ktranslate collects (e.g. `if_interface_name: \"^Ten.*|^Gig.*\"`, the raw ktranslate attribute that Alloy renames to `ifName`), reducing series at the source.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -8753,7 +8748,6 @@
                         "eventType": true,
                         "instrumentation_name": true,
                         "job": true,
-                        "kentik_snmp_ospfNbrState": true,
                         "mib_name": true,
                         "mib_table": true,
                         "objectIdentifier": true,
@@ -8886,7 +8880,7 @@
         "spec": {
           "id": 240,
           "title": "Queue Drops In",
-          "description": "Per-interface IOS input queue drop rate (cieIfInputQueueDrops). Distinct from ifInDiscards \u2014 these are drops at the IOS input queue level. Use `match_attributes` in snmp-base.yaml to filter which interfaces ktranslate collects (e.g. `if_interface_name: \"^Ten.*|^Gig.*\"`), reducing series at the source.",
+          "description": "Per-interface IOS input queue drop rate (cieIfInputQueueDrops). Distinct from ifInDiscards \u2014 these are drops at the IOS input queue level. Use `match_attributes` in snmp-base.yaml to filter which interfaces ktranslate collects (e.g. `if_interface_name: \"^Ten.*|^Gig.*\"`, the raw ktranslate attribute that Alloy renames to `ifName`), reducing series at the source.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -9006,7 +9000,7 @@
         "spec": {
           "id": 241,
           "title": "Queue Drops Out",
-          "description": "Per-interface IOS output queue drop rate (cieIfOutputQueueDrops). Distinct from ifOutDiscards \u2014 these are drops at the IOS output queue level. Use `match_attributes` in snmp-base.yaml to filter which interfaces ktranslate collects (e.g. `if_interface_name: \"^Ten.*|^Gig.*\"`), reducing series at the source.",
+          "description": "Per-interface IOS output queue drop rate (cieIfOutputQueueDrops). Distinct from ifOutDiscards \u2014 these are drops at the IOS output queue level. Use `match_attributes` in snmp-base.yaml to filter which interfaces ktranslate collects (e.g. `if_interface_name: \"^Ten.*|^Gig.*\"`, the raw ktranslate attribute that Alloy renames to `ifName`), reducing series at the source.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -10283,8 +10277,6 @@
                         "if_Index": true,
                         "instrumentation_name": true,
                         "job": true,
-                        "kentik_snmp_cswStackPortOperStatus": true,
-                        "kentik_snmp_cswSwitchState": true,
                         "mib_name": true,
                         "mib_table": true,
                         "objectIdentifier": true,
@@ -10299,8 +10291,8 @@
                         "cswStackPortOperStatus": "State",
                         "cswSwitchState": "State",
                         "entity_name": "Switch",
-                        "if_interface_name": "Port",
-                        "mac_address": "MAC Address"
+                        "mac_address": "MAC Address",
+                        "ifName": "Port"
                       }
                     }
                   }
@@ -10578,7 +10570,6 @@
                         "eventType": true,
                         "instrumentation_name": true,
                         "job": true,
-                        "kentik_snmp_cHsrpGrpStandbyState": true,
                         "mib_name": true,
                         "mib_table": true,
                         "objectIdentifier": true,
@@ -14429,7 +14420,7 @@
         "spec": {
           "id": 315,
           "title": "Interface Summary",
-          "description": "Per-interface status, metadata, and current traffic rate. Sorted by highest inbound. in_bps/out_bps are current rates in bits/sec.\n\nInterface bps assumes ktranslate delta gauges with a 60s SNMP poll (octets \u00d7 8 / 60). When poll_duration_sec is absent, 60s is assumed.",
+          "description": "Per-interface status, metadata, and current traffic rate. Sorted by highest inbound. in_bps/out_bps are current rates in bits/sec.\n\nInterface bps is rate(ifHCInOctets / ifHCOutOctets) x 8 over the dashboard rate interval (cumulative counters, same as snmp_exporter).",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -14901,7 +14892,7 @@
                       },
                       "indexByName": {
                         "Value": 1,
-                        "if_interface_name": 0
+                        "ifName": 0
                       },
                       "renameByName": {
                         "Value": "# State Changes"
@@ -16110,7 +16101,6 @@
                         "eventType": true,
                         "instrumentation_name": true,
                         "job": true,
-                        "kentik_snmp_tBgpPeerNgConnState": true,
                         "mib_name": true,
                         "mib_table": true,
                         "objectIdentifier": true,
@@ -17496,7 +17486,7 @@
         "spec": {
           "id": 343,
           "title": "SNMP Group",
-          "description": "The tags_snmp_group this device belongs to.",
+          "description": "The snmp_group this device belongs to.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -17813,7 +17803,6 @@
                         "eventType": true,
                         "instrumentation_name": true,
                         "job": true,
-                        "kentik_snmp_cntpPeersStratum": true,
                         "mib_name": true,
                         "mib_table": true,
                         "objectIdentifier": true,
@@ -17906,7 +17895,7 @@
         "spec": {
           "id": 58,
           "title": "Interface Summary",
-          "description": "Per-interface status, metadata, and current traffic rate. Sorted by highest inbound. in_bps/out_bps are current rates in bits/sec.\n\nInterface bps assumes ktranslate delta gauges with a 60s SNMP poll (octets \u00d7 8 / 60). When poll_duration_sec is absent, 60s is assumed.",
+          "description": "Per-interface status, metadata, and current traffic rate. Sorted by highest inbound. in_bps/out_bps are current rates in bits/sec.\n\nInterface bps is rate(ifHCInOctets / ifHCOutOctets) x 8 over the dashboard rate interval (cumulative counters, same as snmp_exporter).",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -18582,7 +18571,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "kentik_ping_AvgRttMs{snmp_target=~\"$instance\"}",
+                        "expr": "kentik_ping_AvgRttMs{device_name=~\"$instance\"}",
                         "instant": true,
                         "legendFormat": "Avg RTT",
                         "queryType": "instant",
@@ -18673,7 +18662,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "kentik_ping_AvgRttMs{snmp_target=~\"$instance\"}",
+                        "expr": "kentik_ping_AvgRttMs{device_name=~\"$instance\"}",
                         "instant": false,
                         "legendFormat": "Avg RTT",
                         "queryType": "range",
@@ -18696,7 +18685,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "kentik_ping_MinRttMs{snmp_target=~\"$instance\"}",
+                        "expr": "kentik_ping_MinRttMs{device_name=~\"$instance\"}",
                         "instant": false,
                         "legendFormat": "Min RTT",
                         "queryType": "range",
@@ -18719,7 +18708,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "kentik_ping_MaxRttMs{snmp_target=~\"$instance\"}",
+                        "expr": "kentik_ping_MaxRttMs{device_name=~\"$instance\"}",
                         "instant": false,
                         "legendFormat": "Max RTT",
                         "queryType": "range",
@@ -18847,7 +18836,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "kentik_ping_PacketLossPct{snmp_target=~\"$instance\"}",
+                        "expr": "kentik_ping_PacketLossPct{device_name=~\"$instance\"}",
                         "instant": false,
                         "legendFormat": "Packet Loss %",
                         "queryType": "range",
@@ -18976,7 +18965,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "kentik_ping_PacketLossPct{snmp_target=~\"$instance\"}",
+                        "expr": "kentik_ping_PacketLossPct{device_name=~\"$instance\"}",
                         "instant": true,
                         "legendFormat": "Packet Loss",
                         "queryType": "instant",
@@ -28613,7 +28602,7 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "snmp_target",
+              "label": "device_name",
               "labelFilters": [
                 {
                   "label": "device_name",
@@ -28623,7 +28612,7 @@
               ],
               "metric": "kentik_ping_PacketLossPct",
               "qryType": 1,
-              "query": "label_values(kentik_ping_PacketLossPct{snmp_target=~\"$instance\"},snmp_target)",
+              "query": "label_values(kentik_ping_PacketLossPct{device_name=~\"$instance\"},device_name)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },

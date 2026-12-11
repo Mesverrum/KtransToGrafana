@@ -497,8 +497,8 @@
                         "device_name": "Device",
                         "hw_class": "Class",
                         "hw_name": "Name",
-                        "tags_snmp_group": "SNMP group",
-                        "tmnxHwOperState": "State"
+                        "tmnxHwOperState": "State",
+                        "snmp_group": "SNMP group"
                       }
                     }
                   }
@@ -596,8 +596,8 @@
                       "indexByName": {},
                       "renameByName": {
                         "device_name": "Device",
-                        "tags_snmp_group": "SNMP group",
-                        "tmnxPhysChassisFanOperStatus": "Fan state"
+                        "tmnxPhysChassisFanOperStatus": "Fan state",
+                        "snmp_group": "SNMP group"
                       }
                     }
                   }
@@ -631,7 +631,7 @@
         "spec": {
           "id": 609,
           "title": "Top interface errors",
-          "description": "In+out errors/s (ktranslate delta gauges / 60s poll).",
+          "description": "In+out errors/s (per-second rate).",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -696,8 +696,8 @@
                       "renameByName": {
                         "Value": "Errors/s",
                         "device_name": "Device",
-                        "if_interface_name": "Interface",
-                        "tags_snmp_group": "SNMP group"
+                        "snmp_group": "SNMP group",
+                        "ifName": "Interface"
                       }
                     }
                   }
@@ -796,8 +796,8 @@
                       "renameByName": {
                         "Value": "Discards/s",
                         "device_name": "Device",
-                        "if_interface_name": "Interface",
-                        "tags_snmp_group": "SNMP group"
+                        "snmp_group": "SNMP group",
+                        "ifName": "Interface"
                       }
                     }
                   }
@@ -896,7 +896,7 @@
                       "renameByName": {
                         "device_name": "Device",
                         "tBgpPeerNgConnState": "State",
-                        "tags_snmp_group": "SNMP group"
+                        "snmp_group": "SNMP group"
                       }
                     }
                   }

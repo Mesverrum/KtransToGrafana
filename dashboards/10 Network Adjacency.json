@@ -284,7 +284,7 @@
                       "renameByName": {
                         "device_name": "Device",
                         "tBgpPeerNgConnState": "State",
-                        "tags_snmp_group": "SNMP group"
+                        "snmp_group": "SNMP group"
                       }
                     }
                   }
@@ -836,7 +836,7 @@
                       "renameByName": {
                         "Value": "Active prefixes",
                         "device_name": "Device",
-                        "tags_snmp_group": "Group"
+                        "snmp_group": "Group"
                       }
                     }
                   }

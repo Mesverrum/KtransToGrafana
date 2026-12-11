@@ -628,7 +628,7 @@
                         "Value": "Value",
                         "__name__": "Metric",
                         "device_name": "Device",
-                        "tags_snmp_group": "Group"
+                        "snmp_group": "Group"
                       }
                     }
                   }

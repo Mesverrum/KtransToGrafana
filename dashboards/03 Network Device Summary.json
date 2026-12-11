@@ -620,7 +620,7 @@
         "spec": {
           "id": 107,
           "title": "Top Interface Errors (fleet)",
-          "description": "Sum of in+out error counters per interface (delta gauge / 60s).",
+          "description": "Sum of in+out error counters per interface (per-second rate).",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -675,12 +675,12 @@
                       "indexByName": {
                         "Value": 2,
                         "device_name": 0,
-                        "if_interface_name": 1
+                        "ifName": 1
                       },
                       "renameByName": {
                         "Value": "Errors/s",
                         "device_name": "Device",
-                        "if_interface_name": "Interface"
+                        "ifName": "Interface"
                       }
                     }
                   }
@@ -834,12 +834,12 @@
                       "indexByName": {
                         "Value": 2,
                         "device_name": 0,
-                        "if_interface_name": 1
+                        "ifName": 1
                       },
                       "renameByName": {
                         "Value": "bps",
                         "device_name": "Device",
-                        "if_interface_name": "Interface"
+                        "ifName": "Interface"
                       }
                     }
                   }
@@ -2690,16 +2690,16 @@
                       "indexByName": {
                         "Value": 4,
                         "device_name": 0,
-                        "if_Alias": 2,
-                        "if_Description": 3,
-                        "if_interface_name": 1
+                        "ifName": 1,
+                        "ifDescr": 3,
+                        "ifAlias": 2
                       },
                       "renameByName": {
                         "Value": "bps",
                         "device_name": "Device",
-                        "if_Alias": "Alias",
-                        "if_Description": "Description",
-                        "if_interface_name": "Interface"
+                        "ifName": "Interface",
+                        "ifDescr": "Description",
+                        "ifAlias": "Alias"
                       }
                     }
                   }
@@ -3574,8 +3574,8 @@
         "kind": "Panel",
         "spec": {
           "id": 133,
-          "title": "Devices by Provider",
-          "description": "Unique devices grouped by ktranslate SNMP profile provider label.",
+          "title": "Devices by SNMP Group",
+          "description": "Unique devices grouped by snmp_group (credential and site group).",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -3593,9 +3593,9 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "count by (provider) (count by (snmp_target, provider) (ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))",
+                        "expr": "count by (snmp_group) (count by (snmp_target, snmp_group) (ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))",
                         "instant": true,
-                        "legendFormat": "{{provider}}",
+                        "legendFormat": "{{snmp_group}}",
                         "queryType": "instant",
                         "range": false
                       }
@@ -4033,7 +4033,7 @@
         "spec": {
           "id": 140,
           "title": "Traffic Out \u2014 Top 10 Devices (Stacked)",
-          "description": "Outbound traffic (bps) over time for the top 10 devices by volume\n\nInterface bps assumes ktranslate delta gauges with a 60s SNMP poll (octets \u00d7 8 / 60). When poll_duration_sec is absent, 60s is assumed.",
+          "description": "Outbound traffic (bps) over time for the top 10 devices by volume\n\nInterface bps is rate(ifHCInOctets / ifHCOutOctets) x 8 over the dashboard rate interval (cumulative counters, same as snmp_exporter).",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -4472,7 +4472,7 @@
         "spec": {
           "id": 146,
           "title": "Avg CPU by SNMP Group",
-          "description": "Average of each device's CPU, grouped by tags_snmp_group (location/vendor family boundary).",
+          "description": "Average of each device's CPU, grouped by snmp_group (location/vendor family boundary).",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -4604,7 +4604,7 @@
         "spec": {
           "id": 147,
           "title": "Total Traffic by SNMP Group",
-          "description": "Sum of inbound + outbound bits/sec, grouped by tags_snmp_group.",
+          "description": "Sum of inbound + outbound bits/sec, grouped by snmp_group.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -4727,7 +4727,7 @@
         "spec": {
           "id": 148,
           "title": "Interfaces Down by SNMP Group",
-          "description": "Count of oper-down interfaces (admin-up only), grouped by tags_snmp_group.",
+          "description": "Count of oper-down interfaces (admin-up only), grouped by snmp_group.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -4853,7 +4853,7 @@
         "spec": {
           "id": 149,
           "title": "Traffic In \u2014 Top 10 Devices (Stacked)",
-          "description": "Highest inbound bps per device (ktranslate delta gauge / 60s).",
+          "description": "Highest inbound bps per device (per-second rate x 8).",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -5668,7 +5668,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by(snmp_target, provider, snmp_group) (last_over_time(snmp_CPU{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[1h]))",
+                        "expr": "max by(snmp_target, snmp_group) (last_over_time(snmp_CPU{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[1h]))",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{snmp_target}}",
@@ -5692,7 +5692,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by(snmp_target, provider) (snmp_PollingHealth{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})",
+                        "expr": "max by(snmp_target) (snmp_PollingHealth{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{snmp_target}}",
@@ -5716,7 +5716,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "count by(snmp_target, provider) (last_over_time(ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",if_AdminStatus!=\"down\"}[1h]) == 2)",
+                        "expr": "count by(snmp_target) (last_over_time(ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",if_AdminStatus!=\"down\"}[1h]) == 2)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{snmp_target}} {{ifDescr}}",
@@ -5740,7 +5740,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "sum by(snmp_target, provider) (increase(ifHCInOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__range]))",
+                        "expr": "sum by(snmp_target) (increase(ifHCInOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__range]))",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{snmp_target}}",
@@ -5764,7 +5764,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "sum by(snmp_target, provider) (increase(ifHCOutOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__range]))",
+                        "expr": "sum by(snmp_target) (increase(ifHCOutOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__range]))",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{snmp_target}}",
@@ -5812,7 +5812,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "count by(snmp_target, provider) (last_over_time(ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[1h]))",
+                        "expr": "count by(snmp_target) (last_over_time(ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[1h]))",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{snmp_target}} {{ifDescr}}",
@@ -5867,7 +5867,7 @@
                         "Value #F": 4,
                         "Value #G": 5,
                         "device_name": 0,
-                        "tags_snmp_group": 1
+                        "snmp_group": 1
                       },
                       "renameByName": {
                         "Value #A": "cpu",
@@ -5877,7 +5877,7 @@
                         "Value #E": "traffic_out",
                         "Value #F": "memory",
                         "Value #G": "total_interfaces",
-                        "tags_snmp_group": "SNMP Group"
+                        "snmp_group": "SNMP Group"
                       }
                     }
                   }
@@ -6408,7 +6408,7 @@
         "spec": {
           "id": 33,
           "title": "Total Fleet Traffic by Device (Stacked)",
-          "description": "Combined in+out traffic per device, stacked \u2014 use to identify which devices are driving aggregate spikes.\n\nInterface bps assumes ktranslate delta gauges with a 60s SNMP poll (octets \u00d7 8 / 60). When poll_duration_sec is absent, 60s is assumed.",
+          "description": "Combined in+out traffic per device, stacked \u2014 use to identify which devices are driving aggregate spikes.\n\nInterface bps is rate(ifHCInOctets / ifHCOutOctets) x 8 over the dashboard rate interval (cumulative counters, same as snmp_exporter).",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -6800,7 +6800,7 @@
         "spec": {
           "id": 37,
           "title": "Total Fleet Traffic",
-          "description": "Sum of inbound + outbound bits/sec across all device interfaces\n\nInterface bps assumes ktranslate delta gauges with a 60s SNMP poll (octets \u00d7 8 / 60). When poll_duration_sec is absent, 60s is assumed.",
+          "description": "Sum of inbound + outbound bits/sec across all device interfaces\n\nInterface bps is rate(ifHCInOctets / ifHCOutOctets) x 8 over the dashboard rate interval (cumulative counters, same as snmp_exporter).",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -7151,7 +7151,7 @@
         "spec": {
           "id": 41,
           "title": "Fleet Traffic \u0394 24h",
-          "description": "Change in total fleet traffic (bps) vs 24h ago. Zero indicates no change or data unavailable.\n\nInterface bps assumes ktranslate delta gauges with a 60s SNMP poll (octets \u00d7 8 / 60). When poll_duration_sec is absent, 60s is assumed.",
+          "description": "Change in total fleet traffic (bps) vs 24h ago. Zero indicates no change or data unavailable.\n\nInterface bps is rate(ifHCInOctets / ifHCOutOctets) x 8 over the dashboard rate interval (cumulative counters, same as snmp_exporter).",
           "links": [],
           "data": {
             "kind": "QueryGroup",

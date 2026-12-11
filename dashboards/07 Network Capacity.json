@@ -154,7 +154,7 @@
         "spec": {
           "id": 703,
           "title": "Total fleet traffic",
-          "description": "Sum in+out bps (ktranslate delta gauges \u00d7 8 / 60).",
+          "description": "Sum in+out bps (rate x 8).",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -641,8 +641,8 @@
                       "renameByName": {
                         "Value": "Util %",
                         "device_name": "Device",
-                        "if_interface_name": "Interface",
-                        "tags_snmp_group": "SNMP group"
+                        "snmp_group": "SNMP group",
+                        "ifName": "Interface"
                       }
                     }
                   }
@@ -743,8 +743,8 @@
                       "renameByName": {
                         "Value": "bps",
                         "device_name": "Device",
-                        "if_interface_name": "Interface",
-                        "tags_snmp_group": "SNMP group"
+                        "snmp_group": "SNMP group",
+                        "ifName": "Interface"
                       }
                     }
                   }
@@ -908,9 +908,9 @@
                       "renameByName": {
                         "Value": "bps",
                         "device_name": "Device",
-                        "if_Alias": "Alias",
-                        "if_interface_name": "Interface",
-                        "tags_snmp_group": "SNMP group"
+                        "snmp_group": "SNMP group",
+                        "ifName": "Interface",
+                        "ifAlias": "Alias"
                       }
                     }
                   }

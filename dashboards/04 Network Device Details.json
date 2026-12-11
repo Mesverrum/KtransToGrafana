@@ -14563,7 +14563,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expression": "SELECT A.if_interface_name AS Interface, MAX(A.if_Alias) AS Alias, MIN(A.if_OperStatus) AS \"Oper Status\", MAX(A.if_Speed) * 1 AS Speed, MAX(B.__value__) AS \"In BPS (avg)\", MAX(C.__value__) AS \"Out BPS (avg)\", MAX(E.__value__) AS \"In Util % (latest)\", MAX(F.__value__) AS \"Out Util % (latest)\" FROM A LEFT JOIN B ON A.if_interface_name = B.if_interface_name LEFT JOIN C ON A.if_interface_name = C.if_interface_name LEFT JOIN E ON A.if_interface_name = E.if_interface_name LEFT JOIN F ON A.if_interface_name = F.if_interface_name GROUP BY A.if_interface_name ORDER BY 6 DESC LIMIT 1000",
+                        "expression": "SELECT A.ifName AS Interface, MAX(A.ifAlias) AS Alias, MIN(A.if_OperStatus) AS \"Oper Status\", MAX(CAST(A.if_Speed AS DOUBLE)) AS Speed, MAX(B.__value__) AS \"In BPS (avg)\", MAX(C.__value__) AS \"Out BPS (avg)\", MAX(E.__value__) AS \"In Util % (latest)\", MAX(F.__value__) AS \"Out Util % (latest)\" FROM A LEFT JOIN B ON A.ifName = B.ifName LEFT JOIN C ON A.ifName = C.ifName LEFT JOIN E ON A.ifName = E.ifName LEFT JOIN F ON A.ifName = F.ifName GROUP BY A.ifName ORDER BY 6 DESC LIMIT 1000",
                         "type": "sql"
                       }
                     },
@@ -18044,7 +18044,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expression": "SELECT A.if_interface_name AS Interface, MAX(A.if_Alias) AS Alias, MIN(A.if_OperStatus) AS \"Oper Status\", MAX(A.if_Speed) * 1 AS Speed, MAX(B.__value__) AS \"In BPS (avg)\", MAX(C.__value__) AS \"Out BPS (avg)\", MAX(E.__value__) AS \"In Util % (latest)\", MAX(F.__value__) AS \"Out Util % (latest)\" FROM A LEFT JOIN B ON A.if_interface_name = B.if_interface_name LEFT JOIN C ON A.if_interface_name = C.if_interface_name LEFT JOIN E ON A.if_interface_name = E.if_interface_name LEFT JOIN F ON A.if_interface_name = F.if_interface_name GROUP BY A.if_interface_name ORDER BY 1 LIMIT 1000",
+                        "expression": "SELECT A.ifName AS Interface, MAX(A.ifAlias) AS Alias, MIN(A.if_OperStatus) AS \"Oper Status\", MAX(CAST(A.if_Speed AS DOUBLE)) AS Speed, MAX(B.__value__) AS \"In BPS (avg)\", MAX(C.__value__) AS \"Out BPS (avg)\", MAX(E.__value__) AS \"In Util % (latest)\", MAX(F.__value__) AS \"Out Util % (latest)\" FROM A LEFT JOIN B ON A.ifName = B.ifName LEFT JOIN C ON A.ifName = C.ifName LEFT JOIN E ON A.ifName = E.ifName LEFT JOIN F ON A.ifName = F.ifName GROUP BY A.ifName ORDER BY 1 LIMIT 1000",
                         "type": "sql"
                       }
                     },

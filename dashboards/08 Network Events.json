@@ -171,9 +171,9 @@
                         "name": "$loki"
                       },
                       "spec": {
-                        "expr": "sum by (snmp_target) (count_over_time({service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | snmp_target=~\"$snmp_target\" [$__interval]))",
+                        "expr": "sum by (device_name) (count_over_time({service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | device_name=~\"$snmp_target\" [$__interval]))",
                         "instant": false,
-                        "legendFormat": "{{snmp_target}}",
+                        "legendFormat": "{{device_name}}",
                         "queryType": "range",
                         "range": true
                       }
@@ -236,9 +236,9 @@
                         "name": "$loki"
                       },
                       "spec": {
-                        "expr": "sum by (snmp_target) (count_over_time({service_name=~\"ktranslate.*\"} | json | instrumentation_name=\"ktranslate-syslog\" | snmp_target=~\"$snmp_target\" [$__interval]))",
+                        "expr": "sum by (device_name) (count_over_time({service_name=~\"ktranslate.*\"} | json | instrumentation_name=\"ktranslate-syslog\" | device_name=~\"$snmp_target\" [$__interval]))",
                         "instant": false,
-                        "legendFormat": "{{snmp_target}}",
+                        "legendFormat": "{{device_name}}",
                         "queryType": "range",
                         "range": true
                       }
@@ -435,9 +435,9 @@
                         "name": "$loki"
                       },
                       "spec": {
-                        "expr": "sum by (snmp_target) (count_over_time({service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | snmp_target=~\"$snmp_target\" [$__interval]))",
+                        "expr": "sum by (device_name) (count_over_time({service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | device_name=~\"$snmp_target\" [$__interval]))",
                         "instant": false,
-                        "legendFormat": "traps {{snmp_target}}",
+                        "legendFormat": "traps {{device_name}}",
                         "queryType": "range",
                         "range": true
                       }
@@ -565,7 +565,7 @@
                         "name": "$loki"
                       },
                       "spec": {
-                        "expr": "{service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | snmp_target=~\"$snmp_target\"",
+                        "expr": "{service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | device_name=~\"$snmp_target\"",
                         "instant": false,
                         "legendFormat": "__auto",
                         "queryType": "range",
@@ -629,7 +629,7 @@
                         "name": "$loki"
                       },
                       "spec": {
-                        "expr": "{service_name=~\"ktranslate.*\"} | json | instrumentation_name=\"ktranslate-syslog\" | snmp_target=~\"$snmp_target\"",
+                        "expr": "{service_name=~\"ktranslate.*\"} | json | instrumentation_name=\"ktranslate-syslog\" | device_name=~\"$snmp_target\"",
                         "instant": false,
                         "legendFormat": "__auto",
                         "queryType": "range",

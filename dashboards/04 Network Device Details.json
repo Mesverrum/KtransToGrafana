@@ -6553,7 +6553,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "min by (snmp_target) (time() - max_over_time(timestamp(kentik_ping_AvgRttMs{snmp_target=~\"$instance\"})[24h:1m]))",
+                        "expr": "min by (snmp_target) (time() - max_over_time(timestamp(up{snmp_target=~\"$instance\",job_snmp=\"integrations/snmp\"})[24h:1m]))",
                         "instant": true,
                         "legendFormat": "Ping Age",
                         "queryType": "instant",
@@ -16779,7 +16779,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "sum(count_over_time({service_name=~\"ktranslate.*\"} | json | instrumentation_name=\"ktranslate-syslog\" | snmp_target=~\"$instance\" [$__range]))",
+                        "expr": "sum(count_over_time({service_name=~\"ktranslate.*\"} | json | instrumentation_name=\"ktranslate-syslog\" | device_name=~\"$instance\" [$__range]))",
                         "instant": true,
                         "queryType": "instant",
                         "range": false
@@ -16861,7 +16861,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "{service_name=~\"ktranslate.*\"} | json | instrumentation_name=\"ktranslate-syslog\" | snmp_target=~\"$instance\"",
+                        "expr": "{service_name=~\"ktranslate.*\"} | json | instrumentation_name=\"ktranslate-syslog\" | device_name=~\"$instance\"",
                         "instant": false,
                         "queryType": "range",
                         "range": true
@@ -16929,7 +16929,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "sum(count_over_time({service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | snmp_target=~\"$instance\" [$__range]))",
+                        "expr": "sum(count_over_time({service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | device_name=~\"$instance\" [$__range]))",
                         "instant": true,
                         "queryType": "instant",
                         "range": false
@@ -17011,7 +17011,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "sum by (TrapName) (count_over_time({service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | snmp_target=~\"$instance\" | TrapName != \"\" [$__range]))",
+                        "expr": "sum by (TrapName) (count_over_time({service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | device_name=~\"$instance\" | TrapName != \"\" [$__range]))",
                         "instant": true,
                         "legendFormat": "{{TrapName}}",
                         "queryType": "instant",
@@ -17117,7 +17117,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "{service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | snmp_target=~\"$instance\"",
+                        "expr": "{service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | device_name=~\"$instance\"",
                         "instant": false,
                         "queryType": "range",
                         "range": true
@@ -17185,7 +17185,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "sum(count_over_time({service_name=~\"ktranslate.*\"} | json | instrumentation_name=\"ktranslate-syslog\" | snmp_target=~\"$instance\" [$__interval]))",
+                        "expr": "sum(count_over_time({service_name=~\"ktranslate.*\"} | json | instrumentation_name=\"ktranslate-syslog\" | device_name=~\"$instance\" [$__interval]))",
                         "instant": false,
                         "legendFormat": "Syslog events",
                         "queryType": "range",
@@ -17308,7 +17308,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "sum(count_over_time({service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | snmp_target=~\"$instance\" [$__interval]))",
+                        "expr": "sum(count_over_time({service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | device_name=~\"$instance\" [$__interval]))",
                         "instant": false,
                         "legendFormat": "Trap events",
                         "queryType": "range",
@@ -18472,7 +18472,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by (snmp_target) (max_over_time(timestamp(kentik_ping_AvgRttMs{snmp_target=~\"$instance\"})[24h:1m])) * 1000",
+                        "expr": "max by (snmp_target) (max_over_time(timestamp(up{snmp_target=~\"$instance\",job_snmp=\"integrations/snmp\"})[24h:1m])) * 1000",
                         "instant": true,
                         "legendFormat": "Last Ping",
                         "queryType": "instant",

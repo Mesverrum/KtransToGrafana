@@ -315,7 +315,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "count(snmp_tmnxPhysChassisPMOutputStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"} !~ \"online|notEquipped\") OR vector(0)",
+                        "expr": "count(snmp_tmnxPhysChassisPMOutputStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",tmnxPhysChassisPMOutputStatus!~\"online|notEquipped\"}) OR vector(0)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false

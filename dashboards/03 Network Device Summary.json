@@ -1680,7 +1680,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "sort_desc(max by(snmp_target, snmp_group) (snmp_tmnxHwTemperature{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))",
+                        "expr": "sort_desc(max by(snmp_target, snmp_group) (snmp_Temperature{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))",
                         "instant": false,
                         "legendFormat": "{{snmp_target}} ({{snmp_group}})",
                         "queryType": "range",
@@ -1787,7 +1787,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "topk(10, max by(snmp_target, snmp_group) (snmp_tmnxHwTemperature{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))",
+                        "expr": "topk(10, max by(snmp_target, snmp_group) (snmp_Temperature{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))",
                         "instant": false,
                         "legendFormat": "{{snmp_target}} ({{snmp_group}})",
                         "queryType": "range",
@@ -2477,7 +2477,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "{service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | snmp_target=~\"$snmp_target\"",
+                        "expr": "{service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | device_name=~\"$snmp_target\"",
                         "instant": false,
                         "queryType": "range",
                         "range": true
@@ -4994,9 +4994,9 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "sum by (snmp_target) (count_over_time({service_name=~\"ktranslate.*\"} | json | instrumentation_name=\"ktranslate-syslog\" | snmp_target=~\"$snmp_target\" [$__interval]))",
+                        "expr": "sum by (device_name) (count_over_time({service_name=~\"ktranslate.*\"} | json | instrumentation_name=\"ktranslate-syslog\" | device_name=~\"$snmp_target\" [$__interval]))",
                         "instant": false,
-                        "legendFormat": "{{snmp_target}}",
+                        "legendFormat": "{{device_name}}",
                         "queryType": "range",
                         "range": true
                       }
@@ -5115,9 +5115,9 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "sum by (snmp_target) (count_over_time({service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | snmp_target=~\"$snmp_target\" [$__interval]))",
+                        "expr": "sum by (device_name) (count_over_time({service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | device_name=~\"$snmp_target\" [$__interval]))",
                         "instant": false,
-                        "legendFormat": "{{snmp_target}}",
+                        "legendFormat": "{{device_name}}",
                         "queryType": "range",
                         "range": true
                       }
@@ -5236,7 +5236,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "sum by (snmp_target) (count_over_time({service_name=~\"ktranslate.*\"} | json | instrumentation_name=\"ktranslate-syslog\" | snmp_target=~\"$snmp_target\" [$__range]))",
+                        "expr": "sum by (device_name) (count_over_time({service_name=~\"ktranslate.*\"} | json | instrumentation_name=\"ktranslate-syslog\" | device_name=~\"$snmp_target\" [$__range]))",
                         "instant": true,
                         "queryType": "instant",
                         "range": false
@@ -5258,7 +5258,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "sum by (snmp_target) (count_over_time({service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | snmp_target=~\"$snmp_target\" [$__range]))",
+                        "expr": "sum by (device_name) (count_over_time({service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | device_name=~\"$snmp_target\" [$__range]))",
                         "instant": true,
                         "queryType": "instant",
                         "range": false
@@ -5600,7 +5600,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "{service_name=~\"ktranslate.*\"} | json | instrumentation_name=\"ktranslate-syslog\" | snmp_target=~\"$snmp_target\"",
+                        "expr": "{service_name=~\"ktranslate.*\"} | json | instrumentation_name=\"ktranslate-syslog\" | device_name=~\"$snmp_target\"",
                         "instant": false,
                         "queryType": "range",
                         "range": true
@@ -5788,7 +5788,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by(snmp_target, provider) (100 * last_over_time(snmp_MemoryUsed{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[1h])) / on(snmp_target, provider) (max by(snmp_target, provider) (last_over_time(snmp_MemoryUsed{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[1h])) + max by(snmp_target, provider) (last_over_time(snmp_MemoryAvailable{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[1h])))",
+                        "expr": "max by(snmp_target) (last_over_time(snmp_MemoryUtilization{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[1h]))",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{snmp_target}}",

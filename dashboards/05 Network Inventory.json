@@ -14,7 +14,7 @@
   "spec": {
     "annotations": [],
     "cursorSync": "Off",
-    "description": "Fleet inventory: models, providers, SNMP groups, serials, and firmware when profiles export it. Companion to Device Summary \u2014 drill to Device Details.",
+    "description": "Fleet inventory: models, platforms, SNMP groups, serials, and firmware when profiles export it. Companion to Device Summary \u2014 drill to Device Details.",
     "editable": true,
     "elements": {
       "panel-501": {
@@ -153,7 +153,7 @@
         "kind": "Panel",
         "spec": {
           "id": 503,
-          "title": "Distinct providers",
+          "title": "Distinct platforms",
           "description": "",
           "links": [],
           "data": {
@@ -171,7 +171,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "count(count by(provider) (snmp_CPU{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})) OR vector(0)",
+                        "expr": "count(count by(platform) (snmp_CPU{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})) OR vector(0)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -489,7 +489,7 @@
         "kind": "Panel",
         "spec": {
           "id": 508,
-          "title": "Devices by provider",
+          "title": "Devices by platform",
           "description": "",
           "links": [],
           "data": {
@@ -507,9 +507,9 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "count by(provider) (snmp_CPU{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})",
+                        "expr": "count by(platform) (snmp_CPU{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})",
                         "instant": true,
-                        "legendFormat": "{{provider}}",
+                        "legendFormat": "{{platform}}",
                         "range": false
                       }
                     },
@@ -567,7 +567,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "max by(snmp_target, tags_kentik_model, provider, snmp_group) (snmp_CPU{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})",
+                        "expr": "max by(snmp_target, tags_kentik_model, platform, snmp_group) (snmp_CPU{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -614,7 +614,7 @@
                       "indexByName": {},
                       "renameByName": {
                         "device_name": "Device",
-                        "provider": "Provider",
+                        "platform": "Platform",
                         "tags_kentik_model": "Model",
                         "tags_snmp_group": "SNMP group"
                       }
@@ -706,7 +706,7 @@
                         "__name__": true,
                         "deployment_host": true,
                         "job": true,
-                        "provider": true,
+                        "platform": true,
                         "service_name": true,
                         "src_addr": true
                       },
@@ -1555,7 +1555,7 @@
               "$__all"
             ]
           },
-          "label": "Provider",
+          "label": "Platform",
           "hide": "dontHide",
           "refresh": "onTimeRangeChanged",
           "skipUrlSync": false,

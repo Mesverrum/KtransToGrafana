@@ -128,7 +128,7 @@ def fleet_vars() -> list[dict]:
             "spec": {
                 "name": "provider",
                 "current": {"text": "All", "value": ["$__all"]},
-                "label": "Provider",
+                "label": "Platform",
                 "hide": "dontHide",
                 "refresh": "onTimeRangeChanged",
                 "skipUrlSync": False,
@@ -444,8 +444,8 @@ def build_inventory() -> dict:
     )
     p_prov = add(
         "stat",
-        "Distinct providers",
-        f"count(count by(provider) (snmp_CPU{{{SEL}}})) OR vector(0)",
+        "Distinct platforms",
+        f"count(count by(platform) (snmp_CPU{{{SEL}}})) OR vector(0)",
     )
     p_groups = add(
         "stat",
@@ -475,22 +475,22 @@ def build_inventory() -> dict:
     )
     p_bar_prov = add(
         "barchart",
-        "Devices by provider",
-        f"count by(provider) (snmp_CPU{{{SEL}}})",
-        legend="{{provider}}",
+        "Devices by platform",
+        f"count by(platform) (snmp_CPU{{{SEL}}})",
+        legend="{{platform}}",
     )
 
     # Devices table — join via multiple queries is hard; use CPU as census + labels
     p_dev_tbl = add(
         "table",
         "Device inventory",
-        f"max by(snmp_target, tags_kentik_model, provider, snmp_group) (snmp_CPU{{{SEL}}})",
+        f"max by(snmp_target, tags_kentik_model, platform, snmp_group) (snmp_CPU{{{SEL}}})",
         description="One row per device from snmp_CPU labels. Click through to Device Details.",
         transforms=labels_table_transforms(
             {
                 "snmp_target": "Device",
                 "tags_kentik_model": "Model",
-                "provider": "Provider",
+                "platform": "Platform",
                 "snmp_group": "SNMP group",
             }
         ),
@@ -502,7 +502,7 @@ def build_inventory() -> dict:
         description="SNMP sysUpTime-style uptime (seconds) when exported.",
         transforms=labels_table_transforms(
             {"snmp_target": "Device", "snmp_group": "SNMP group", "Value": "Uptime"},
-            hide=["Time", "__name__", "deployment_host", "job", "service_name", "src_addr", "provider"],
+            hide=["Time", "__name__", "deployment_host", "job", "service_name", "src_addr", "platform"],
         ),
         field_defaults={"unit": "s"},
     )
@@ -605,7 +605,7 @@ def build_inventory() -> dict:
     return dashboard(
         "ktranslate-network-inventory",
         "05. Network Inventory",
-        "Fleet inventory: models, providers, SNMP groups, serials, and firmware when profiles export it. "
+        "Fleet inventory: models, platforms, SNMP groups, serials, and firmware when profiles export it. "
         "Companion to Device Summary — drill to Device Details.",
         els,
         tabs,
@@ -644,7 +644,7 @@ def build_risk() -> dict:
     p_psu = add(
         "stat",
         "Non-OK power supplies",
-        f'count(snmp_tmnxPhysChassisPMOutputStatus{{{SEL}}} !~ "online|notEquipped") OR vector(0)',
+        f'count(snmp_tmnxPhysChassisPMOutputStatus{{{SEL}, tmnxPhysChassisPMOutputStatus!~"online|notEquipped"}}) OR vector(0)',
     )
     p_if_down = add(
         "stat",

@@ -4883,7 +4883,7 @@
         "spec": {
           "id": 7,
           "title": "Upload Failures by Container",
-          "description": "Upload failures broken down by container. A container with consistent errors is the one not delivering data to Prometheus.",
+          "description": "Upload failures broken down by container, taken from the ktranslate/<container> prefix of each log line. A container with consistent errors is the one not delivering data. Empty while every container uploads cleanly.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -4902,9 +4902,9 @@
                       "spec": {
                         "app": "grafana-assistant-app",
                         "editorMode": "code",
-                        "expr": "sum by(deployment_host) (count_over_time({service_name=~\"ktranslate.*|integrations/ktranslate-netflow\"} | service_name=~\"$service_name\" |= \"failed to upload metrics\" [$__auto]))",
+                        "expr": "sum by(container) (count_over_time({service_name=~\"ktranslate.*|integrations/ktranslate-netflow\"} |= \"failed to upload metrics\" | regexp `ktranslate/(?P<container>[^ ]+) ` [$__auto]))",
                         "instant": false,
-                        "legendFormat": "{{deployment_host}}",
+                        "legendFormat": "{{container}}",
                         "queryType": "range",
                         "range": true
                       }
@@ -5006,7 +5006,7 @@
         "spec": {
           "id": 8,
           "title": "Poll Activity by Container",
-          "description": "SNMP poll executions per container. A flat or missing line means that container has stopped polling.",
+          "description": "SNMP poll output per container: CHF device plus interface metric records (kentik_ktranslate_chf_kkc_device_metrics + interface_metrics). ktranslate does not log each poll, so this comes from CHF, not Loki. A flat or missing line means that container has stopped polling.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -5017,18 +5017,17 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "loki",
+                      "group": "prometheus",
                       "version": "v0",
                       "datasource": {
-                        "name": "grafanacloud-logs"
+                        "name": "grafanacloud-prom"
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "direction": "backward",
                         "editorMode": "code",
-                        "expr": "sum by(deployment_host) (count_over_time({service_name=~\"ktranslate.*|integrations/ktranslate-netflow\"} | service_name=~\"$service_name\" |= \"SNMP interface metric poll\" [$__auto]))",
+                        "expr": "sum by (service_name) (kentik_ktranslate_chf_kkc_device_metrics{service_name=~\"$service_name\"}) + sum by (service_name) (kentik_ktranslate_chf_kkc_interface_metrics{service_name=~\"$service_name\"})",
                         "instant": false,
-                        "legendFormat": "{{deployment_host}}",
+                        "legendFormat": "{{service_name}}",
                         "queryType": "range",
                         "range": true
                       }

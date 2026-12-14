@@ -67,7 +67,7 @@
                       "spec": {
                         "app": "grafana-assistant-app",
                         "editorMode": "code",
-                        "expr": "topk(20, sum by(network_local_address, src_host) (max_over_time(network_io_by_flow_bytes{device_name=~\"${device_name:pipe}\",network_local_address=~\"${src_addr:pipe}\",network_peer_address=~\"${dst_addr:pipe}\",src_host=~\"${src_host:pipe}\",dst_host=~\"${dst_host:pipe}\",network_protocol_name=~\"${application:pipe}\"}[$__range])))",
+                        "expr": "topk(20, sum by(network_local_address, src_host) (max_over_time(network_io_by_flow_bytes{snmp_target=~\"${snmp_target:pipe}\",network_local_address=~\"${src_addr:pipe}\",network_peer_address=~\"${dst_addr:pipe}\",src_host=~\"${src_host:pipe}\",dst_host=~\"${dst_host:pipe}\",network_protocol_name=~\"${application:pipe}\"}[$__range])))",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{src_host}} ({{network_local_address}})",
@@ -128,6 +128,12 @@
                         "Value (sum)": "Total Bytes",
                         "network_local_address": "Local Address",
                         "src_host": "Local Host"
+                      },
+                      "excludeByName": {},
+                      "indexByName": {
+                        "Value (sum)": 2,
+                        "network_local_address": 0,
+                        "src_host": 1
                       }
                     }
                   }
@@ -206,7 +212,7 @@
                           {
                             "targetBlank": false,
                             "title": "Filter Local Address",
-                            "url": "/d/${__dashboard.uid}/${__dashboard.name}?from=${__from}&to=${__to}&timezone=browser&${device_name:queryparam}&var-src_addr=${__value.raw}&${dst_addr:queryparam}&${application:queryparam}"
+                            "url": "/d/${__dashboard.uid}/${__dashboard.name}?from=${__from}&to=${__to}&timezone=browser&${snmp_target:queryparam}&var-src_addr=${__value.raw}&${dst_addr:queryparam}&${application:queryparam}"
                           }
                         ]
                       }
@@ -241,7 +247,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "topk(20, sum by(network_peer_address, dst_host) (max_over_time(network_io_by_flow_bytes{device_name=~\"${device_name:pipe}\",network_local_address=~\"${src_addr:pipe}\",network_peer_address=~\"${dst_addr:pipe}\",src_host=~\"${src_host:pipe}\",dst_host=~\"${dst_host:pipe}\",network_protocol_name=~\"${application:pipe}\"}[$__range])))",
+                        "expr": "topk(20, sum by(network_peer_address, dst_host) (max_over_time(network_io_by_flow_bytes{snmp_target=~\"${snmp_target:pipe}\",network_local_address=~\"${src_addr:pipe}\",network_peer_address=~\"${dst_addr:pipe}\",src_host=~\"${src_host:pipe}\",dst_host=~\"${dst_host:pipe}\",network_protocol_name=~\"${application:pipe}\"}[$__range])))",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{dst_host}} ({{network_peer_address}})",
@@ -302,6 +308,12 @@
                         "Value (sum)": "Total Bytes",
                         "dst_host": "Peer Host",
                         "network_peer_address": "Peer Address"
+                      },
+                      "excludeByName": {},
+                      "indexByName": {
+                        "Value (sum)": 2,
+                        "dst_host": 1,
+                        "network_peer_address": 0
                       }
                     }
                   }
@@ -380,7 +392,7 @@
                           {
                             "targetBlank": false,
                             "title": "Filter Peer Address",
-                            "url": "/d/${__dashboard.uid}/${__dashboard.name}?from=${__from}&to=${__to}&timezone=browser&${device_name:queryparam}&${src_addr:queryparam}&var-dst_addr=${__value.raw}&${application:queryparam}"
+                            "url": "/d/${__dashboard.uid}/${__dashboard.name}?from=${__from}&to=${__to}&timezone=browser&${snmp_target:queryparam}&${src_addr:queryparam}&var-dst_addr=${__value.raw}&${application:queryparam}"
                           }
                         ]
                       }
@@ -415,9 +427,9 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "(sum by(device_name) (max_over_time(network_io_by_flow_bytes{device_name=~\"${device_name:pipe}\",network_local_address=~\"${src_addr:pipe}\",network_peer_address=~\"${dst_addr:pipe}\",src_host=~\"${src_host:pipe}\",dst_host=~\"${dst_host:pipe}\",network_protocol_name=~\"${application:pipe}\"}[$__range]))) or on() label_replace(vector(0), \"device_name\", \"__no_data__\", \"\", \"\")",
+                        "expr": "(sum by(snmp_target) (max_over_time(network_io_by_flow_bytes{snmp_target=~\"${snmp_target:pipe}\",network_local_address=~\"${src_addr:pipe}\",network_peer_address=~\"${dst_addr:pipe}\",src_host=~\"${src_host:pipe}\",dst_host=~\"${dst_host:pipe}\",network_protocol_name=~\"${application:pipe}\"}[$__range]))) or on() label_replace(vector(0), \"snmp_target\", \"__no_data__\", \"\", \"\")",
                         "instant": true,
-                        "legendFormat": "{{device_name}}",
+                        "legendFormat": "{{snmp_target}}",
                         "queryType": "instant",
                         "range": false
                       }
@@ -438,7 +450,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "group by(snmp_target, if_Address)(last_over_time(ifOperStatus{if_Address!=\"\"}[$__range])) or label_replace(label_replace(vector(0), \"snmp_target\", \"__no_match__\", \"\", \"\"), \"if_Address\", \"__no_match__\", \"\", \"\")",
+                        "expr": "group by(snmp_target, if_Address)(last_over_time(ifOperStatus{collector=\"ktranslate\",if_Address!=\"\"}[$__range])) or label_replace(label_replace(vector(0), \"snmp_target\", \"__no_match__\", \"\", \"\"), \"if_Address\", \"__no_match__\", \"\", \"\")",
                         "instant": true,
                         "legendFormat": "",
                         "queryType": "instant",
@@ -461,7 +473,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expression": "SELECT A.device_name AS \"Exporter\", A.__value__ AS \"Total Bytes\", B.snmp_target AS \"SNMP Device\" FROM A LEFT JOIN B ON A.device_name = B.if_Address WHERE A.device_name != '__no_data__' ORDER BY A.__value__ DESC LIMIT 100",
+                        "expression": "SELECT A.snmp_target AS \"Exporter\", A.__value__ AS \"Total Bytes\", B.snmp_target AS \"SNMP Device\" FROM A LEFT JOIN B ON A.snmp_target = B.if_Address WHERE A.snmp_target != '__no_data__' ORDER BY A.__value__ DESC LIMIT 100",
                         "type": "sql"
                       }
                     },
@@ -478,7 +490,13 @@
                     "options": {
                       "excludeByName": {
                         "Time": true
-                      }
+                      },
+                      "indexByName": {
+                        "Exporter": 0,
+                        "SNMP Device": 1,
+                        "Total Bytes": 2
+                      },
+                      "renameByName": {}
                     }
                   }
                 }
@@ -560,7 +578,7 @@
                           {
                             "targetBlank": false,
                             "title": "Filter Exporter",
-                            "url": "/d/${__dashboard.uid}/${__dashboard.name}?from=${__from}&to=${__to}&timezone=browser&var-device_name=${__value.raw}&${src_addr:queryparam}&${dst_addr:queryparam}&${application:queryparam}"
+                            "url": "/d/${__dashboard.uid}/${__dashboard.name}?from=${__from}&to=${__to}&timezone=browser&var-snmp_target=${__value.raw}&${src_addr:queryparam}&${dst_addr:queryparam}&${application:queryparam}"
                           }
                         ]
                       }
@@ -620,7 +638,7 @@
                         "name": "${datasource}"
                       },
                       "spec": {
-                        "expr": "sum by(network_peer_country) (max_over_time(network_io_by_flow_bytes{device_name=~\"${device_name:pipe}\",network_local_address=~\"${src_addr:pipe}\",network_peer_address=~\"${dst_addr:pipe}\",src_host=~\"${src_host:pipe}\",dst_host=~\"${dst_host:pipe}\",network_protocol_name=~\"${application:pipe}\",network_peer_country!~\"Private IP|undefined\"}[$__range]))",
+                        "expr": "sum by(network_peer_country) (max_over_time(network_io_by_flow_bytes{snmp_target=~\"${snmp_target:pipe}\",network_local_address=~\"${src_addr:pipe}\",network_peer_address=~\"${dst_addr:pipe}\",src_host=~\"${src_host:pipe}\",dst_host=~\"${dst_host:pipe}\",network_protocol_name=~\"${application:pipe}\",network_peer_country!~\"Private IP|undefined\"}[$__range]))",
                         "format": "table",
                         "instant": true,
                         "queryType": "instant",
@@ -781,7 +799,7 @@
                         "name": "${datasource}"
                       },
                       "spec": {
-                        "expr": "sum by(network_local_country) (max_over_time(network_io_by_flow_bytes{device_name=~\"${device_name:pipe}\",network_local_address=~\"${src_addr:pipe}\",network_peer_address=~\"${dst_addr:pipe}\",src_host=~\"${src_host:pipe}\",dst_host=~\"${dst_host:pipe}\",network_protocol_name=~\"${application:pipe}\",network_local_country!~\"Private IP|undefined\"}[$__range]))",
+                        "expr": "sum by(network_local_country) (max_over_time(network_io_by_flow_bytes{snmp_target=~\"${snmp_target:pipe}\",network_local_address=~\"${src_addr:pipe}\",network_peer_address=~\"${dst_addr:pipe}\",src_host=~\"${src_host:pipe}\",dst_host=~\"${dst_host:pipe}\",network_protocol_name=~\"${application:pipe}\",network_local_country!~\"Private IP|undefined\"}[$__range]))",
                         "format": "table",
                         "instant": true,
                         "queryType": "instant",
@@ -943,7 +961,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "sum by(network_protocol_name) (max_over_time(network_io_by_flow_bytes{device_name=~\"${device_name:pipe}\",network_local_address=~\"${src_addr:pipe}\",network_peer_address=~\"${dst_addr:pipe}\",src_host=~\"${src_host:pipe}\",dst_host=~\"${dst_host:pipe}\",network_protocol_name=~\"${application:pipe}\"}[$__rate_interval]))",
+                        "expr": "sum by(network_protocol_name) (max_over_time(network_io_by_flow_bytes{snmp_target=~\"${snmp_target:pipe}\",network_local_address=~\"${src_addr:pipe}\",network_peer_address=~\"${dst_addr:pipe}\",src_host=~\"${src_host:pipe}\",dst_host=~\"${dst_host:pipe}\",network_protocol_name=~\"${application:pipe}\"}[$__rate_interval]))",
                         "instant": false,
                         "legendFormat": "{{network_protocol_name}}",
                         "queryType": "range",
@@ -1073,7 +1091,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "topk(10, sum by(network_local_address, network_peer_address, src_host, dst_host) (max_over_time(network_io_by_flow_bytes{device_name=~\"${device_name:pipe}\", network_local_address=~\"${src_addr:pipe}\", network_peer_address=~\"${dst_addr:pipe}\", src_host=~\"${src_host:pipe}\", dst_host=~\"${dst_host:pipe}\"}[$__range])))",
+                        "expr": "topk(10, sum by(network_local_address, network_peer_address, src_host, dst_host) (max_over_time(network_io_by_flow_bytes{snmp_target=~\"${snmp_target:pipe}\", network_local_address=~\"${src_addr:pipe}\", network_peer_address=~\"${dst_addr:pipe}\", src_host=~\"${src_host:pipe}\", dst_host=~\"${dst_host:pipe}\"}[$__range])))",
                         "instant": true,
                         "legendFormat": "{{src_host}} ({{network_local_address}}) \u2192 {{dst_host}} ({{network_peer_address}})",
                         "queryType": "instant",
@@ -1131,7 +1149,7 @@
                     {
                       "targetBlank": false,
                       "title": "Filter Conversation",
-                      "url": "/d/${__dashboard.uid}/${__dashboard.name}?from=${__from}&to=${__to}&timezone=browser&${device_name:queryparam}&var-src_addr=${__field.labels.network_local_address}&var-dst_addr=${__field.labels.network_peer_address}&${application:queryparam}"
+                      "url": "/d/${__dashboard.uid}/${__dashboard.name}?from=${__from}&to=${__to}&timezone=browser&${snmp_target:queryparam}&var-src_addr=${__field.labels.network_local_address}&var-dst_addr=${__field.labels.network_peer_address}&${application:queryparam}"
                     }
                   ],
                   "custom": {
@@ -1171,7 +1189,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "topk(25, sum by(device_name, network_local_address, network_peer_address, src_host, dst_host, network_protocol_name) (max_over_time(network_io_by_flow_bytes{device_name=~\"${device_name:pipe}\", network_local_address=~\"${src_addr:pipe}\", network_peer_address=~\"${dst_addr:pipe}\", src_host=~\"${src_host:pipe}\", dst_host=~\"${dst_host:pipe}\"}[$__range])))",
+                        "expr": "topk(25, sum by(snmp_target, network_local_address, network_peer_address, src_host, dst_host, network_protocol_name) (max_over_time(network_io_by_flow_bytes{snmp_target=~\"${snmp_target:pipe}\", network_local_address=~\"${src_addr:pipe}\", network_peer_address=~\"${dst_addr:pipe}\", src_host=~\"${src_host:pipe}\", dst_host=~\"${dst_host:pipe}\"}[$__range])))",
                         "instant": true,
                         "legendFormat": "",
                         "queryType": "instant",
@@ -1208,20 +1226,20 @@
                       },
                       "indexByName": {
                         "Value": 6,
-                        "device_name": 3,
                         "dst_host": 5,
                         "network_local_address": 0,
                         "network_peer_address": 4,
                         "network_protocol_name": 2,
-                        "src_host": 1
+                        "src_host": 1,
+                        "snmp_target": 3
                       },
                       "renameByName": {
-                        "device_name": "Exporter",
                         "dst_host": "Peer Host",
                         "network_local_address": "Local",
                         "network_peer_address": "Peer",
                         "network_protocol_name": "Application",
-                        "src_host": "Local Host"
+                        "src_host": "Local Host",
+                        "snmp_target": "Exporter"
                       }
                     }
                   }
@@ -1354,7 +1372,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "sum by(network_protocol_name) (max_over_time(network_io_by_flow_bytes{device_name=~\"${device_name:pipe}\",network_local_address=~\"${src_addr:pipe}\",network_peer_address=~\"${dst_addr:pipe}\",src_host=~\"${src_host:pipe}\",dst_host=~\"${dst_host:pipe}\",network_protocol_name=~\"${application:pipe}\"}[$__range]))",
+                        "expr": "sum by(network_protocol_name) (max_over_time(network_io_by_flow_bytes{snmp_target=~\"${snmp_target:pipe}\",network_local_address=~\"${src_addr:pipe}\",network_peer_address=~\"${dst_addr:pipe}\",src_host=~\"${src_host:pipe}\",dst_host=~\"${dst_host:pipe}\",network_protocol_name=~\"${application:pipe}\"}[$__range]))",
                         "instant": true,
                         "legendFormat": "{{network_protocol_name}}",
                         "queryType": "instant",
@@ -1389,7 +1407,12 @@
                   "spec": {
                     "options": {
                       "excludeByName": {
-                        "Time": true
+                        "Time": true,
+                        "__name__": true,
+                        "deployment_host": true,
+                        "integration": true,
+                        "job": true,
+                        "service_name": true
                       },
                       "indexByName": {
                         "Value": 1,
@@ -1490,7 +1513,7 @@
                           {
                             "targetBlank": false,
                             "title": "Filter Application",
-                            "url": "/d/${__dashboard.uid}/${__dashboard.name}?from=${__from}&to=${__to}&timezone=browser&${device_name:queryparam}&${src_addr:queryparam}&${dst_addr:queryparam}&var-application=${__value.raw}"
+                            "url": "/d/${__dashboard.uid}/${__dashboard.name}?from=${__from}&to=${__to}&timezone=browser&${snmp_target:queryparam}&${src_addr:queryparam}&${dst_addr:queryparam}&var-application=${__value.raw}"
                           }
                         ]
                       }
@@ -1525,7 +1548,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "sum by(network_protocol_name)(max_over_time(network_io_by_flow_bytes{device_name=~\"${device_name:pipe}\", network_local_address=~\"${src_addr:pipe}\", network_peer_address=~\"${dst_addr:pipe}\", src_host=~\"${src_host:pipe}\", dst_host=~\"${dst_host:pipe}\", network_protocol_name=~\"${application:pipe}\"}[$__range]))",
+                        "expr": "sum by(network_protocol_name)(max_over_time(network_io_by_flow_bytes{snmp_target=~\"${snmp_target:pipe}\", network_local_address=~\"${src_addr:pipe}\", network_peer_address=~\"${dst_addr:pipe}\", src_host=~\"${src_host:pipe}\", dst_host=~\"${dst_host:pipe}\", network_protocol_name=~\"${application:pipe}\"}[$__range]))",
                         "instant": true,
                         "legendFormat": "{{network_protocol_name}}",
                         "queryType": "instant",
@@ -1583,7 +1606,7 @@
                     {
                       "targetBlank": false,
                       "title": "Filter Protocol",
-                      "url": "/d/${__dashboard.uid}/${__dashboard.name}?from=${__from}&to=${__to}&timezone=browser&${device_name:queryparam}&${src_addr:queryparam}&${dst_addr:queryparam}&var-application=${__field.labels.network_protocol_name}"
+                      "url": "/d/${__dashboard.uid}/${__dashboard.name}?from=${__from}&to=${__to}&timezone=browser&${snmp_target:queryparam}&${src_addr:queryparam}&${dst_addr:queryparam}&var-application=${__field.labels.network_protocol_name}"
                     }
                   ],
                   "custom": {
@@ -1623,7 +1646,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "topk(25, sum by(device_name, network_local_address, network_peer_address, src_host, dst_host) (max_over_time(network_io_by_flow_bytes{device_name=~\"${device_name:pipe}\",network_local_address=~\"${src_addr:pipe}\",network_peer_address=~\"${dst_addr:pipe}\",src_host=~\"${src_host:pipe}\",dst_host=~\"${dst_host:pipe}\",network_protocol_name=~\"${application:pipe}\"}[$__rate_interval])))",
+                        "expr": "topk(25, sum by(snmp_target, network_local_address, network_peer_address, src_host, dst_host) (max_over_time(network_io_by_flow_bytes{snmp_target=~\"${snmp_target:pipe}\",network_local_address=~\"${src_addr:pipe}\",network_peer_address=~\"${dst_addr:pipe}\",src_host=~\"${src_host:pipe}\",dst_host=~\"${dst_host:pipe}\",network_protocol_name=~\"${application:pipe}\"}[$__rate_interval])))",
                         "instant": false,
                         "legendFormat": "{{src_host}} ({{network_local_address}}) \u2192 {{dst_host}} ({{network_peer_address}})",
                         "queryType": "range",
@@ -1749,7 +1772,7 @@
                         "name": "${datasource}"
                       },
                       "spec": {
-                        "expr": "topk(25, sum by(network_peer_country, network_peer_address, dst_host) (max_over_time(network_io_by_flow_bytes{device_name=~\"${device_name:pipe}\",network_local_address=~\"${src_addr:pipe}\",network_peer_address=~\"${dst_addr:pipe}\",src_host=~\"${src_host:pipe}\",dst_host=~\"${dst_host:pipe}\",network_protocol_name=~\"${application:pipe}\",network_peer_country!~\"Private IP|undefined\"}[$__range])))",
+                        "expr": "topk(25, sum by(network_peer_country, network_peer_address, dst_host) (max_over_time(network_io_by_flow_bytes{snmp_target=~\"${snmp_target:pipe}\",network_local_address=~\"${src_addr:pipe}\",network_peer_address=~\"${dst_addr:pipe}\",src_host=~\"${src_host:pipe}\",dst_host=~\"${dst_host:pipe}\",network_protocol_name=~\"${application:pipe}\",network_peer_country!~\"Private IP|undefined\"}[$__range])))",
                         "format": "table",
                         "instant": true,
                         "queryType": "instant",
@@ -1782,7 +1805,12 @@
                   "spec": {
                     "options": {
                       "excludeByName": {
-                        "Time": true
+                        "Time": true,
+                        "__name__": true,
+                        "deployment_host": true,
+                        "integration": true,
+                        "job": true,
+                        "service_name": true
                       },
                       "indexByName": {
                         "Value": 3,
@@ -1903,7 +1931,7 @@
                         "name": "${datasource}"
                       },
                       "spec": {
-                        "expr": "sum by(network_peer_country) (max_over_time(network_io_by_flow_bytes{device_name=~\"${device_name:pipe}\",network_local_address=~\"${src_addr:pipe}\",network_peer_address=~\"${dst_addr:pipe}\",src_host=~\"${src_host:pipe}\",dst_host=~\"${dst_host:pipe}\",network_protocol_name=~\"${application:pipe}\",network_peer_country!~\"Private IP|undefined\"}[$__rate_interval]))",
+                        "expr": "sum by(network_peer_country) (max_over_time(network_io_by_flow_bytes{snmp_target=~\"${snmp_target:pipe}\",network_local_address=~\"${src_addr:pipe}\",network_peer_address=~\"${dst_addr:pipe}\",src_host=~\"${src_host:pipe}\",dst_host=~\"${dst_host:pipe}\",network_protocol_name=~\"${application:pipe}\",network_peer_country!~\"Private IP|undefined\"}[$__rate_interval]))",
                         "instant": false,
                         "legendFormat": "{{network_peer_country}}",
                         "queryType": "range",
@@ -1985,7 +2013,7 @@
                         "name": "${datasource}"
                       },
                       "spec": {
-                        "expr": "sum by(network_transport) (max_over_time(network_io_by_flow_bytes{device_name=~\"${device_name:pipe}\",network_local_address=~\"${src_addr:pipe}\",network_peer_address=~\"${dst_addr:pipe}\",src_host=~\"${src_host:pipe}\",dst_host=~\"${dst_host:pipe}\",network_protocol_name=~\"${application:pipe}\"}[$__range]))",
+                        "expr": "sum by(network_transport) (max_over_time(network_io_by_flow_bytes{snmp_target=~\"${snmp_target:pipe}\",network_local_address=~\"${src_addr:pipe}\",network_peer_address=~\"${dst_addr:pipe}\",src_host=~\"${src_host:pipe}\",dst_host=~\"${dst_host:pipe}\",network_protocol_name=~\"${application:pipe}\"}[$__range]))",
                         "instant": true,
                         "legendFormat": "{{network_transport}}",
                         "queryType": "instant",
@@ -2043,7 +2071,7 @@
                     {
                       "targetBlank": false,
                       "title": "Filter transport",
-                      "url": "/d/${__dashboard.uid}/${__dashboard.name}?from=${__from}&to=${__to}&timezone=browser&${device_name:queryparam}&${src_addr:queryparam}&${dst_addr:queryparam}&${application:queryparam}"
+                      "url": "/d/${__dashboard.uid}/${__dashboard.name}?from=${__from}&to=${__to}&timezone=browser&${snmp_target:queryparam}&${src_addr:queryparam}&${dst_addr:queryparam}&${application:queryparam}"
                     }
                   ],
                   "custom": {
@@ -2082,7 +2110,7 @@
                         "name": "${datasource}"
                       },
                       "spec": {
-                        "expr": "topk(20, sum by(network_peer_port, network_protocol_name) (max_over_time(network_io_by_flow_bytes{device_name=~\"${device_name:pipe}\",network_local_address=~\"${src_addr:pipe}\",network_peer_address=~\"${dst_addr:pipe}\",src_host=~\"${src_host:pipe}\",dst_host=~\"${dst_host:pipe}\",network_protocol_name=~\"${application:pipe}\"}[$__range])))",
+                        "expr": "topk(20, sum by(network_peer_port, network_protocol_name) (max_over_time(network_io_by_flow_bytes{snmp_target=~\"${snmp_target:pipe}\",network_local_address=~\"${src_addr:pipe}\",network_peer_address=~\"${dst_addr:pipe}\",src_host=~\"${src_host:pipe}\",dst_host=~\"${dst_host:pipe}\",network_protocol_name=~\"${application:pipe}\"}[$__range])))",
                         "format": "table",
                         "instant": true,
                         "queryType": "instant",
@@ -2115,7 +2143,12 @@
                   "spec": {
                     "options": {
                       "excludeByName": {
-                        "Time": true
+                        "Time": true,
+                        "__name__": true,
+                        "deployment_host": true,
+                        "integration": true,
+                        "job": true,
+                        "service_name": true
                       },
                       "indexByName": {
                         "Value": 2,
@@ -2267,7 +2300,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "topk(25, sum by(device_name, network_local_address, network_peer_address, src_host, dst_host) (max_over_time(network_io_by_flow_bytes{device_name=~\"${device_name:pipe}\", network_local_address=~\"${src_addr:pipe}\", network_peer_address=~\"${dst_addr:pipe}\", src_host=~\"${src_host:pipe}\", dst_host=~\"${dst_host:pipe}\"}[$__range])))",
+                        "expr": "topk(25, sum by(snmp_target, network_local_address, network_peer_address, src_host, dst_host) (max_over_time(network_io_by_flow_bytes{snmp_target=~\"${snmp_target:pipe}\", network_local_address=~\"${src_addr:pipe}\", network_peer_address=~\"${dst_addr:pipe}\", src_host=~\"${src_host:pipe}\", dst_host=~\"${dst_host:pipe}\"}[$__range])))",
                         "instant": true,
                         "legendFormat": "",
                         "queryType": "instant",
@@ -2300,23 +2333,28 @@
                   "spec": {
                     "options": {
                       "excludeByName": {
-                        "Time": true
+                        "Time": true,
+                        "__name__": true,
+                        "deployment_host": true,
+                        "integration": true,
+                        "job": true,
+                        "service_name": true
                       },
                       "indexByName": {
                         "Value": 5,
-                        "device_name": 0,
                         "dst_host": 4,
                         "network_local_address": 1,
                         "network_peer_address": 3,
-                        "src_host": 2
+                        "src_host": 2,
+                        "snmp_target": 0
                       },
                       "renameByName": {
                         "Value": "Bytes",
-                        "device_name": "Exporter",
                         "dst_host": "Peer Host",
                         "network_local_address": "Local Address",
                         "network_peer_address": "Peer Address",
-                        "src_host": "Local Host"
+                        "src_host": "Local Host",
+                        "snmp_target": "Exporter"
                       }
                     }
                   }
@@ -2409,7 +2447,7 @@
                           {
                             "targetBlank": false,
                             "title": "Filter Exporter",
-                            "url": "/d/${__dashboard.uid}/${__dashboard.name}?from=${__from}&to=${__to}&timezone=browser&var-device_name=${__value.raw}&${src_addr:queryparam}&${dst_addr:queryparam}&${application:queryparam}"
+                            "url": "/d/${__dashboard.uid}/${__dashboard.name}?from=${__from}&to=${__to}&timezone=browser&var-snmp_target=${__value.raw}&${src_addr:queryparam}&${dst_addr:queryparam}&${application:queryparam}"
                           }
                         ]
                       }
@@ -2427,7 +2465,7 @@
                           {
                             "targetBlank": false,
                             "title": "Filter Local Address",
-                            "url": "/d/${__dashboard.uid}/${__dashboard.name}?from=${__from}&to=${__to}&timezone=browser&${device_name:queryparam}&var-src_addr=${__value.raw}&${dst_addr:queryparam}&${application:queryparam}"
+                            "url": "/d/${__dashboard.uid}/${__dashboard.name}?from=${__from}&to=${__to}&timezone=browser&${snmp_target:queryparam}&var-src_addr=${__value.raw}&${dst_addr:queryparam}&${application:queryparam}"
                           }
                         ]
                       }
@@ -2445,7 +2483,7 @@
                           {
                             "targetBlank": false,
                             "title": "Filter Peer Address",
-                            "url": "/d/${__dashboard.uid}/${__dashboard.name}?from=${__from}&to=${__to}&timezone=browser&${device_name:queryparam}&${src_addr:queryparam}&var-dst_addr=${__value.raw}&${application:queryparam}"
+                            "url": "/d/${__dashboard.uid}/${__dashboard.name}?from=${__from}&to=${__to}&timezone=browser&${snmp_target:queryparam}&${src_addr:queryparam}&var-dst_addr=${__value.raw}&${application:queryparam}"
                           }
                         ]
                       }
@@ -2480,9 +2518,9 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "sum by(device_name) (max_over_time(network_io_by_flow_bytes{device_name=~\"${device_name:pipe}\",network_local_address=~\"${src_addr:pipe}\",network_peer_address=~\"${dst_addr:pipe}\",src_host=~\"${src_host:pipe}\",dst_host=~\"${dst_host:pipe}\",network_protocol_name=~\"${application:pipe}\"}[$__range]))",
+                        "expr": "sum by(snmp_target) (max_over_time(network_io_by_flow_bytes{snmp_target=~\"${snmp_target:pipe}\",network_local_address=~\"${src_addr:pipe}\",network_peer_address=~\"${dst_addr:pipe}\",src_host=~\"${src_host:pipe}\",dst_host=~\"${dst_host:pipe}\",network_protocol_name=~\"${application:pipe}\"}[$__range]))",
                         "instant": true,
-                        "legendFormat": "{{device_name}}",
+                        "legendFormat": "{{snmp_target}}",
                         "queryType": "instant",
                         "range": false
                       }
@@ -2539,7 +2577,7 @@
                     {
                       "targetBlank": false,
                       "title": "Filter Exporter",
-                      "url": "/d/${__dashboard.uid}/${__dashboard.name}?from=${__from}&to=${__to}&timezone=browser&var-device_name=${__field.labels.device_name}&${src_addr:queryparam}&${dst_addr:queryparam}&${application:queryparam}"
+                      "url": "/d/${__dashboard.uid}/${__dashboard.name}?from=${__from}&to=${__to}&timezone=browser&var-snmp_target=${__field.labels.snmp_target}&${src_addr:queryparam}&${dst_addr:queryparam}&${application:queryparam}"
                     }
                   ],
                   "custom": {
@@ -2579,7 +2617,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "sum(max_over_time(network_io_by_flow_bytes{device_name=~\"${device_name:pipe}\",network_local_address=~\"${src_addr:pipe}\",network_peer_address=~\"${dst_addr:pipe}\",src_host=~\"${src_host:pipe}\",dst_host=~\"${dst_host:pipe}\",network_protocol_name=~\"${application:pipe}\"}[$__rate_interval]))",
+                        "expr": "sum(max_over_time(network_io_by_flow_bytes{snmp_target=~\"${snmp_target:pipe}\",network_local_address=~\"${src_addr:pipe}\",network_peer_address=~\"${dst_addr:pipe}\",src_host=~\"${src_host:pipe}\",dst_host=~\"${dst_host:pipe}\",network_protocol_name=~\"${application:pipe}\"}[$__rate_interval]))",
                         "instant": false,
                         "legendFormat": "Total",
                         "queryType": "range",
@@ -3089,7 +3127,7 @@
       {
         "kind": "QueryVariable",
         "spec": {
-          "name": "device_name",
+          "name": "snmp_target",
           "current": {
             "text": "All",
             "value": [
@@ -3108,10 +3146,10 @@
               "name": "grafanacloud-prom"
             },
             "spec": {
-              "label": "device_name",
+              "label": "snmp_target",
               "metric": "network_io_by_flow_bytes",
               "qryType": 1,
-              "query": "label_values(network_io_by_flow_bytes,device_name)",
+              "query": "label_values(network_io_by_flow_bytes,snmp_target)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             }
           },

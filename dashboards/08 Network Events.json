@@ -39,7 +39,7 @@
                         "name": "$loki"
                       },
                       "spec": {
-                        "expr": "sum(count_over_time({service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" [$__range]))",
+                        "expr": "sum(count_over_time({service_name=~\"ktranslate.*\"} |= \"KSnmpTrap\" | json | eventType=\"KSnmpTrap\" | snmp_target=~\"$snmp_target\" [$__range]))",
                         "instant": false,
                         "legendFormat": "__auto",
                         "queryType": "range",
@@ -105,7 +105,7 @@
                         "name": "$loki"
                       },
                       "spec": {
-                        "expr": "sum(count_over_time({service_name=~\"ktranslate.*\"} | json | instrumentation_name=\"ktranslate-syslog\" [$__range]))",
+                        "expr": "sum(count_over_time({service_name=~\"ktranslate.*\"} |= \"ktranslate-syslog\" | json | instrumentation_name=\"ktranslate-syslog\" | snmp_target=~\"$snmp_target\" [$__range]))",
                         "instant": false,
                         "legendFormat": "__auto",
                         "queryType": "range",
@@ -171,9 +171,9 @@
                         "name": "$loki"
                       },
                       "spec": {
-                        "expr": "sum by (device_name) (count_over_time({service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | device_name=~\"$snmp_target\" [$__interval]))",
+                        "expr": "sum by (snmp_target) (count_over_time({service_name=~\"ktranslate.*\"} |= \"KSnmpTrap\" | json | eventType=\"KSnmpTrap\" | snmp_target=~\"$snmp_target\" [$__interval]))",
                         "instant": false,
-                        "legendFormat": "{{device_name}}",
+                        "legendFormat": "{{snmp_target}}",
                         "queryType": "range",
                         "range": true
                       }
@@ -236,9 +236,9 @@
                         "name": "$loki"
                       },
                       "spec": {
-                        "expr": "sum by (device_name) (count_over_time({service_name=~\"ktranslate.*\"} | json | instrumentation_name=\"ktranslate-syslog\" | device_name=~\"$snmp_target\" [$__interval]))",
+                        "expr": "sum by (snmp_target) (count_over_time({service_name=~\"ktranslate.*\"} |= \"ktranslate-syslog\" | json | instrumentation_name=\"ktranslate-syslog\" | snmp_target=~\"$snmp_target\" [$__interval]))",
                         "instant": false,
-                        "legendFormat": "{{device_name}}",
+                        "legendFormat": "{{snmp_target}}",
                         "queryType": "range",
                         "range": true
                       }
@@ -301,7 +301,7 @@
                         "name": "$loki"
                       },
                       "spec": {
-                        "expr": "sum by (TrapName) (count_over_time({service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | TrapName != \"\" [$__range]))",
+                        "expr": "sum by (TrapName) (count_over_time({service_name=~\"ktranslate.*\"} |= \"KSnmpTrap\" | json | eventType=\"KSnmpTrap\" | snmp_target=~\"$snmp_target\" | TrapName != \"\" [$__range]))",
                         "instant": false,
                         "legendFormat": "{{TrapName}}",
                         "queryType": "range",
@@ -370,7 +370,7 @@
                         "name": "$loki"
                       },
                       "spec": {
-                        "expr": "sum by (severity) (count_over_time({service_name=~\"ktranslate.*\"} | json | instrumentation_name=\"ktranslate-syslog\" | severity != \"\" [$__interval]))",
+                        "expr": "sum by (severity) (count_over_time({service_name=~\"ktranslate.*\"} |= \"ktranslate-syslog\" | json | instrumentation_name=\"ktranslate-syslog\" | snmp_target=~\"$snmp_target\" | severity != \"\" | label_format severity=`{{ if eq .severity \"0\" }}0 emerg{{ else if eq .severity \"1\" }}1 alert{{ else if eq .severity \"2\" }}2 crit{{ else if eq .severity \"3\" }}3 err{{ else if eq .severity \"4\" }}4 warning{{ else if eq .severity \"5\" }}5 notice{{ else if eq .severity \"6\" }}6 info{{ else if eq .severity \"7\" }}7 debug{{ else }}{{ .severity }}{{ end }}` [$__interval]))",
                         "instant": false,
                         "legendFormat": "{{severity}}",
                         "queryType": "range",
@@ -435,9 +435,9 @@
                         "name": "$loki"
                       },
                       "spec": {
-                        "expr": "sum by (device_name) (count_over_time({service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | device_name=~\"$snmp_target\" [$__interval]))",
+                        "expr": "sum by (snmp_target, kind) (count_over_time({service_name=~\"ktranslate.*\"} |~ \"KSnmpTrap|ktranslate-syslog\" | json | eventType=\"KSnmpTrap\" or instrumentation_name=\"ktranslate-syslog\" | snmp_target=~\"$snmp_target\" | label_format kind=`{{ if eq .eventType \"KSnmpTrap\" }}trap{{ else }}syslog{{ end }}` [$__interval]))",
                         "instant": false,
-                        "legendFormat": "traps {{device_name}}",
+                        "legendFormat": "{{snmp_target}} {{kind}}",
                         "queryType": "range",
                         "range": true
                       }
@@ -500,7 +500,7 @@
                         "name": "$loki"
                       },
                       "spec": {
-                        "expr": "sum by (snmp_target, TrapName) (count_over_time({service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | TrapName =~ \"(?i).*link.*\" [$__interval]))",
+                        "expr": "sum by (snmp_target, TrapName) (count_over_time({service_name=~\"ktranslate.*\"} |= \"KSnmpTrap\" | json | eventType=\"KSnmpTrap\" | snmp_target=~\"$snmp_target\" | TrapName =~ \"(?i)link.*\" [$__interval]))",
                         "instant": false,
                         "legendFormat": "{{snmp_target}} {{TrapName}}",
                         "queryType": "range",
@@ -565,7 +565,7 @@
                         "name": "$loki"
                       },
                       "spec": {
-                        "expr": "{service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | device_name=~\"$snmp_target\"",
+                        "expr": "{service_name=~\"ktranslate.*\"} |= \"KSnmpTrap\" | json | eventType=\"KSnmpTrap\" | snmp_target=~\"$snmp_target\"",
                         "instant": false,
                         "legendFormat": "__auto",
                         "queryType": "range",
@@ -629,7 +629,7 @@
                         "name": "$loki"
                       },
                       "spec": {
-                        "expr": "{service_name=~\"ktranslate.*\"} | json | instrumentation_name=\"ktranslate-syslog\" | device_name=~\"$snmp_target\"",
+                        "expr": "{service_name=~\"ktranslate.*\"} |= \"ktranslate-syslog\" | json | instrumentation_name=\"ktranslate-syslog\" | snmp_target=~\"$snmp_target\"",
                         "instant": false,
                         "legendFormat": "__auto",
                         "queryType": "range",
@@ -693,7 +693,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "count(ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",if_AdminStatus!=\"down\"} != 1) OR vector(0)",
+                        "expr": "count(ifOperStatus{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",if_AdminStatus!=\"down\"} != 1) OR vector(0)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -1117,7 +1117,7 @@
           "name": "loki",
           "pluginId": "loki",
           "refresh": "onDashboardLoad",
-          "regex": "",
+          "regex": "/-logs$/",
           "current": {
             "text": "default",
             "value": "default"

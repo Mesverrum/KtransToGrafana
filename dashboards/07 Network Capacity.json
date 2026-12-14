@@ -22,7 +22,7 @@
         "spec": {
           "id": 701,
           "title": "Avg fleet CPU",
-          "description": "",
+          "description": "Average across the selected devices. Yellow from 70 percent, red from 90.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -39,7 +39,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "avg(max by(snmp_target) (snmp_CPU{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})) OR vector(0)",
+                        "expr": "avg(max by(snmp_target) (snmp_CPU{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})) OR vector(0)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -75,7 +75,27 @@
               },
               "fieldConfig": {
                 "defaults": {
-                  "unit": "percent"
+                  "unit": "percent",
+                  "color": {
+                    "mode": "thresholds"
+                  },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": 0
+                      },
+                      {
+                        "color": "orange",
+                        "value": 70
+                      },
+                      {
+                        "color": "red",
+                        "value": 90
+                      }
+                    ]
+                  }
                 },
                 "overrides": []
               }
@@ -88,7 +108,7 @@
         "spec": {
           "id": 702,
           "title": "Avg fleet memory",
-          "description": "",
+          "description": "Average across the selected devices. Yellow from 70 percent, red from 90.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -105,7 +125,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "avg(max by(snmp_target) (snmp_MemoryUtilization{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})) OR vector(0)",
+                        "expr": "avg(max by(snmp_target) (snmp_MemoryUtilization{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})) OR vector(0)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -141,7 +161,27 @@
               },
               "fieldConfig": {
                 "defaults": {
-                  "unit": "percent"
+                  "unit": "percent",
+                  "color": {
+                    "mode": "thresholds"
+                  },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": 0
+                      },
+                      {
+                        "color": "orange",
+                        "value": 70
+                      },
+                      {
+                        "color": "red",
+                        "value": 90
+                      }
+                    ]
+                  }
                 },
                 "overrides": []
               }
@@ -171,7 +211,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "sum(rate(ifHCInOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval]) * 8) + sum(rate(ifHCOutOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval]) * 8)",
+                        "expr": "sum(rate(ifHCInOctets{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval]) * 8) + sum(rate(ifHCOutOctets{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval]) * 8)",
                         "instant": false,
                         "legendFormat": "__auto",
                         "range": true
@@ -237,7 +277,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "sum(rate(ifHCInOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",ifAlias=~\".*WAN.*\"}[$__rate_interval]) * 8) + sum(rate(ifHCOutOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",ifAlias=~\".*WAN.*\"}[$__rate_interval]) * 8)",
+                        "expr": "sum(rate(ifHCInOctets{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",ifAlias=~\".*WAN.*\"}[$__rate_interval]) * 8) + sum(rate(ifHCOutOctets{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",ifAlias=~\".*WAN.*\"}[$__rate_interval]) * 8)",
                         "instant": false,
                         "legendFormat": "__auto",
                         "range": true
@@ -286,7 +326,7 @@
         "spec": {
           "id": 705,
           "title": "CPU by device",
-          "description": "",
+          "description": "Current value by device, highest first. Yellow from 70 percent, red from 90. Click a bar to open the device.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -303,7 +343,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "sort_desc(max by(snmp_target) (snmp_CPU{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))",
+                        "expr": "sort_desc(max by(snmp_target) (snmp_CPU{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))",
                         "instant": true,
                         "legendFormat": "{{snmp_target}}",
                         "range": false
@@ -348,14 +388,24 @@
                       },
                       {
                         "value": 70,
-                        "color": "yellow"
+                        "color": "orange"
                       },
                       {
                         "value": 90,
                         "color": "red"
                       }
                     ]
-                  }
+                  },
+                  "color": {
+                    "mode": "thresholds"
+                  },
+                  "links": [
+                    {
+                      "targetBlank": false,
+                      "title": "Open device details",
+                      "url": "/d/ktranslate-device-details?var-instance=${__field.labels.snmp_target}&dtab=Overview&${__url_time_range}"
+                    }
+                  ]
                 },
                 "overrides": []
               }
@@ -368,7 +418,7 @@
         "spec": {
           "id": 706,
           "title": "Memory by device",
-          "description": "",
+          "description": "Current value by device, highest first. Yellow from 70 percent, red from 90. Click a bar to open the device.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -385,7 +435,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "sort_desc(max by(snmp_target) (snmp_MemoryUtilization{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))",
+                        "expr": "sort_desc(max by(snmp_target) (snmp_MemoryUtilization{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))",
                         "instant": true,
                         "legendFormat": "{{snmp_target}}",
                         "range": false
@@ -430,14 +480,24 @@
                       },
                       {
                         "value": 70,
-                        "color": "yellow"
+                        "color": "orange"
                       },
                       {
                         "value": 90,
                         "color": "red"
                       }
                     ]
-                  }
+                  },
+                  "color": {
+                    "mode": "thresholds"
+                  },
+                  "links": [
+                    {
+                      "targetBlank": false,
+                      "title": "Open device details",
+                      "url": "/d/ktranslate-device-details?var-instance=${__field.labels.snmp_target}&dtab=Overview&${__url_time_range}"
+                    }
+                  ]
                 },
                 "overrides": []
               }
@@ -450,7 +510,7 @@
         "spec": {
           "id": 707,
           "title": "CPU \u2014 top 10 devices",
-          "description": "",
+          "description": "Top 10 devices by CPU over the selected range. A line that stays above 70 percent is worth opening. Click a point to open that device.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -467,7 +527,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "topk(10, max by(snmp_target) (snmp_CPU{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))",
+                        "expr": "topk(10, max by(snmp_target) (snmp_CPU{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))",
                         "instant": false,
                         "legendFormat": "{{snmp_target}}",
                         "range": true
@@ -500,7 +560,14 @@
               },
               "fieldConfig": {
                 "defaults": {
-                  "unit": "percent"
+                  "unit": "percent",
+                  "links": [
+                    {
+                      "targetBlank": false,
+                      "title": "Open device details",
+                      "url": "/d/ktranslate-device-details?var-instance=${__field.labels.snmp_target}&dtab=Overview&${__url_time_range}"
+                    }
+                  ]
                 },
                 "overrides": []
               }
@@ -513,7 +580,7 @@
         "spec": {
           "id": 708,
           "title": "Memory \u2014 top 10 devices",
-          "description": "",
+          "description": "Top 10 devices by memory over the selected range. A line that stays above 70 percent is worth opening. Click a point to open that device.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -530,7 +597,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "topk(10, max by(snmp_target) (snmp_MemoryUtilization{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))",
+                        "expr": "topk(10, max by(snmp_target) (snmp_MemoryUtilization{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))",
                         "instant": false,
                         "legendFormat": "{{snmp_target}}",
                         "range": true
@@ -563,7 +630,14 @@
               },
               "fieldConfig": {
                 "defaults": {
-                  "unit": "percent"
+                  "unit": "percent",
+                  "links": [
+                    {
+                      "targetBlank": false,
+                      "title": "Open device details",
+                      "url": "/d/ktranslate-device-details?var-instance=${__field.labels.snmp_target}&dtab=Overview&${__url_time_range}"
+                    }
+                  ]
                 },
                 "overrides": []
               }
@@ -576,7 +650,7 @@
         "spec": {
           "id": 709,
           "title": "Top interface utilization",
-          "description": "Uses IfIn/OutUtilization when present.",
+          "description": "Highest of in or out utilization per interface, as a percent of link speed. Yellow from 70 percent, red from 90. Subinterfaces are left out so each port shows once. Being on this list only means it is in the top 20. The colour is what matters. Click a row to open the device on its Interfaces tab.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -593,7 +667,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "topk(20, max by(snmp_target, ifName, snmp_group) (snmp_IfInUtilization{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}) or max by(snmp_target, ifName, snmp_group) (snmp_IfOutUtilization{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))",
+                        "expr": "topk(20, max by(snmp_target, ifName, snmp_group) (label_replace(snmp_IfInUtilization{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",ifName!~\"system0|.+\\\\.[0-9]+$\"}, \"dir\", \"in\", \"\", \"\") or label_replace(snmp_IfOutUtilization{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",ifName!~\"system0|.+\\\\.[0-9]+$\"}, \"dir\", \"out\", \"\", \"\")))",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -606,44 +680,72 @@
               ],
               "transformations": [
                 {
-                  "kind": "labelsToFields",
-                  "group": "",
+                  "kind": "Transformation",
+                  "group": "labelsToFields",
                   "spec": {
                     "disabled": false,
                     "options": null
                   }
                 },
                 {
-                  "kind": "merge",
-                  "group": "",
+                  "kind": "Transformation",
+                  "group": "merge",
                   "spec": {
                     "disabled": false,
                     "options": null
                   }
                 },
                 {
-                  "kind": "organize",
-                  "group": "",
+                  "kind": "Transformation",
+                  "group": "filterFieldsByName",
                   "spec": {
                     "disabled": false,
                     "options": {
-                      "excludeByName": {
-                        "Time": true,
-                        "Value": true,
-                        "__name__": true,
-                        "deployment_host": true,
-                        "instrumentation_name": true,
-                        "job": true,
-                        "service_name": true,
-                        "src_addr": true
-                      },
-                      "indexByName": {},
-                      "renameByName": {
-                        "Value": "Util %",
-                        "device_name": "Device",
-                        "snmp_group": "SNMP group",
-                        "ifName": "Interface"
+                      "include": {
+                        "names": [
+                          "snmp_group",
+                          "snmp_target",
+                          "ifName",
+                          "Value"
+                        ]
                       }
+                    }
+                  }
+                },
+                {
+                  "group": "organize",
+                  "kind": "Transformation",
+                  "spec": {
+                    "disabled": false,
+                    "options": {
+                      "excludeByName": {},
+                      "indexByName": {
+                        "Value": 3,
+                        "ifName": 2,
+                        "snmp_group": 0,
+                        "snmp_target": 1
+                      },
+                      "renameByName": {
+                        "Value": "Utilization %",
+                        "ifName": "Interface",
+                        "snmp_group": "SNMP group",
+                        "snmp_target": "Device"
+                      }
+                    }
+                  }
+                },
+                {
+                  "group": "sortBy",
+                  "kind": "Transformation",
+                  "spec": {
+                    "disabled": false,
+                    "options": {
+                      "sort": [
+                        {
+                          "desc": true,
+                          "field": "Utilization %"
+                        }
+                      ]
                     }
                   }
                 }
@@ -665,9 +767,61 @@
               },
               "fieldConfig": {
                 "defaults": {
-                  "unit": "percent"
+                  "unit": "percent",
+                  "links": [
+                    {
+                      "targetBlank": false,
+                      "title": "Open device details",
+                      "url": "/d/ktranslate-device-details?var-instance=${__data.fields.Device}&dtab=Interfaces&${__url_time_range}"
+                    }
+                  ]
                 },
-                "overrides": []
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Utilization %"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "percent"
+                      },
+                      {
+                        "id": "color",
+                        "value": {
+                          "mode": "thresholds"
+                        }
+                      },
+                      {
+                        "id": "thresholds",
+                        "value": {
+                          "mode": "absolute",
+                          "steps": [
+                            {
+                              "color": "green",
+                              "value": 0
+                            },
+                            {
+                              "color": "orange",
+                              "value": 70
+                            },
+                            {
+                              "color": "red",
+                              "value": 90
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "id": "custom.cellOptions",
+                        "value": {
+                          "type": "color-text"
+                        }
+                      }
+                    ]
+                  }
+                ]
               }
             }
           }
@@ -678,7 +832,7 @@
         "spec": {
           "id": 710,
           "title": "Top interface throughput",
-          "description": "",
+          "description": "In plus out bits per second (5 minute rate) for the 20 busiest interfaces, with each one's utilization next to it. Bits alone do not say much: 500 Mbps is half a 1G link and nothing on a 25G port. Judge by the utilization column. Click a row to open the device on its Interfaces tab.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -695,7 +849,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "topk(20, sum by(snmp_target, ifName, snmp_group) (rate(ifHCInOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval]) * 8) + sum by(snmp_target, ifName, snmp_group) (rate(ifHCOutOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval]) * 8))",
+                        "expr": "topk(20, (sum by(snmp_target, ifName, snmp_group) (rate(ifHCInOctets{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",ifName!~\"system0|.+\\\\.[0-9]+$\"}[$__rate_interval]) * 8) + sum by(snmp_target, ifName, snmp_group) (rate(ifHCOutOctets{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",ifName!~\"system0|.+\\\\.[0-9]+$\"}[$__rate_interval]) * 8)) and on(snmp_target, ifName, snmp_group) max by(snmp_target, ifName, snmp_group) (label_replace(snmp_IfInUtilization{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",ifName!~\"system0|.+\\\\.[0-9]+$\"}, \"dir\", \"in\", \"\", \"\") or label_replace(snmp_IfOutUtilization{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",ifName!~\"system0|.+\\\\.[0-9]+$\"}, \"dir\", \"out\", \"\", \"\")))",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -704,48 +858,100 @@
                     "refId": "A",
                     "hidden": false
                   }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "$datasource"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "expr": "max by(snmp_target, ifName, snmp_group) (label_replace(snmp_IfInUtilization{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",ifName!~\"system0|.+\\\\.[0-9]+$\"}, \"dir\", \"in\", \"\", \"\") or label_replace(snmp_IfOutUtilization{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",ifName!~\"system0|.+\\\\.[0-9]+$\"}, \"dir\", \"out\", \"\", \"\")) and on(snmp_target, ifName, snmp_group) topk(20, (sum by(snmp_target, ifName, snmp_group) (rate(ifHCInOctets{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",ifName!~\"system0|.+\\\\.[0-9]+$\"}[$__rate_interval]) * 8) + sum by(snmp_target, ifName, snmp_group) (rate(ifHCOutOctets{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",ifName!~\"system0|.+\\\\.[0-9]+$\"}[$__rate_interval]) * 8)) and on(snmp_target, ifName, snmp_group) max by(snmp_target, ifName, snmp_group) (label_replace(snmp_IfInUtilization{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",ifName!~\"system0|.+\\\\.[0-9]+$\"}, \"dir\", \"in\", \"\", \"\") or label_replace(snmp_IfOutUtilization{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",ifName!~\"system0|.+\\\\.[0-9]+$\"}, \"dir\", \"out\", \"\", \"\")))",
+                        "instant": true,
+                        "legendFormat": "__auto",
+                        "range": false
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "B"
+                  }
                 }
               ],
               "transformations": [
                 {
-                  "kind": "labelsToFields",
-                  "group": "",
+                  "kind": "Transformation",
+                  "group": "labelsToFields",
                   "spec": {
                     "disabled": false,
                     "options": null
                   }
                 },
                 {
-                  "kind": "merge",
-                  "group": "",
+                  "kind": "Transformation",
+                  "group": "merge",
                   "spec": {
                     "disabled": false,
                     "options": null
                   }
                 },
                 {
-                  "kind": "organize",
-                  "group": "",
+                  "kind": "Transformation",
+                  "group": "filterFieldsByName",
                   "spec": {
                     "disabled": false,
                     "options": {
-                      "excludeByName": {
-                        "Time": true,
-                        "Value": true,
-                        "__name__": true,
-                        "deployment_host": true,
-                        "instrumentation_name": true,
-                        "job": true,
-                        "service_name": true,
-                        "src_addr": true
-                      },
-                      "indexByName": {},
-                      "renameByName": {
-                        "Value": "bps",
-                        "device_name": "Device",
-                        "snmp_group": "SNMP group",
-                        "ifName": "Interface"
+                      "include": {
+                        "names": [
+                          "snmp_group",
+                          "snmp_target",
+                          "ifName",
+                          "Value #A",
+                          "Value #B"
+                        ]
                       }
+                    }
+                  }
+                },
+                {
+                  "group": "organize",
+                  "kind": "Transformation",
+                  "spec": {
+                    "disabled": false,
+                    "options": {
+                      "excludeByName": {},
+                      "indexByName": {
+                        "Value #A": 3,
+                        "Value #B": 4,
+                        "ifName": 2,
+                        "snmp_group": 0,
+                        "snmp_target": 1
+                      },
+                      "renameByName": {
+                        "Value #A": "In+out (bps)",
+                        "Value #B": "Utilization %",
+                        "ifName": "Interface",
+                        "snmp_group": "SNMP group",
+                        "snmp_target": "Device"
+                      }
+                    }
+                  }
+                },
+                {
+                  "group": "sortBy",
+                  "kind": "Transformation",
+                  "spec": {
+                    "disabled": false,
+                    "options": {
+                      "sort": [
+                        {
+                          "desc": true,
+                          "field": "In+out (bps)"
+                        }
+                      ]
                     }
                   }
                 }
@@ -767,9 +973,61 @@
               },
               "fieldConfig": {
                 "defaults": {
-                  "unit": "bps"
+                  "unit": "bps",
+                  "links": [
+                    {
+                      "targetBlank": false,
+                      "title": "Open device details",
+                      "url": "/d/ktranslate-device-details?var-instance=${__data.fields.Device}&dtab=Interfaces&${__url_time_range}"
+                    }
+                  ]
                 },
-                "overrides": []
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Utilization %"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "percent"
+                      },
+                      {
+                        "id": "color",
+                        "value": {
+                          "mode": "thresholds"
+                        }
+                      },
+                      {
+                        "id": "thresholds",
+                        "value": {
+                          "mode": "absolute",
+                          "steps": [
+                            {
+                              "color": "green",
+                              "value": 0
+                            },
+                            {
+                              "color": "orange",
+                              "value": 70
+                            },
+                            {
+                              "color": "red",
+                              "value": 90
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "id": "custom.cellOptions",
+                        "value": {
+                          "type": "color-text"
+                        }
+                      }
+                    ]
+                  }
+                ]
               }
             }
           }
@@ -780,7 +1038,7 @@
         "spec": {
           "id": 711,
           "title": "WAN traffic over time",
-          "description": "",
+          "description": "In plus out traffic on WAN interfaces over time. Click a point to open that device on its Interfaces tab.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -797,7 +1055,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "sum by(snmp_target, ifAlias) (rate(ifHCInOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",ifAlias=~\".*WAN.*\"}[$__rate_interval]) * 8) + sum by(snmp_target, ifAlias) (rate(ifHCOutOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",ifAlias=~\".*WAN.*\"}[$__rate_interval]) * 8)",
+                        "expr": "sum by(snmp_target, ifAlias) (rate(ifHCInOctets{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",ifAlias=~\".*WAN.*\"}[$__rate_interval]) * 8) + sum by(snmp_target, ifAlias) (rate(ifHCOutOctets{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",ifAlias=~\".*WAN.*\"}[$__rate_interval]) * 8)",
                         "instant": false,
                         "legendFormat": "{{snmp_target}} {{ifAlias}}",
                         "range": true
@@ -830,7 +1088,14 @@
               },
               "fieldConfig": {
                 "defaults": {
-                  "unit": "bps"
+                  "unit": "bps",
+                  "links": [
+                    {
+                      "targetBlank": false,
+                      "title": "Open device details",
+                      "url": "/d/ktranslate-device-details?var-instance=${__field.labels.snmp_target}&dtab=Interfaces&${__url_time_range}"
+                    }
+                  ]
                 },
                 "overrides": []
               }
@@ -843,7 +1108,7 @@
         "spec": {
           "id": 712,
           "title": "WAN interfaces",
-          "description": "",
+          "description": "WAN interfaces (alias contains WAN): utilization is the number to act on, yellow from 70 percent, red from 90. Sustained red means the circuit is close to full. Check the device's Interfaces tab for drops before you raise it with the carrier. Click a row to open the device.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -860,7 +1125,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "topk(20, sum by(snmp_target, ifName, ifAlias, snmp_group) (rate(ifHCInOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",ifAlias=~\".*WAN.*\"}[$__rate_interval]) * 8) + sum by(snmp_target, ifName, ifAlias, snmp_group) (rate(ifHCOutOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",ifAlias=~\".*WAN.*\"}[$__rate_interval]) * 8))",
+                        "expr": "topk(20, (sum by(snmp_target, ifName, ifAlias, snmp_group) (rate(ifHCInOctets{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",ifName!~\"system0|.+\\\\.[0-9]+$\",ifAlias=~\".*WAN.*\"}[$__rate_interval]) * 8) + sum by(snmp_target, ifName, ifAlias, snmp_group) (rate(ifHCOutOctets{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",ifName!~\"system0|.+\\\\.[0-9]+$\",ifAlias=~\".*WAN.*\"}[$__rate_interval]) * 8)) and on(snmp_target, ifName, snmp_group) max by(snmp_target, ifName, ifAlias, snmp_group) (label_replace(snmp_IfInUtilization{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",ifName!~\"system0|.+\\\\.[0-9]+$\",ifAlias=~\".*WAN.*\"}, \"dir\", \"in\", \"\", \"\") or label_replace(snmp_IfOutUtilization{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",ifName!~\"system0|.+\\\\.[0-9]+$\",ifAlias=~\".*WAN.*\"}, \"dir\", \"out\", \"\", \"\")))",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -869,49 +1134,103 @@
                     "refId": "A",
                     "hidden": false
                   }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "$datasource"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "expr": "max by(snmp_target, ifName, ifAlias, snmp_group) (label_replace(snmp_IfInUtilization{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",ifName!~\"system0|.+\\\\.[0-9]+$\",ifAlias=~\".*WAN.*\"}, \"dir\", \"in\", \"\", \"\") or label_replace(snmp_IfOutUtilization{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",ifName!~\"system0|.+\\\\.[0-9]+$\",ifAlias=~\".*WAN.*\"}, \"dir\", \"out\", \"\", \"\")) and on(snmp_target, ifName, snmp_group) topk(20, (sum by(snmp_target, ifName, ifAlias, snmp_group) (rate(ifHCInOctets{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",ifName!~\"system0|.+\\\\.[0-9]+$\",ifAlias=~\".*WAN.*\"}[$__rate_interval]) * 8) + sum by(snmp_target, ifName, ifAlias, snmp_group) (rate(ifHCOutOctets{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",ifName!~\"system0|.+\\\\.[0-9]+$\",ifAlias=~\".*WAN.*\"}[$__rate_interval]) * 8)) and on(snmp_target, ifName, snmp_group) max by(snmp_target, ifName, ifAlias, snmp_group) (label_replace(snmp_IfInUtilization{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",ifName!~\"system0|.+\\\\.[0-9]+$\",ifAlias=~\".*WAN.*\"}, \"dir\", \"in\", \"\", \"\") or label_replace(snmp_IfOutUtilization{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",ifName!~\"system0|.+\\\\.[0-9]+$\",ifAlias=~\".*WAN.*\"}, \"dir\", \"out\", \"\", \"\")))",
+                        "instant": true,
+                        "legendFormat": "__auto",
+                        "range": false
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "B"
+                  }
                 }
               ],
               "transformations": [
                 {
-                  "kind": "labelsToFields",
-                  "group": "",
+                  "kind": "Transformation",
+                  "group": "labelsToFields",
                   "spec": {
                     "disabled": false,
                     "options": null
                   }
                 },
                 {
-                  "kind": "merge",
-                  "group": "",
+                  "kind": "Transformation",
+                  "group": "merge",
                   "spec": {
                     "disabled": false,
                     "options": null
                   }
                 },
                 {
-                  "kind": "organize",
-                  "group": "",
+                  "kind": "Transformation",
+                  "group": "filterFieldsByName",
                   "spec": {
                     "disabled": false,
                     "options": {
-                      "excludeByName": {
-                        "Time": true,
-                        "Value": true,
-                        "__name__": true,
-                        "deployment_host": true,
-                        "instrumentation_name": true,
-                        "job": true,
-                        "service_name": true,
-                        "src_addr": true
-                      },
-                      "indexByName": {},
-                      "renameByName": {
-                        "Value": "bps",
-                        "device_name": "Device",
-                        "snmp_group": "SNMP group",
-                        "ifName": "Interface",
-                        "ifAlias": "Alias"
+                      "include": {
+                        "names": [
+                          "snmp_group",
+                          "snmp_target",
+                          "ifName",
+                          "ifAlias",
+                          "Value #A",
+                          "Value #B"
+                        ]
                       }
+                    }
+                  }
+                },
+                {
+                  "group": "organize",
+                  "kind": "Transformation",
+                  "spec": {
+                    "disabled": false,
+                    "options": {
+                      "excludeByName": {},
+                      "indexByName": {
+                        "Value #A": 4,
+                        "Value #B": 5,
+                        "ifAlias": 3,
+                        "ifName": 2,
+                        "snmp_group": 0,
+                        "snmp_target": 1
+                      },
+                      "renameByName": {
+                        "Value #A": "In+out (bps)",
+                        "Value #B": "Utilization %",
+                        "ifAlias": "Alias",
+                        "ifName": "Interface",
+                        "snmp_group": "SNMP group",
+                        "snmp_target": "Device"
+                      }
+                    }
+                  }
+                },
+                {
+                  "group": "sortBy",
+                  "kind": "Transformation",
+                  "spec": {
+                    "disabled": false,
+                    "options": {
+                      "sort": [
+                        {
+                          "desc": true,
+                          "field": "Utilization %"
+                        }
+                      ]
                     }
                   }
                 }
@@ -933,9 +1252,61 @@
               },
               "fieldConfig": {
                 "defaults": {
-                  "unit": "bps"
+                  "unit": "bps",
+                  "links": [
+                    {
+                      "targetBlank": false,
+                      "title": "Open device details",
+                      "url": "/d/ktranslate-device-details?var-instance=${__data.fields.Device}&dtab=Interfaces&${__url_time_range}"
+                    }
+                  ]
                 },
-                "overrides": []
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Utilization %"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "percent"
+                      },
+                      {
+                        "id": "color",
+                        "value": {
+                          "mode": "thresholds"
+                        }
+                      },
+                      {
+                        "id": "thresholds",
+                        "value": {
+                          "mode": "absolute",
+                          "steps": [
+                            {
+                              "color": "green",
+                              "value": 0
+                            },
+                            {
+                              "color": "orange",
+                              "value": 70
+                            },
+                            {
+                              "color": "red",
+                              "value": 90
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "id": "custom.cellOptions",
+                        "value": {
+                          "type": "color-text"
+                        }
+                      }
+                    ]
+                  }
+                ]
               }
             }
           }
@@ -946,7 +1317,7 @@
         "spec": {
           "id": 713,
           "title": "Fleet traffic by device",
-          "description": "",
+          "description": "In plus out traffic per device over time. Click a point to open that device on its Interfaces tab.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -963,7 +1334,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "sum by(snmp_target) (rate(ifHCInOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval]) * 8) + sum by(snmp_target) (rate(ifHCOutOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval]) * 8)",
+                        "expr": "sum by(snmp_target) (rate(ifHCInOctets{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval]) * 8) + sum by(snmp_target) (rate(ifHCOutOctets{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval]) * 8)",
                         "instant": false,
                         "legendFormat": "{{snmp_target}}",
                         "range": true
@@ -996,7 +1367,14 @@
               },
               "fieldConfig": {
                 "defaults": {
-                  "unit": "bps"
+                  "unit": "bps",
+                  "links": [
+                    {
+                      "targetBlank": false,
+                      "title": "Open device details",
+                      "url": "/d/ktranslate-device-details?var-instance=${__field.labels.snmp_target}&dtab=Interfaces&${__url_time_range}"
+                    }
+                  ]
                 },
                 "overrides": []
               }

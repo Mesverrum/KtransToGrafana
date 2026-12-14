@@ -150,7 +150,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by(snmp_target, src_addr, service_name) (last_over_time(snmp_PollingHealth{snmp_group=~\"$snmp_group\"}[$__range]))",
+                        "expr": "max by(snmp_target, src_addr, service_name) (last_over_time(snmp_PollingHealth{collector=\"ktranslate\",snmp_group=~\"$snmp_group\"}[$__range]))",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{snmp_target}} ({{service_name}})",
@@ -173,13 +173,14 @@
                         "Time": true
                       },
                       "indexByName": {
-                        "Polling Health": 3,
-                        "device_name": 0,
-                        "service_name": 1,
-                        "src_addr": 2
+                        "service_name": 0,
+                        "src_addr": 2,
+                        "Value": 3,
+                        "snmp_target": 1
                       },
                       "renameByName": {
-                        "Value": "Polling Health"
+                        "Value": "Polling Health",
+                        "snmp_target": "Device"
                       }
                     }
                   }
@@ -199,7 +200,7 @@
                 "sortBy": [
                   {
                     "desc": false,
-                    "displayName": "device_name"
+                    "displayName": "snmp_target"
                   }
                 ]
               },
@@ -266,7 +267,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by(snmp_target, src_addr, SysName, service_name) (last_over_time(sysUpTime{snmp_group=~\"$snmp_group\"}[$__range]))",
+                        "expr": "max by(snmp_target, src_addr, SysName, service_name) (last_over_time(sysUpTime{collector=\"ktranslate\",snmp_group=~\"$snmp_group\"}[$__range]))",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{snmp_target}} ({{service_name}})",
@@ -290,13 +291,14 @@
                       },
                       "indexByName": {
                         "SysName": 3,
-                        "Uptime (sec)": 4,
-                        "device_name": 0,
-                        "service_name": 1,
-                        "src_addr": 2
+                        "service_name": 0,
+                        "src_addr": 2,
+                        "Value": 4,
+                        "snmp_target": 1
                       },
                       "renameByName": {
-                        "Value": "Uptime (sec)"
+                        "Value": "Uptime (sec)",
+                        "snmp_target": "Device"
                       }
                     }
                   }
@@ -316,7 +318,7 @@
                 "sortBy": [
                   {
                     "desc": false,
-                    "displayName": "device_name"
+                    "displayName": "snmp_target"
                   }
                 ]
               },
@@ -1334,7 +1336,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by(snmp_target, service_name) (last_over_time(up{snmp_group=~\"$snmp_group\"}[$__range]))",
+                        "expr": "max by(snmp_target, service_name) (last_over_time(up{collector=\"ktranslate\",snmp_group=~\"$snmp_group\"}[$__range]))",
                         "instant": true,
                         "legendFormat": "{{snmp_target}} ({{service_name}})",
                         "queryType": "instant",
@@ -1370,12 +1372,13 @@
                         "Time": true
                       },
                       "indexByName": {
-                        "Value": 1,
-                        "device_name": 0
+                        "Value": 2,
+                        "service_name": 0,
+                        "snmp_target": 1
                       },
                       "renameByName": {
                         "Value": "Polling Status",
-                        "device_name": "Device"
+                        "snmp_target": "Device"
                       }
                     }
                   }
@@ -3263,7 +3266,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "(max by(service_name,device_name)(last_over_time(kentik_ktranslate_chf_kkc_snmp_fail[6h]))) or on() label_replace(label_replace(vector(0), \"service_name\", \"__no_data__\", \"\", \"\"), \"device_name\", \"__no_data__\", \"\", \"\")",
+                        "expr": "(max by(service_name,snmp_target)(last_over_time(kentik_ktranslate_chf_kkc_snmp_fail[6h]))) or on() label_replace(label_replace(vector(0), \"service_name\", \"__no_data__\", \"\", \"\"), \"snmp_target\", \"__no_data__\", \"\", \"\")",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{service_name}}",
@@ -3282,7 +3285,7 @@
                       "group": "__expr__",
                       "version": "v0",
                       "spec": {
-                        "expression": "SELECT service_name AS container_service, device_name AS snmp_device, __value__ AS snmp_fail FROM A WHERE __value__ > 1 LIMIT 100",
+                        "expression": "SELECT service_name AS container_service, snmp_target AS snmp_device, __value__ AS snmp_fail FROM A WHERE __value__ > 1 LIMIT 100",
                         "type": "sql"
                       }
                     },
@@ -3772,7 +3775,7 @@
         "spec": {
           "id": 5,
           "title": "Devices Reporting Metrics to Prometheus",
-          "description": "Unique device_names actively reporting snmp_PollingHealth to Prometheus. Devices absent here have no metrics landing.",
+          "description": "Unique snmp_targets actively reporting snmp_PollingHealth to Prometheus. Devices absent here have no metrics landing.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -3790,7 +3793,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "count by(service_name) (count by(snmp_target, service_name) (snmp_PollingHealth{snmp_group=~\"$snmp_group\"}))",
+                        "expr": "count by(service_name) (count by(snmp_target, service_name) (snmp_PollingHealth{collector=\"ktranslate\",snmp_group=~\"$snmp_group\"}))",
                         "instant": false,
                         "legendFormat": "{{service_name}}",
                         "queryType": "range",
@@ -6131,7 +6134,7 @@
           "ktranslate"
         ],
         "asDropdown": true,
-        "targetBlank": true,
+        "targetBlank": false,
         "includeVars": true,
         "keepTime": true
       }

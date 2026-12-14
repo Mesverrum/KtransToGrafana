@@ -65,7 +65,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "count(snmp_PollingHealth{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"} != 1) OR vector(0)",
+                        "expr": "count(snmp_PollingHealth{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"} != 1) OR vector(0)",
                         "instant": false,
                         "queryType": "range",
                         "range": true
@@ -401,7 +401,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "sort_desc(max by(snmp_target, snmp_group) (snmp_MemoryUtilization{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))",
+                        "expr": "sort_desc(max by(snmp_target, snmp_group) (snmp_MemoryUtilization{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))",
                         "instant": false,
                         "legendFormat": "{{snmp_target}} ({{snmp_group}})",
                         "queryType": "range",
@@ -476,7 +476,7 @@
                     {
                       "targetBlank": true,
                       "title": "View Device Details \u2192",
-                      "url": "/d/ktranslate-device-details?var-instance=${__field.labels.device_name}&dtab=Overview&${__url_time_range}"
+                      "url": "/d/ktranslate-device-details?var-instance=${__field.labels.snmp_target}&dtab=Overview&${__url_time_range}"
                     }
                   ]
                 },
@@ -509,7 +509,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "topk(10, max by(snmp_target, snmp_group) (snmp_MemoryUtilization{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))",
+                        "expr": "topk(10, max by(snmp_target, snmp_group) (snmp_MemoryUtilization{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))",
                         "instant": false,
                         "legendFormat": "{{snmp_target}} ({{snmp_group}})",
                         "queryType": "range",
@@ -638,7 +638,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "topk(20, sum by(snmp_target, ifName, snmp_group) (rate(ifInErrors{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval])) + sum by(snmp_target, ifName, snmp_group) (rate(ifOutErrors{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval])))",
+                        "expr": "topk(20, sum by(snmp_target, ifName, snmp_group) (rate(ifInErrors{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval])) + sum by(snmp_target, ifName, snmp_group) (rate(ifOutErrors{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval])))",
                         "instant": true,
                         "queryType": "instant",
                         "range": false
@@ -666,6 +666,23 @@
                 },
                 {
                   "kind": "Transformation",
+                  "group": "filterFieldsByName",
+                  "spec": {
+                    "options": {
+                      "include": {
+                        "names": [
+                          "snmp_group",
+                          "snmp_target",
+                          "ifName",
+                          "Value"
+                        ]
+                      }
+                    },
+                    "disabled": false
+                  }
+                },
+                {
+                  "kind": "Transformation",
                   "group": "organize",
                   "spec": {
                     "options": {
@@ -673,21 +690,23 @@
                         "Time": true
                       },
                       "indexByName": {
-                        "Value": 2,
-                        "device_name": 0,
-                        "ifName": 1
+                        "Value": 3,
+                        "ifName": 2,
+                        "snmp_group": 0,
+                        "snmp_target": 1
                       },
                       "renameByName": {
                         "Value": "Errors/s",
-                        "device_name": "Device",
-                        "ifName": "Interface"
+                        "ifName": "Interface",
+                        "snmp_group": "SNMP group",
+                        "snmp_target": "Device"
                       }
                     }
                   }
                 },
                 {
-                  "kind": "Transformation",
                   "group": "sortBy",
+                  "kind": "Transformation",
                   "spec": {
                     "options": {
                       "sort": [
@@ -797,7 +816,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "topk(20, sum by(snmp_target, ifName, snmp_group) (rate(ifHCInOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval]) * 8) + sum by(snmp_target, ifName, snmp_group) (rate(ifHCOutOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval]) * 8))",
+                        "expr": "topk(20, sum by(snmp_target, ifName, snmp_group) (rate(ifHCInOctets{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval]) * 8) + sum by(snmp_target, ifName, snmp_group) (rate(ifHCOutOctets{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval]) * 8))",
                         "instant": true,
                         "queryType": "instant",
                         "range": false
@@ -825,6 +844,23 @@
                 },
                 {
                   "kind": "Transformation",
+                  "group": "filterFieldsByName",
+                  "spec": {
+                    "options": {
+                      "include": {
+                        "names": [
+                          "snmp_group",
+                          "snmp_target",
+                          "ifName",
+                          "Value"
+                        ]
+                      }
+                    },
+                    "disabled": false
+                  }
+                },
+                {
+                  "kind": "Transformation",
                   "group": "organize",
                   "spec": {
                     "options": {
@@ -832,21 +868,23 @@
                         "Time": true
                       },
                       "indexByName": {
-                        "Value": 2,
-                        "device_name": 0,
-                        "ifName": 1
+                        "Value": 3,
+                        "ifName": 2,
+                        "snmp_group": 0,
+                        "snmp_target": 1
                       },
                       "renameByName": {
                         "Value": "bps",
-                        "device_name": "Device",
-                        "ifName": "Interface"
+                        "ifName": "Interface",
+                        "snmp_group": "SNMP group",
+                        "snmp_target": "Device"
                       }
                     }
                   }
                 },
                 {
-                  "kind": "Transformation",
                   "group": "sortBy",
+                  "kind": "Transformation",
                   "spec": {
                     "options": {
                       "sort": [
@@ -957,7 +995,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "sort_desc(\n  100 * count by(snmp_target, snmp_group) (snmp_tBgpPeerNgConnState{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"} == 6)\n  / count by(snmp_target, snmp_group) (snmp_tBgpPeerNgConnState{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})\n)",
+                        "expr": "sort_desc(\n  100 * count by(snmp_target, snmp_group) (snmp_tBgpPeerNgConnState{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"} == 6)\n  / count by(snmp_target, snmp_group) (snmp_tBgpPeerNgConnState{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})\n)",
                         "instant": false,
                         "legendFormat": "{{snmp_target}} ({{snmp_group}})",
                         "queryType": "range",
@@ -1032,7 +1070,7 @@
                     {
                       "targetBlank": true,
                       "title": "View Device Details \u2192",
-                      "url": "/d/ktranslate-device-details?var-instance=${__field.labels.device_name}&dtab=Connections&${__url_time_range}"
+                      "url": "/d/ktranslate-device-details?var-instance=${__field.labels.snmp_target}&dtab=Connections&${__url_time_range}"
                     }
                   ]
                 },
@@ -1065,7 +1103,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "count(snmp_tBgpPeerNgConnState{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"} == 6) OR vector(0)",
+                        "expr": "count(snmp_tBgpPeerNgConnState{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"} == 6) OR vector(0)",
                         "instant": false,
                         "queryType": "range",
                         "range": true
@@ -1151,7 +1189,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "count(snmp_tBgpPeerNgConnState{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}) OR vector(0)",
+                        "expr": "count(snmp_tBgpPeerNgConnState{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}) OR vector(0)",
                         "instant": false,
                         "queryType": "range",
                         "range": true
@@ -1234,7 +1272,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "snmp_tBgpPeerNgConnState{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",tBgpPeerNgConnState!=\"established\"}",
+                        "expr": "snmp_tBgpPeerNgConnState{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",tBgpPeerNgConnState!=\"established\"}",
                         "instant": false,
                         "queryType": "range",
                         "range": true
@@ -1262,6 +1300,24 @@
                 },
                 {
                   "kind": "Transformation",
+                  "group": "filterFieldsByName",
+                  "spec": {
+                    "options": {
+                      "include": {
+                        "names": [
+                          "snmp_group",
+                          "snmp_target",
+                          "peer_group",
+                          "peer_as",
+                          "tBgpPeerNgConnState"
+                        ]
+                      }
+                    },
+                    "disabled": false
+                  }
+                },
+                {
+                  "kind": "Transformation",
                   "group": "organize",
                   "spec": {
                     "options": {
@@ -1270,40 +1326,50 @@
                         "Time": true,
                         "Value": true,
                         "__name__": true,
+                        "collector": true,
                         "deployment_host": true,
+                        "device_role": true,
                         "eventType": true,
                         "hw_serial": true,
+                        "instance": true,
                         "instrumentation_name": true,
                         "job": true,
+                        "job_snmp": true,
                         "local_as": true,
                         "mib_name": true,
                         "mib_table": true,
                         "objectIdentifier": true,
+                        "platform": true,
                         "provider": true,
+                        "service_instance_id": true,
                         "service_name": true,
+                        "site": true,
                         "src_addr": true,
                         "tBgpPeerNgOperStatus": true,
                         "tags_container_service": true,
-                        "tags_kentik_model": true
+                        "tags_kentik_model": true,
+                        "tenant": true
                       },
                       "indexByName": {
-                        "device_name": 0,
-                        "peer_as": 2,
-                        "peer_group": 1,
-                        "tBgpPeerNgConnState": 3
+                        "peer_as": 3,
+                        "peer_group": 2,
+                        "snmp_group": 0,
+                        "snmp_target": 1,
+                        "tBgpPeerNgConnState": 4
                       },
                       "renameByName": {
-                        "device_name": "Device",
                         "peer_as": "Peer AS",
                         "peer_group": "Peer Group",
+                        "snmp_group": "SNMP group",
+                        "snmp_target": "Device",
                         "tBgpPeerNgConnState": "State"
                       }
                     }
                   }
                 },
                 {
-                  "kind": "Transformation",
                   "group": "sortBy",
+                  "kind": "Transformation",
                   "spec": {
                     "options": {
                       "sort": [
@@ -1467,7 +1533,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "topk(10, sum by(snmp_target, snmp_group) (increase(snmp_tBgpPeerNgOperFlaps{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__range])))",
+                        "expr": "topk(10, sum by(snmp_target, snmp_group) (increase(snmp_tBgpPeerNgOperFlaps{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__range])))",
                         "instant": false,
                         "legendFormat": "{{snmp_target}} ({{snmp_group}})",
                         "queryType": "range",
@@ -1590,7 +1656,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "count(count by(snmp_target) (snmp_tmnxHwOperState{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"} != 2)) OR vector(0)",
+                        "expr": "count(count by(snmp_target) (snmp_tmnxHwOperState{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"} != 2)) OR vector(0)",
                         "instant": false,
                         "queryType": "range",
                         "range": true
@@ -1680,7 +1746,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "sort_desc(max by(snmp_target, snmp_group) (snmp_Temperature{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))",
+                        "expr": "sort_desc(max by(snmp_target, snmp_group) (snmp_Temperature{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))",
                         "instant": false,
                         "legendFormat": "{{snmp_target}} ({{snmp_group}})",
                         "queryType": "range",
@@ -1754,7 +1820,7 @@
                     {
                       "targetBlank": true,
                       "title": "View Device Details \u2192",
-                      "url": "/d/ktranslate-device-details?var-instance=${__field.labels.device_name}&dtab=Hardware%20Sensors&${__url_time_range}"
+                      "url": "/d/ktranslate-device-details?var-instance=${__field.labels.snmp_target}&dtab=Hardware%20Sensors&${__url_time_range}"
                     }
                   ]
                 },
@@ -1787,7 +1853,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "topk(10, max by(snmp_target, snmp_group) (snmp_Temperature{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))",
+                        "expr": "topk(10, max by(snmp_target, snmp_group) (snmp_Temperature{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))",
                         "instant": false,
                         "legendFormat": "{{snmp_target}} ({{snmp_group}})",
                         "queryType": "range",
@@ -1910,7 +1976,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "snmp_tmnxHwOperState{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",tmnxHwOperState=~\"failed|outOfService|diagnosing|resetPending|booting\"}",
+                        "expr": "snmp_tmnxHwOperState{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",tmnxHwOperState=~\"failed|outOfService|diagnosing|resetPending|booting\"}",
                         "instant": false,
                         "queryType": "range",
                         "range": true
@@ -1938,6 +2004,24 @@
                 },
                 {
                   "kind": "Transformation",
+                  "group": "filterFieldsByName",
+                  "spec": {
+                    "options": {
+                      "include": {
+                        "names": [
+                          "snmp_group",
+                          "snmp_target",
+                          "hw_class",
+                          "hw_name",
+                          "tmnxHwOperState"
+                        ]
+                      }
+                    },
+                    "disabled": false
+                  }
+                },
+                {
+                  "kind": "Transformation",
                   "group": "organize",
                   "spec": {
                     "options": {
@@ -1946,40 +2030,50 @@
                         "Time": true,
                         "Value": true,
                         "__name__": true,
+                        "collector": true,
                         "deployment_host": true,
+                        "device_role": true,
                         "eventType": true,
                         "hw_serial": true,
+                        "instance": true,
                         "instrumentation_name": true,
                         "job": true,
+                        "job_snmp": true,
                         "local_as": true,
                         "mib_name": true,
                         "mib_table": true,
                         "objectIdentifier": true,
+                        "platform": true,
                         "provider": true,
+                        "service_instance_id": true,
                         "service_name": true,
+                        "site": true,
                         "src_addr": true,
                         "tBgpPeerNgOperStatus": true,
                         "tags_container_service": true,
-                        "tags_kentik_model": true
+                        "tags_kentik_model": true,
+                        "tenant": true
                       },
                       "indexByName": {
-                        "device_name": 0,
                         "hw_class": 2,
-                        "hw_name": 1,
-                        "tmnxHwOperState": 3
+                        "hw_name": 3,
+                        "snmp_group": 0,
+                        "snmp_target": 1,
+                        "tmnxHwOperState": 4
                       },
                       "renameByName": {
-                        "device_name": "Device",
                         "hw_class": "Class",
                         "hw_name": "Component",
+                        "snmp_group": "SNMP group",
+                        "snmp_target": "Device",
                         "tmnxHwOperState": "State"
                       }
                     }
                   }
                 },
                 {
-                  "kind": "Transformation",
                   "group": "sortBy",
+                  "kind": "Transformation",
                   "spec": {
                     "options": {
                       "sort": [
@@ -2228,7 +2322,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "count(ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}) OR vector(0)",
+                        "expr": "count(ifOperStatus{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}) OR vector(0)",
                         "instant": false,
                         "queryType": "range",
                         "range": true
@@ -2311,7 +2405,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "count(ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",if_AdminStatus!=\"down\"}) OR vector(0)",
+                        "expr": "count(ifOperStatus{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",if_AdminStatus!=\"down\"}) OR vector(0)",
                         "instant": false,
                         "queryType": "range",
                         "range": true
@@ -2394,7 +2488,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "count(ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"} == 1) OR vector(0)",
+                        "expr": "count(ifOperStatus{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"} == 1) OR vector(0)",
                         "instant": false,
                         "queryType": "range",
                         "range": true
@@ -2477,7 +2571,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "{service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | device_name=~\"$snmp_target\"",
+                        "expr": "{service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | snmp_target=~\"$snmp_target\"",
                         "instant": false,
                         "queryType": "range",
                         "range": true
@@ -2653,7 +2747,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "topk(20, sum by(snmp_target, ifName, ifAlias, ifDescr, snmp_group) (rate(ifHCInOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",ifAlias=~\".*WAN.*\"}[$__rate_interval]) * 8) + sum by(snmp_target, ifName, ifAlias, ifDescr, snmp_group) (rate(ifHCOutOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",ifAlias=~\".*WAN.*\"}[$__rate_interval]) * 8))",
+                        "expr": "topk(20, sum by(snmp_target, ifName, ifAlias, ifDescr, snmp_group) (rate(ifHCInOctets{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",ifAlias=~\".*WAN.*\"}[$__rate_interval]) * 8) + sum by(snmp_target, ifName, ifAlias, ifDescr, snmp_group) (rate(ifHCOutOctets{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",ifAlias=~\".*WAN.*\"}[$__rate_interval]) * 8))",
                         "instant": true,
                         "queryType": "instant",
                         "range": false
@@ -2681,6 +2775,25 @@
                 },
                 {
                   "kind": "Transformation",
+                  "group": "filterFieldsByName",
+                  "spec": {
+                    "options": {
+                      "include": {
+                        "names": [
+                          "snmp_group",
+                          "snmp_target",
+                          "ifName",
+                          "ifAlias",
+                          "ifDescr",
+                          "Value"
+                        ]
+                      }
+                    },
+                    "disabled": false
+                  }
+                },
+                {
+                  "kind": "Transformation",
                   "group": "organize",
                   "spec": {
                     "options": {
@@ -2688,25 +2801,27 @@
                         "Time": true
                       },
                       "indexByName": {
-                        "Value": 4,
-                        "device_name": 0,
-                        "ifName": 1,
-                        "ifDescr": 3,
-                        "ifAlias": 2
+                        "Value": 5,
+                        "ifAlias": 3,
+                        "ifDescr": 4,
+                        "ifName": 2,
+                        "snmp_group": 0,
+                        "snmp_target": 1
                       },
                       "renameByName": {
                         "Value": "bps",
-                        "device_name": "Device",
-                        "ifName": "Interface",
+                        "ifAlias": "Alias",
                         "ifDescr": "Description",
-                        "ifAlias": "Alias"
+                        "ifName": "Interface",
+                        "snmp_group": "SNMP group",
+                        "snmp_target": "Device"
                       }
                     }
                   }
                 },
                 {
-                  "kind": "Transformation",
                   "group": "sortBy",
+                  "kind": "Transformation",
                   "spec": {
                     "options": {
                       "sort": [
@@ -2818,7 +2933,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "sum by(snmp_target, ifAlias, snmp_group) (rate(ifHCInOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",ifAlias=~\".*WAN.*\"}[$__rate_interval]) * 8) + sum by(snmp_target, ifAlias, snmp_group) (rate(ifHCOutOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",ifAlias=~\".*WAN.*\"}[$__rate_interval]) * 8)",
+                        "expr": "sum by(snmp_target, ifAlias, snmp_group) (rate(ifHCInOctets{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",ifAlias=~\".*WAN.*\"}[$__rate_interval]) * 8) + sum by(snmp_target, ifAlias, snmp_group) (rate(ifHCOutOctets{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",ifAlias=~\".*WAN.*\"}[$__rate_interval]) * 8)",
                         "instant": false,
                         "legendFormat": "{{snmp_target}} \u2014 {{ifAlias}} ({{snmp_group}})",
                         "queryType": "range",
@@ -2941,7 +3056,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "count(snmp_tmnxPhysChassisFanOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",tmnxPhysChassisFanOperStatus!=\"deviceStateInService\"}) OR vector(0)",
+                        "expr": "count(snmp_tmnxPhysChassisFanOperStatus{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",tmnxPhysChassisFanOperStatus!=\"deviceStateInService\"}) OR vector(0)",
                         "instant": false,
                         "queryType": "range",
                         "range": true
@@ -3031,7 +3146,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "count(snmp_tmnxPhysChassisPMOutputStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",tmnxPhysChassisPMOutputStatus=~\"failed|outOfService|degraded\"}) OR vector(0)",
+                        "expr": "count(snmp_tmnxPhysChassisPMOutputStatus{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",tmnxPhysChassisPMOutputStatus=~\"failed|outOfService|degraded\"}) OR vector(0)",
                         "instant": false,
                         "queryType": "range",
                         "range": true
@@ -3121,7 +3236,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "snmp_tmnxPhysChassisFanOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",tmnxPhysChassisFanOperStatus!=\"deviceStateInService\"}",
+                        "expr": "snmp_tmnxPhysChassisFanOperStatus{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",tmnxPhysChassisFanOperStatus!=\"deviceStateInService\"}",
                         "instant": false,
                         "queryType": "range",
                         "range": true
@@ -3149,6 +3264,23 @@
                 },
                 {
                   "kind": "Transformation",
+                  "group": "filterFieldsByName",
+                  "spec": {
+                    "options": {
+                      "include": {
+                        "names": [
+                          "snmp_group",
+                          "snmp_target",
+                          "Index",
+                          "tmnxPhysChassisFanOperStatus"
+                        ]
+                      }
+                    },
+                    "disabled": false
+                  }
+                },
+                {
+                  "kind": "Transformation",
                   "group": "organize",
                   "spec": {
                     "options": {
@@ -3156,38 +3288,48 @@
                         "Time": true,
                         "Value": true,
                         "__name__": true,
+                        "collector": true,
                         "deployment_host": true,
+                        "device_role": true,
                         "eventType": true,
                         "hw_serial": true,
+                        "instance": true,
                         "instrumentation_name": true,
                         "job": true,
+                        "job_snmp": true,
                         "local_as": true,
                         "mib_name": true,
                         "mib_table": true,
                         "objectIdentifier": true,
+                        "platform": true,
                         "provider": true,
+                        "service_instance_id": true,
                         "service_name": true,
+                        "site": true,
                         "src_addr": true,
                         "tBgpPeerNgOperStatus": true,
                         "tags_container_service": true,
-                        "tags_kentik_model": true
+                        "tags_kentik_model": true,
+                        "tenant": true
                       },
                       "indexByName": {
-                        "Index": 1,
-                        "device_name": 0,
-                        "tmnxPhysChassisFanOperStatus": 2
+                        "Index": 2,
+                        "snmp_group": 0,
+                        "snmp_target": 1,
+                        "tmnxPhysChassisFanOperStatus": 3
                       },
                       "renameByName": {
                         "Index": "Fan",
-                        "device_name": "Device",
+                        "snmp_group": "SNMP group",
+                        "snmp_target": "Device",
                         "tmnxPhysChassisFanOperStatus": "State"
                       }
                     }
                   }
                 },
                 {
-                  "kind": "Transformation",
                   "group": "sortBy",
+                  "kind": "Transformation",
                   "spec": {
                     "options": {
                       "sort": [
@@ -3357,7 +3499,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "snmp_tmnxPhysChassisPMOutputStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",tmnxPhysChassisPMOutputStatus!~\"online|notEquipped|unknown\"}",
+                        "expr": "snmp_tmnxPhysChassisPMOutputStatus{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",tmnxPhysChassisPMOutputStatus!~\"online|notEquipped|unknown\"}",
                         "instant": false,
                         "queryType": "range",
                         "range": true
@@ -3385,6 +3527,23 @@
                 },
                 {
                   "kind": "Transformation",
+                  "group": "filterFieldsByName",
+                  "spec": {
+                    "options": {
+                      "include": {
+                        "names": [
+                          "snmp_group",
+                          "snmp_target",
+                          "Index",
+                          "tmnxPhysChassisPMOutputStatus"
+                        ]
+                      }
+                    },
+                    "disabled": false
+                  }
+                },
+                {
+                  "kind": "Transformation",
                   "group": "organize",
                   "spec": {
                     "options": {
@@ -3392,38 +3551,48 @@
                         "Time": true,
                         "Value": true,
                         "__name__": true,
+                        "collector": true,
                         "deployment_host": true,
+                        "device_role": true,
                         "eventType": true,
                         "hw_serial": true,
+                        "instance": true,
                         "instrumentation_name": true,
                         "job": true,
+                        "job_snmp": true,
                         "local_as": true,
                         "mib_name": true,
                         "mib_table": true,
                         "objectIdentifier": true,
+                        "platform": true,
                         "provider": true,
+                        "service_instance_id": true,
                         "service_name": true,
+                        "site": true,
                         "src_addr": true,
                         "tBgpPeerNgOperStatus": true,
                         "tags_container_service": true,
-                        "tags_kentik_model": true
+                        "tags_kentik_model": true,
+                        "tenant": true
                       },
                       "indexByName": {
-                        "Index": 1,
-                        "device_name": 0,
-                        "tmnxPhysChassisPMOutputStatus": 2
+                        "Index": 2,
+                        "snmp_group": 0,
+                        "snmp_target": 1,
+                        "tmnxPhysChassisPMOutputStatus": 3
                       },
                       "renameByName": {
                         "Index": "PSU",
-                        "device_name": "Device",
+                        "snmp_group": "SNMP group",
+                        "snmp_target": "Device",
                         "tmnxPhysChassisPMOutputStatus": "State"
                       }
                     }
                   }
                 },
                 {
-                  "kind": "Transformation",
                   "group": "sortBy",
+                  "kind": "Transformation",
                   "spec": {
                     "options": {
                       "sort": [
@@ -3593,7 +3762,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "count by (snmp_group) (count by (snmp_target, snmp_group) (ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))",
+                        "expr": "count by (snmp_group) (count by (snmp_target, snmp_group) (ifOperStatus{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))",
                         "instant": true,
                         "legendFormat": "{{snmp_group}}",
                         "queryType": "instant",
@@ -3683,7 +3852,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "count by (tags_kentik_model) (count by (snmp_target, tags_kentik_model) (ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))",
+                        "expr": "count by (tags_kentik_model) (count by (snmp_target, tags_kentik_model) (ifOperStatus{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))",
                         "instant": true,
                         "legendFormat": "{{tags_kentik_model}}",
                         "queryType": "instant",
@@ -3773,7 +3942,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "count by (snmp_group) (count by (snmp_target, snmp_group) (ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))",
+                        "expr": "count by (snmp_group) (count by (snmp_target, snmp_group) (ifOperStatus{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))",
                         "instant": true,
                         "legendFormat": "{{snmp_group}}",
                         "queryType": "instant",
@@ -4051,7 +4220,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "topk(10, sum by(snmp_target, snmp_group) (rate(ifHCOutOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval]) * 8))",
+                        "expr": "topk(10, sum by(snmp_target, snmp_group) (rate(ifHCOutOctets{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval]) * 8))",
                         "instant": false,
                         "legendFormat": "{{snmp_target}} ({{snmp_group}})",
                         "queryType": "range",
@@ -4490,7 +4659,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "sort_desc(avg by (snmp_group) (max by(snmp_target, snmp_group) (snmp_CPU{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})))",
+                        "expr": "sort_desc(avg by (snmp_group) (max by(snmp_target, snmp_group) (snmp_CPU{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})))",
                         "instant": true,
                         "legendFormat": "{{snmp_group}}",
                         "queryType": "instant",
@@ -4622,7 +4791,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "sort_desc(sum by (snmp_group) (rate(ifHCInOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval]) * 8) + sum by (snmp_group) (rate(ifHCOutOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval]) * 8))",
+                        "expr": "sort_desc(sum by (snmp_group) (rate(ifHCInOctets{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval]) * 8) + sum by (snmp_group) (rate(ifHCOutOctets{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval]) * 8))",
                         "instant": true,
                         "legendFormat": "{{snmp_group}}",
                         "queryType": "instant",
@@ -4745,7 +4914,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "sort_desc((count by(snmp_group) (ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",if_AdminStatus!=\"down\"} == 2)) OR (count by (snmp_group) (ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}) * 0))",
+                        "expr": "sort_desc((count by(snmp_group) (ifOperStatus{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",if_AdminStatus!=\"down\"} == 2)) OR (count by (snmp_group) (ifOperStatus{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}) * 0))",
                         "instant": true,
                         "legendFormat": "{{snmp_group}}",
                         "queryType": "instant",
@@ -4871,7 +5040,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "topk(10, sum by(snmp_target, snmp_group) (rate(ifHCInOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval]) * 8))",
+                        "expr": "topk(10, sum by(snmp_target, snmp_group) (rate(ifHCInOctets{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval]) * 8))",
                         "instant": false,
                         "legendFormat": "{{snmp_target}} ({{snmp_group}})",
                         "queryType": "range",
@@ -4994,9 +5163,9 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "sum by (device_name) (count_over_time({service_name=~\"ktranslate.*\"} | json | instrumentation_name=\"ktranslate-syslog\" | device_name=~\"$snmp_target\" [$__interval]))",
+                        "expr": "sum by (snmp_target) (count_over_time({service_name=~\"ktranslate.*\"} | json | instrumentation_name=\"ktranslate-syslog\" | snmp_target=~\"$snmp_target\" [$__interval]))",
                         "instant": false,
-                        "legendFormat": "{{device_name}}",
+                        "legendFormat": "{{snmp_target}}",
                         "queryType": "range",
                         "range": true
                       }
@@ -5115,9 +5284,9 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "sum by (device_name) (count_over_time({service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | device_name=~\"$snmp_target\" [$__interval]))",
+                        "expr": "sum by (snmp_target) (count_over_time({service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | snmp_target=~\"$snmp_target\" [$__interval]))",
                         "instant": false,
-                        "legendFormat": "{{device_name}}",
+                        "legendFormat": "{{snmp_target}}",
                         "queryType": "range",
                         "range": true
                       }
@@ -5236,7 +5405,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "sum by (device_name) (count_over_time({service_name=~\"ktranslate.*\"} | json | instrumentation_name=\"ktranslate-syslog\" | device_name=~\"$snmp_target\" [$__range]))",
+                        "expr": "sum by (snmp_target) (count_over_time({service_name=~\"ktranslate.*\"} | json | instrumentation_name=\"ktranslate-syslog\" | snmp_target=~\"$snmp_target\" [$__range]))",
                         "instant": true,
                         "queryType": "instant",
                         "range": false
@@ -5258,7 +5427,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "sum by (device_name) (count_over_time({service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | device_name=~\"$snmp_target\" [$__range]))",
+                        "expr": "sum by (snmp_target) (count_over_time({service_name=~\"ktranslate.*\"} | json | eventType=\"KSnmpTrap\" | snmp_target=~\"$snmp_target\" [$__range]))",
                         "instant": true,
                         "queryType": "instant",
                         "range": false
@@ -5282,7 +5451,7 @@
                   "group": "joinByField",
                   "spec": {
                     "options": {
-                      "byField": "device_name",
+                      "byField": "snmp_target",
                       "mode": "outer"
                     }
                   }
@@ -5600,7 +5769,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "{service_name=~\"ktranslate.*\"} | json | instrumentation_name=\"ktranslate-syslog\" | device_name=~\"$snmp_target\"",
+                        "expr": "{service_name=~\"ktranslate.*\"} | json | instrumentation_name=\"ktranslate-syslog\" | snmp_target=~\"$snmp_target\"",
                         "instant": false,
                         "queryType": "range",
                         "range": true
@@ -5668,7 +5837,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by(snmp_target, snmp_group) (last_over_time(snmp_CPU{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[1h]))",
+                        "expr": "max by(snmp_target, snmp_group) (last_over_time(snmp_CPU{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[1h]))",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{snmp_target}}",
@@ -5692,7 +5861,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by(snmp_target) (snmp_PollingHealth{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})",
+                        "expr": "max by(snmp_target) (snmp_PollingHealth{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{snmp_target}}",
@@ -5716,7 +5885,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "count by(snmp_target) (last_over_time(ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",if_AdminStatus!=\"down\"}[1h]) == 2)",
+                        "expr": "count by(snmp_target) (last_over_time(ifOperStatus{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",if_AdminStatus!=\"down\"}[1h]) == 2)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{snmp_target}} {{ifDescr}}",
@@ -5740,7 +5909,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "sum by(snmp_target) (increase(ifHCInOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__range]))",
+                        "expr": "sum by(snmp_target) (increase(ifHCInOctets{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__range]))",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{snmp_target}}",
@@ -5764,7 +5933,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "sum by(snmp_target) (increase(ifHCOutOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__range]))",
+                        "expr": "sum by(snmp_target) (increase(ifHCOutOctets{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__range]))",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{snmp_target}}",
@@ -5788,7 +5957,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by(snmp_target) (last_over_time(snmp_MemoryUtilization{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[1h]))",
+                        "expr": "max by(snmp_target) (last_over_time(snmp_MemoryUtilization{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[1h]))",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{snmp_target}}",
@@ -5812,7 +5981,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "count by(snmp_target) (last_over_time(ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[1h]))",
+                        "expr": "count by(snmp_target) (last_over_time(ifOperStatus{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[1h]))",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{snmp_target}} {{ifDescr}}",
@@ -5831,7 +6000,7 @@
                   "group": "joinByField",
                   "spec": {
                     "options": {
-                      "byField": "device_name",
+                      "byField": "snmp_target",
                       "mode": "outer"
                     }
                   }
@@ -5866,8 +6035,8 @@
                         "Value #E": 8,
                         "Value #F": 4,
                         "Value #G": 5,
-                        "device_name": 0,
-                        "snmp_group": 1
+                        "snmp_group": 0,
+                        "snmp_target": 1
                       },
                       "renameByName": {
                         "Value #A": "cpu",
@@ -5877,7 +6046,8 @@
                         "Value #E": "traffic_out",
                         "Value #F": "memory",
                         "Value #G": "total_interfaces",
-                        "snmp_group": "SNMP Group"
+                        "snmp_group": "SNMP group",
+                        "snmp_target": "Device"
                       }
                     }
                   }
@@ -5940,7 +6110,7 @@
                           {
                             "targetBlank": true,
                             "title": "View Device Details \u2192",
-                            "url": "/d/ktranslate-device-details?var-instance=${__data.fields.snmp_target}&dtab=Overview&${__url_time_range}"
+                            "url": "/d/ktranslate-device-details?var-instance=${__data.fields.Device}&dtab=Overview&${__url_time_range}"
                           }
                         ]
                       }
@@ -5975,7 +6145,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "sort_desc((count by(snmp_target, snmp_group) (ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",if_AdminStatus!=\"down\"} == 2)) OR (max by(snmp_target, snmp_group) (snmp_CPU{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}) * 0))",
+                        "expr": "sort_desc((count by(snmp_target, snmp_group) (ifOperStatus{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",if_AdminStatus!=\"down\"} == 2)) OR (max by(snmp_target, snmp_group) (snmp_CPU{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}) * 0))",
                         "instant": false,
                         "legendFormat": "{{snmp_target}} ({{snmp_group}})",
                         "queryType": "range",
@@ -6048,7 +6218,7 @@
                     {
                       "targetBlank": true,
                       "title": "View Device Details \u2192",
-                      "url": "/d/ktranslate-device-details?var-instance=${__field.labels.device_name}&dtab=Interfaces&${__url_time_range}"
+                      "url": "/d/ktranslate-device-details?var-instance=${__field.labels.snmp_target}&dtab=Interfaces&${__url_time_range}"
                     }
                   ]
                 },
@@ -6081,7 +6251,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "sort_desc(\n  count by(snmp_target, snmp_group) (ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",if_AdminStatus!=\"down\"} == 1)\n  /\n  count by(snmp_target, snmp_group) (ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",if_AdminStatus!=\"down\"})\n  * 100\n)",
+                        "expr": "sort_desc(\n  count by(snmp_target, snmp_group) (ifOperStatus{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",if_AdminStatus!=\"down\"} == 1)\n  /\n  count by(snmp_target, snmp_group) (ifOperStatus{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",if_AdminStatus!=\"down\"})\n  * 100\n)",
                         "instant": false,
                         "legendFormat": "{{snmp_target}} ({{snmp_group}})",
                         "queryType": "range",
@@ -6156,7 +6326,7 @@
                     {
                       "targetBlank": true,
                       "title": "View Device Details \u2192",
-                      "url": "/d/ktranslate-device-details?var-instance=${__field.labels.device_name}&dtab=Interfaces&${__url_time_range}"
+                      "url": "/d/ktranslate-device-details?var-instance=${__field.labels.snmp_target}&dtab=Interfaces&${__url_time_range}"
                     }
                   ]
                 },
@@ -6189,7 +6359,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "sort_desc(max by(snmp_target, snmp_group) (snmp_CPU{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))",
+                        "expr": "sort_desc(max by(snmp_target, snmp_group) (snmp_CPU{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))",
                         "instant": false,
                         "legendFormat": "{{snmp_target}} ({{snmp_group}})",
                         "queryType": "range",
@@ -6264,7 +6434,7 @@
                     {
                       "targetBlank": true,
                       "title": "View Device Details \u2192",
-                      "url": "/d/ktranslate-device-details?var-instance=${__field.labels.device_name}&dtab=Overview&${__url_time_range}"
+                      "url": "/d/ktranslate-device-details?var-instance=${__field.labels.snmp_target}&dtab=Overview&${__url_time_range}"
                     }
                   ]
                 },
@@ -6297,7 +6467,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "topk(10, max by(snmp_target, snmp_group) (snmp_CPU{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))",
+                        "expr": "topk(10, max by(snmp_target, snmp_group) (snmp_CPU{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))",
                         "instant": false,
                         "legendFormat": "{{snmp_target}} ({{snmp_group}})",
                         "queryType": "range",
@@ -6426,7 +6596,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "(sum by(snmp_target, snmp_group) (rate(ifHCInOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval])) + sum by(snmp_target, snmp_group) (rate(ifHCOutOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval]))) * 8",
+                        "expr": "(sum by(snmp_target, snmp_group) (rate(ifHCInOctets{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval])) + sum by(snmp_target, snmp_group) (rate(ifHCOutOctets{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval]))) * 8",
                         "instant": false,
                         "legendFormat": "{{snmp_target}} ({{snmp_group}})",
                         "queryType": "range",
@@ -6556,7 +6726,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "count(count by(snmp_target) (snmp_PollingHealth{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))",
+                        "expr": "count(count by(snmp_target) (snmp_PollingHealth{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))",
                         "instant": false,
                         "legendFormat": "Total Devices",
                         "queryType": "range",
@@ -6640,7 +6810,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "(count(ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",if_AdminStatus!=\"down\"} == 2)) OR vector(0)",
+                        "expr": "(count(ifOperStatus{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",if_AdminStatus!=\"down\"} == 2)) OR vector(0)",
                         "instant": false,
                         "queryType": "range",
                         "range": true
@@ -6726,7 +6896,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "avg(max by(snmp_target) (snmp_CPU{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))",
+                        "expr": "avg(max by(snmp_target) (snmp_CPU{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))",
                         "instant": false,
                         "queryType": "range",
                         "range": true
@@ -6818,7 +6988,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "sum(rate(ifHCInOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval]) * 8) + sum(rate(ifHCOutOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval]) * 8)",
+                        "expr": "sum(rate(ifHCInOctets{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval]) * 8) + sum(rate(ifHCOutOctets{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval]) * 8)",
                         "instant": true,
                         "queryType": "instant",
                         "range": false
@@ -6905,7 +7075,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "count(count by(snmp_target) (snmp_PollingHealth{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))\n- (\n  count(count by(snmp_target) (snmp_PollingHealth{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"} offset 24h))\n  or\n  count(count by(snmp_target) (snmp_PollingHealth{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))\n)",
+                        "expr": "count(count by(snmp_target) (snmp_PollingHealth{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))\n- (\n  count(count by(snmp_target) (snmp_PollingHealth{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"} offset 24h))\n  or\n  count(count by(snmp_target) (snmp_PollingHealth{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))\n)",
                         "instant": false,
                         "queryType": "range",
                         "range": true
@@ -6991,7 +7161,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "(count(ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",if_AdminStatus!=\"down\"} == 2) or vector(0))\n- (\n  (count(ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",if_AdminStatus!=\"down\"} offset 24h == 2) or vector(0))\n  or\n  (count(ifOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",if_AdminStatus!=\"down\"} == 2) or vector(0))\n)",
+                        "expr": "(count(ifOperStatus{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",if_AdminStatus!=\"down\"} == 2) or vector(0))\n- (\n  (count(ifOperStatus{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",if_AdminStatus!=\"down\"} offset 24h == 2) or vector(0))\n  or\n  (count(ifOperStatus{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",if_AdminStatus!=\"down\"} == 2) or vector(0))\n)",
                         "instant": false,
                         "queryType": "range",
                         "range": true
@@ -7077,7 +7247,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "avg(max by(snmp_target) (snmp_CPU{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))\n- (\n  avg(max by(snmp_target) (snmp_CPU{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"} offset 24h))\n  or\n  avg(max by(snmp_target) (snmp_CPU{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))\n)",
+                        "expr": "avg(max by(snmp_target) (snmp_CPU{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))\n- (\n  avg(max by(snmp_target) (snmp_CPU{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"} offset 24h))\n  or\n  avg(max by(snmp_target) (snmp_CPU{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))\n)",
                         "instant": false,
                         "queryType": "range",
                         "range": true
@@ -7169,7 +7339,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "(sum(rate(ifHCInOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval]) * 8) + sum(rate(ifHCOutOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval]) * 8))\n- (\n  (sum(rate(ifHCInOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval] offset 24h) * 8) + sum(rate(ifHCOutOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval] offset 24h) * 8))\n  or\n  (sum(rate(ifHCInOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval]) * 8) + sum(rate(ifHCOutOctets{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval]) * 8))\n)",
+                        "expr": "(sum(rate(ifHCInOctets{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval]) * 8) + sum(rate(ifHCOutOctets{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval]) * 8))\n- (\n  (sum(rate(ifHCInOctets{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval] offset 24h) * 8) + sum(rate(ifHCOutOctets{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval] offset 24h) * 8))\n  or\n  (sum(rate(ifHCInOctets{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval]) * 8) + sum(rate(ifHCOutOctets{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}[$__rate_interval]) * 8))\n)",
                         "instant": false,
                         "queryType": "range",
                         "range": true
@@ -8442,7 +8612,7 @@
           "ktranslate"
         ],
         "asDropdown": true,
-        "targetBlank": true,
+        "targetBlank": false,
         "includeVars": true,
         "keepTime": true
       }

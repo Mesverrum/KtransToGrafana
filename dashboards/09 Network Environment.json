@@ -39,7 +39,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "max(snmp_Temperature{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}) OR vector(0)",
+                        "expr": "max(snmp_Temperature{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}) OR vector(0)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -105,7 +105,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "sort_desc(max by(snmp_target) (snmp_Temperature{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))",
+                        "expr": "sort_desc(max by(snmp_target) (snmp_Temperature{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}))",
                         "instant": true,
                         "legendFormat": "{{snmp_target}}",
                         "range": false
@@ -186,7 +186,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "max by(snmp_target) (snmp_Temperature{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})",
+                        "expr": "max by(snmp_target) (snmp_Temperature{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})",
                         "instant": false,
                         "legendFormat": "{{snmp_target}}",
                         "range": true
@@ -249,7 +249,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "count(snmp_tmnxPhysChassisFanOperStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"} != 2) OR vector(0)",
+                        "expr": "count(snmp_tmnxPhysChassisFanOperStatus{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"} != 2) OR vector(0)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -315,7 +315,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "count(snmp_tmnxPhysChassisPMOutputStatus{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",tmnxPhysChassisPMOutputStatus!~\"online|notEquipped\"}) OR vector(0)",
+                        "expr": "count(snmp_tmnxPhysChassisPMOutputStatus{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",tmnxPhysChassisPMOutputStatus!~\"online|notEquipped\"}) OR vector(0)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -381,7 +381,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "count by(snmp_target, entity_name, entity_sensor_type) ({__name__=~\"(?i)snmp_.*(entSensor|dBm|optical|rxPower|txPower).*\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}) OR on() vector(0)",
+                        "expr": "count by(snmp_target, entity_name, entity_sensor_type) ({collector=\"ktranslate\",__name__=~\"(?i)snmp_.*(entSensor|dBm|optical|rxPower|txPower).*\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}) OR on() vector(0)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -394,24 +394,24 @@
               ],
               "transformations": [
                 {
-                  "kind": "labelsToFields",
-                  "group": "",
+                  "kind": "Transformation",
+                  "group": "labelsToFields",
                   "spec": {
                     "disabled": false,
                     "options": null
                   }
                 },
                 {
-                  "kind": "merge",
-                  "group": "",
+                  "kind": "Transformation",
+                  "group": "merge",
                   "spec": {
                     "disabled": false,
                     "options": null
                   }
                 },
                 {
-                  "kind": "organize",
-                  "group": "",
+                  "kind": "Transformation",
+                  "group": "organize",
                   "spec": {
                     "disabled": false,
                     "options": {
@@ -425,12 +425,16 @@
                         "service_name": true,
                         "src_addr": true
                       },
-                      "indexByName": {},
+                      "indexByName": {
+                        "entity_name": 2,
+                        "entity_sensor_type": 1,
+                        "snmp_target": 0
+                      },
                       "renameByName": {
                         "__name__": "Metric",
-                        "device_name": "Device",
                         "entity_name": "Sensor",
-                        "entity_sensor_type": "Type"
+                        "entity_sensor_type": "Type",
+                        "snmp_target": "Device"
                       }
                     }
                   }
@@ -481,7 +485,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "count by(snmp_target) ({__name__=~\"(?i)snmp_.*(ups|battery|runtime|charge).*\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}) OR on() vector(0)",
+                        "expr": "count by(snmp_target) ({collector=\"ktranslate\",__name__=~\"(?i)snmp_.*(ups|battery|runtime|charge).*\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}) OR on() vector(0)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -494,24 +498,24 @@
               ],
               "transformations": [
                 {
-                  "kind": "labelsToFields",
-                  "group": "",
+                  "kind": "Transformation",
+                  "group": "labelsToFields",
                   "spec": {
                     "disabled": false,
                     "options": null
                   }
                 },
                 {
-                  "kind": "merge",
-                  "group": "",
+                  "kind": "Transformation",
+                  "group": "merge",
                   "spec": {
                     "disabled": false,
                     "options": null
                   }
                 },
                 {
-                  "kind": "organize",
-                  "group": "",
+                  "kind": "Transformation",
+                  "group": "organize",
                   "spec": {
                     "disabled": false,
                     "options": {
@@ -525,10 +529,12 @@
                         "service_name": true,
                         "src_addr": true
                       },
-                      "indexByName": {},
+                      "indexByName": {
+                        "snmp_target": 0
+                      },
                       "renameByName": {
                         "__name__": "Metric",
-                        "device_name": "Device"
+                        "snmp_target": "Device"
                       }
                     }
                   }
@@ -579,7 +585,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "{__name__=~\"(?i)snmp_.*(entSensorValue|Temperature|Humidity|PercentRH).*\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}",
+                        "expr": "{__name__=~\"(?i)snmp_.*(entSensorValue|Temperature|Humidity|PercentRH).*\",collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -592,43 +598,84 @@
               ],
               "transformations": [
                 {
-                  "kind": "labelsToFields",
-                  "group": "",
+                  "kind": "Transformation",
+                  "group": "labelsToFields",
                   "spec": {
                     "disabled": false,
                     "options": null
                   }
                 },
                 {
-                  "kind": "merge",
-                  "group": "",
+                  "kind": "Transformation",
+                  "group": "merge",
                   "spec": {
                     "disabled": false,
                     "options": null
                   }
                 },
                 {
-                  "kind": "organize",
-                  "group": "",
+                  "kind": "Transformation",
+                  "group": "filterFieldsByName",
+                  "spec": {
+                    "disabled": false,
+                    "options": {
+                      "include": {
+                        "names": [
+                          "snmp_group",
+                          "snmp_target",
+                          "__name__",
+                          "hw_name",
+                          "Value"
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "group": "organize",
+                  "kind": "Transformation",
                   "spec": {
                     "disabled": false,
                     "options": {
                       "excludeByName": {
+                        "Index": true,
                         "Time": true,
-                        "Value": true,
-                        "__name__": true,
+                        "collector": true,
                         "deployment_host": true,
+                        "device_role": true,
+                        "hw_class": true,
+                        "hw_serial": true,
+                        "instance": true,
                         "instrumentation_name": true,
                         "job": true,
+                        "job_snmp": true,
+                        "mib_name": true,
+                        "mib_table": true,
+                        "platform": true,
+                        "service_instance_id": true,
                         "service_name": true,
-                        "src_addr": true
+                        "site": true,
+                        "snmp_variant": true,
+                        "src_addr": true,
+                        "tags_kentik_model": true,
+                        "tenant": true,
+                        "tmnxChassisIndex": true,
+                        "tmnxHwIndex": true,
+                        "tmnxHwOperState": true
                       },
-                      "indexByName": {},
+                      "indexByName": {
+                        "Value": 4,
+                        "__name__": 2,
+                        "hw_name": 3,
+                        "snmp_group": 0,
+                        "snmp_target": 1
+                      },
                       "renameByName": {
                         "Value": "Value",
                         "__name__": "Metric",
-                        "device_name": "Device",
-                        "snmp_group": "Group"
+                        "hw_name": "Component",
+                        "snmp_group": "SNMP group",
+                        "snmp_target": "Device"
                       }
                     }
                   }

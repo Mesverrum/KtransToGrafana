@@ -44,6 +44,11 @@ envsubst --version
 
 You'll point ktranslate at a subnet and SNMP credentials; discovery works out which credential each device uses.
 
+There are two kinds of config file, and you will touch both:
+
+- **`.env`** (repo root, copied in step 2) holds settings for the whole stack: your Grafana Cloud OTLP credentials. Optional NetBox, AWS, and Grafana API settings also go here.
+- **`groups/<name>.env`** (copied in step 3) holds SNMP settings for one set of devices: the subnet to scan (`TARGETS`) and the community or SNMPv3 credentials. Each group file becomes its own poller, so add another file for another set of devices.
+
 **1. Clone.**
 
 ```
@@ -136,7 +141,7 @@ Then import the others (`01`, `02`, `04`–`10`). When Grafana asks for a data s
 If the dashboards are still empty after a couple of minutes, then check the hops — [troubleshooting/bring-up.md](troubleshooting/bring-up.md). This path has **no** `kentik_snmp_DeviceMetrics` series (that name is AWS `integrations/snmp`). A quick Explore query on the default Prometheus data source:
 
 ```
-count by (tags_snmp_group, device_name) (kentik_snmp_CPU)
+count by (snmp_group, snmp_target) (snmp_CPU)
 ```
 
 One row per polled device. `state/devices-onboarding.yaml` is what discovery kept. Confirm Alloy on this host (`curl -s http://localhost:12346/metrics | grep otelcol_receiver_accepted`) before chasing Grafana Cloud, then `make logs` / `snmpwalk` ([troubleshooting/snmp.md](troubleshooting/snmp.md)). More queries: [docs/grafana.md](docs/grafana.md).

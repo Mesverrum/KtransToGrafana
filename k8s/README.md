@@ -44,7 +44,7 @@ kubectl -n ktrans get cm ktrans-collector-identity -o yaml
 Then in Grafana Cloud Explore:
 
 ```
-count by (tags_snmp_group, device_name) (kentik_snmp_PollingHealth)
+count by (snmp_group, snmp_target) (snmp_PollingHealth)
 ```
 
 Full operator notes: [docs/kubernetes.md](../docs/kubernetes.md). Limitations and the customer wording: [LIMITATIONS.md](LIMITATIONS.md).

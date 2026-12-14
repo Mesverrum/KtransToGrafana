@@ -150,7 +150,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by(snmp_target, src_addr, service_name) (last_over_time(snmp_PollingHealth{snmp_group=~\"$snmp_group\"}[$__range]))",
+                        "expr": "max by(snmp_target, src_addr, service_name) (last_over_time(snmp_PollingHealth{collector=\"ktranslate\",snmp_group=~\"$snmp_group\"}[$__range]))",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{snmp_target}} ({{service_name}})",
@@ -173,13 +173,14 @@
                         "Time": true
                       },
                       "indexByName": {
-                        "Polling Health": 3,
-                        "device_name": 0,
-                        "service_name": 1,
-                        "src_addr": 2
+                        "service_name": 0,
+                        "src_addr": 2,
+                        "Value": 3,
+                        "snmp_target": 1
                       },
                       "renameByName": {
-                        "Value": "Polling Health"
+                        "Value": "Polling Health",
+                        "snmp_target": "Device"
                       }
                     }
                   }
@@ -199,7 +200,7 @@
                 "sortBy": [
                   {
                     "desc": false,
-                    "displayName": "device_name"
+                    "displayName": "snmp_target"
                   }
                 ]
               },
@@ -266,7 +267,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by(snmp_target, src_addr, SysName, service_name) (last_over_time(sysUpTime{snmp_group=~\"$snmp_group\"}[$__range]))",
+                        "expr": "max by(snmp_target, src_addr, SysName, service_name) (last_over_time(sysUpTime{collector=\"ktranslate\",snmp_group=~\"$snmp_group\"}[$__range]))",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{snmp_target}} ({{service_name}})",
@@ -290,13 +291,14 @@
                       },
                       "indexByName": {
                         "SysName": 3,
-                        "Uptime (sec)": 4,
-                        "device_name": 0,
-                        "service_name": 1,
-                        "src_addr": 2
+                        "service_name": 0,
+                        "src_addr": 2,
+                        "Value": 4,
+                        "snmp_target": 1
                       },
                       "renameByName": {
-                        "Value": "Uptime (sec)"
+                        "Value": "Uptime (sec)",
+                        "snmp_target": "Device"
                       }
                     }
                   }
@@ -316,7 +318,7 @@
                 "sortBy": [
                   {
                     "desc": false,
-                    "displayName": "device_name"
+                    "displayName": "snmp_target"
                   }
                 ]
               },
@@ -500,7 +502,7 @@
                   "showLineNumbers": false,
                   "showMiniMap": false
                 },
-                "content": "### Reading the Prometheus tables\n\n**Device Polling Health** \u2014 lists every device with `kentik_snmp_PollingHealth = 1` currently reaching Prometheus. A device absent from this table has a complete pipeline break somewhere upstream.\n\n**Device Uptime & Status** \u2014 SNMP uptime confirms the device is reachable. Cross-reference with Polling Health:\n- **High uptime + in Polling Health** \u2192 healthy \u2705\n- **High uptime + missing from Polling Health** \u2192 device is up but ktranslate is not delivering its metrics (check Upload Failures panels for the container that polls this device)\n- **Missing from both tables** \u2192 ktranslate may not be polling it at all, or polls are failing silently\n\n### Tracing a missing device end-to-end\n1. Find the container \u2192 search Loki for the device name to see which `host_name` emits logs for it.\n2. Check that container's upload failure rate in the **Upload Failures by Container** panel.\n3. If ResourceExhausted errors are spiking on that container, the entire batch (including this device) is being dropped before Alloy.\n4. Fix the batch size issue first \u2014 once uploads succeed, the device should appear in the Polling Health table within one poll interval.",
+                "content": "### Reading the Prometheus tables\n\n**Device Polling Health** \u2014 lists every device with `snmp_PollingHealth` currently reaching Prometheus. A device absent from this table has a complete pipeline break somewhere upstream.\n\n**Device Uptime & Status** \u2014 SNMP uptime confirms the device is reachable. Cross-reference with Polling Health:\n- **High uptime + in Polling Health** \u2192 healthy \u2705\n- **High uptime + missing from Polling Health** \u2192 device is up but ktranslate is not delivering its metrics (check Upload Failures panels for the container that polls this device)\n- **Missing from both tables** \u2192 ktranslate may not be polling it at all, or polls are failing silently\n\n### Tracing a missing device end-to-end\n1. Find the container \u2192 search Loki for the device name to see which `host_name` emits logs for it.\n2. Check that container's upload failure rate in the **Upload Failures by Container** panel.\n3. If ResourceExhausted errors are spiking on that container, the entire batch (including this device) is being dropped before Alloy.\n4. Fix the batch size issue first \u2014 once uploads succeed, the device should appear in the Polling Health table within one poll interval.",
                 "mode": "markdown"
               },
               "fieldConfig": {
@@ -1077,7 +1079,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "last_over_time(kentik_ktranslate_chf_kkc_baseserver_healthcheck_execution_time[6h])",
+                        "expr": "(last_over_time(kentik_ktranslate_chf_kkc_baseserver_healthcheck_execution_time[6h])) or on() label_replace(label_replace(label_replace(label_replace(vector(0), \"service_name\", \"__no_data__\", \"\", \"\"), \"mean\", \"0\", \"\", \"\"), \"key_99_percentile\", \"0\", \"\", \"\"), \"max\", \"0\", \"\", \"\")",
                         "format": "table",
                         "instant": true,
                         "range": false
@@ -1095,7 +1097,7 @@
                       "group": "__expr__",
                       "version": "v0",
                       "spec": {
-                        "expression": "SELECT service_name AS container_service, MAX(CAST(mean AS DOUBLE))/100 AS mean_ms, MAX(CAST(key_99_percentile AS DOUBLE))/100 AS p99_ms, MAX(CAST(max AS DOUBLE))/100 AS max_ms FROM A GROUP BY service_name",
+                        "expression": "SELECT service_name AS container_service, MAX(CAST(mean AS DOUBLE))/100 AS mean_ms, MAX(CAST(key_99_percentile AS DOUBLE))/100 AS p99_ms, MAX(CAST(max AS DOUBLE))/100 AS max_ms FROM A WHERE service_name != '__no_data__' GROUP BY service_name",
                         "type": "sql"
                       }
                     },
@@ -1334,7 +1336,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "max by(snmp_target, service_name) (last_over_time(up{snmp_group=~\"$snmp_group\"}[$__range]))",
+                        "expr": "max by(snmp_target, service_name) (last_over_time(up{collector=\"ktranslate\",snmp_group=~\"$snmp_group\"}[$__range]))",
                         "instant": true,
                         "legendFormat": "{{snmp_target}} ({{service_name}})",
                         "queryType": "instant",
@@ -1370,12 +1372,13 @@
                         "Time": true
                       },
                       "indexByName": {
-                        "Value": 1,
-                        "device_name": 0
+                        "Value": 2,
+                        "service_name": 0,
+                        "snmp_target": 1
                       },
                       "renameByName": {
                         "Value": "Polling Status",
-                        "device_name": "Device"
+                        "snmp_target": "Device"
                       }
                     }
                   }
@@ -2856,7 +2859,7 @@
         "spec": {
           "id": 40,
           "title": "KTranslate Containers (CHF heartbeat)",
-          "description": "Per-container build version and last CHF heartbeat via baseserver_healthcheck_execution_total (OTLP service_name label).",
+          "description": "Per-container type (svc label) and last CHF heartbeat via baseserver_healthcheck_execution_total (OTLP service_name label). Build version is not shown: ktranslate does not stamp a version label on CHF metrics, and the lab image logs a blank version.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -2873,7 +2876,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "max by(service_name, ver) (last_over_time(kentik_ktranslate_chf_kkc_baseserver_healthcheck_execution_total[6h]))",
+                        "expr": "(max by(service_name, svc) (last_over_time(kentik_ktranslate_chf_kkc_baseserver_healthcheck_execution_total[6h]))) or on() label_replace(label_replace(vector(0), \"service_name\", \"__no_data__\", \"\", \"\"), \"svc\", \"__no_data__\", \"\", \"\")",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{service_name}}",
@@ -2895,7 +2898,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "max by(service_name) (last_over_time(timestamp(kentik_ktranslate_chf_kkc_baseserver_healthcheck_execution_total)[6h:1m]))",
+                        "expr": "(max by(service_name) (last_over_time(timestamp(kentik_ktranslate_chf_kkc_baseserver_healthcheck_execution_total)[6h:1m]))) or on() label_replace(vector(0), \"service_name\", \"__no_data__\", \"\", \"\")",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{service_name}}",
@@ -2914,7 +2917,7 @@
                       "group": "__expr__",
                       "version": "v0",
                       "spec": {
-                        "expression": "SELECT A.service_name AS container_service, A.ver AS ver, B.__value__*1000 AS last_seen FROM A JOIN B ON A.service_name=B.service_name LIMIT 100",
+                        "expression": "SELECT A.service_name AS container_service, A.svc AS container_type, B.__value__*1000 AS last_seen FROM A LEFT JOIN B ON A.service_name=B.service_name WHERE A.service_name != '__no_data__' LIMIT 100",
                         "type": "sql"
                       }
                     },
@@ -3007,7 +3010,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "sum by(service_name) (last_over_time(kentik_ktranslate_chf_kkc_baseserver_healthcheck_execution_total[6h]))",
+                        "expr": "(sum by(service_name) (last_over_time(kentik_ktranslate_chf_kkc_baseserver_healthcheck_execution_total[6h]))) or on() label_replace(vector(0), \"service_name\", \"__no_data__\", \"\", \"\")",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{service_name}}",
@@ -3029,7 +3032,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "sum by(service_name) (last_over_time(kentik_ktranslate_chf_kkc_inputq[6h]))",
+                        "expr": "(sum by(service_name) (last_over_time(kentik_ktranslate_chf_kkc_inputq[6h]))) or on() label_replace(vector(0), \"service_name\", \"__no_data__\", \"\", \"\")",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{service_name}}",
@@ -3051,7 +3054,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "max by(service_name) (last_over_time(kentik_ktranslate_chf_kkc_jchfq[6h]))",
+                        "expr": "(max by(service_name) (last_over_time(kentik_ktranslate_chf_kkc_jchfq[6h]))) or on() label_replace(vector(0), \"service_name\", \"__no_data__\", \"\", \"\")",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{service_name}}",
@@ -3070,7 +3073,7 @@
                       "group": "__expr__",
                       "version": "v0",
                       "spec": {
-                        "expression": "SELECT A.service_name AS container_service, A.__value__ AS healthcheck_total, B.__value__ AS input_per_second, C.__value__ AS buffer FROM A JOIN B ON A.service_name = B.service_name JOIN C ON A.service_name = C.service_name LIMIT 100",
+                        "expression": "SELECT A.service_name AS container_service, A.__value__ AS healthcheck_total, B.__value__ AS input_per_second, C.__value__ AS buffer FROM A LEFT JOIN B ON A.service_name = B.service_name LEFT JOIN C ON A.service_name = C.service_name WHERE A.service_name != '__no_data__' LIMIT 100",
                         "type": "sql"
                       }
                     },
@@ -3146,7 +3149,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "sum by(service_name) (last_over_time(kentik_ktranslate_chf_kkc_device_metrics[6h]))",
+                        "expr": "(sum by(service_name) (last_over_time(kentik_ktranslate_chf_kkc_device_metrics[6h]))) or on() label_replace(vector(0), \"service_name\", \"__no_data__\", \"\", \"\")",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{service_name}}",
@@ -3168,7 +3171,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "sum by(service_name) (last_over_time(kentik_ktranslate_chf_kkc_interface_metrics[6h]))",
+                        "expr": "(sum by(service_name) (last_over_time(kentik_ktranslate_chf_kkc_interface_metrics[6h]))) or on() label_replace(vector(0), \"service_name\", \"__no_data__\", \"\", \"\")",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{service_name}}",
@@ -3187,7 +3190,7 @@
                       "group": "__expr__",
                       "version": "v0",
                       "spec": {
-                        "expression": "SELECT A.service_name AS container_service, A.__value__ AS device_polls_per_second, B.__value__ AS interface_polls_per_second FROM A JOIN B ON A.service_name = B.service_name LIMIT 100",
+                        "expression": "SELECT A.service_name AS container_service, A.__value__ AS device_polls_per_second, B.__value__ AS interface_polls_per_second FROM A LEFT JOIN B ON A.service_name = B.service_name WHERE A.service_name != '__no_data__' LIMIT 100",
                         "type": "sql"
                       }
                     },
@@ -3263,7 +3266,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "max by(service_name,snmp_target)(last_over_time(kentik_ktranslate_chf_kkc_snmp_fail[6h]))",
+                        "expr": "(max by(service_name,snmp_target)(last_over_time(kentik_ktranslate_chf_kkc_snmp_fail[6h]))) or on() label_replace(label_replace(vector(0), \"service_name\", \"__no_data__\", \"\", \"\"), \"snmp_target\", \"__no_data__\", \"\", \"\")",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{service_name}}",
@@ -3282,7 +3285,7 @@
                       "group": "__expr__",
                       "version": "v0",
                       "spec": {
-                        "expression": "SELECT service_name AS container_service, device_name AS snmp_device, __value__ AS snmp_fail FROM A WHERE __value__ > 1 LIMIT 100",
+                        "expression": "SELECT service_name AS container_service, snmp_target AS snmp_device, __value__ AS snmp_fail FROM A WHERE __value__ > 1 LIMIT 100",
                         "type": "sql"
                       }
                     },
@@ -3358,7 +3361,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "max by(service_name)(last_over_time(kentik_ktranslate_chf_kkc_syslog_queue[6h]))",
+                        "expr": "(max by(service_name)(last_over_time(kentik_ktranslate_chf_kkc_syslog_queue[6h]))) or on() label_replace(vector(0), \"service_name\", \"__no_data__\", \"\", \"\")",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{service_name}}",
@@ -3380,7 +3383,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "max by(service_name)(last_over_time(kentik_ktranslate_chf_kkc_syslog_errors[6h]))",
+                        "expr": "(max by(service_name)(last_over_time(kentik_ktranslate_chf_kkc_syslog_errors[6h]))) or on() label_replace(vector(0), \"service_name\", \"__no_data__\", \"\", \"\")",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{service_name}}",
@@ -3402,7 +3405,7 @@
                         "name": "grafanacloud-prom"
                       },
                       "spec": {
-                        "expr": "max by(service_name)(last_over_time(kentik_ktranslate_chf_kkc_syslog_messages[6h]))",
+                        "expr": "(max by(service_name)(last_over_time(kentik_ktranslate_chf_kkc_syslog_messages[6h]))) or on() label_replace(vector(0), \"service_name\", \"__no_data__\", \"\", \"\")",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{service_name}}",
@@ -3421,7 +3424,7 @@
                       "group": "__expr__",
                       "version": "v0",
                       "spec": {
-                        "expression": "SELECT A.service_name AS container_service, A.__value__ AS syslog_queue_total, B.__value__ AS syslog_errors_per_second, C.__value__ AS syslog_messages_per_second FROM A JOIN B ON A.service_name=B.service_name JOIN C ON A.service_name=C.service_name LIMIT 100",
+                        "expression": "SELECT A.service_name AS container_service, A.__value__ AS syslog_queue_total, B.__value__ AS syslog_errors_per_second, C.__value__ AS syslog_messages_per_second FROM A LEFT JOIN B ON A.service_name=B.service_name LEFT JOIN C ON A.service_name=C.service_name WHERE A.service_name != '__no_data__' LIMIT 100",
                         "type": "sql"
                       }
                     },
@@ -3772,7 +3775,7 @@
         "spec": {
           "id": 5,
           "title": "Devices Reporting Metrics to Prometheus",
-          "description": "Unique device_names actively reporting snmp_PollingHealth to Prometheus. Devices absent here have no metrics landing.",
+          "description": "Unique snmp_targets actively reporting snmp_PollingHealth to Prometheus. Devices absent here have no metrics landing.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -3790,7 +3793,7 @@
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "expr": "count by(service_name) (count by(snmp_target, service_name) (snmp_PollingHealth{snmp_group=~\"$snmp_group\"}))",
+                        "expr": "count by(service_name) (count by(snmp_target, service_name) (snmp_PollingHealth{collector=\"ktranslate\",snmp_group=~\"$snmp_group\"}))",
                         "instant": false,
                         "legendFormat": "{{service_name}}",
                         "queryType": "range",
@@ -4883,7 +4886,7 @@
         "spec": {
           "id": 7,
           "title": "Upload Failures by Container",
-          "description": "Upload failures broken down by container. A container with consistent errors is the one not delivering data to Prometheus.",
+          "description": "Upload failures broken down by container, taken from the ktranslate/<container> prefix of each log line. A container with consistent errors is the one not delivering data. Empty while every container uploads cleanly.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -4902,9 +4905,9 @@
                       "spec": {
                         "app": "grafana-assistant-app",
                         "editorMode": "code",
-                        "expr": "sum by(deployment_host) (count_over_time({service_name=~\"ktranslate.*|integrations/ktranslate-netflow\"} | service_name=~\"$service_name\" |= \"failed to upload metrics\" [$__auto]))",
+                        "expr": "sum by(container) (count_over_time({service_name=~\"ktranslate.*|integrations/ktranslate-netflow\"} |= \"failed to upload metrics\" | regexp `ktranslate/(?P<container>[^ ]+) ` [$__auto]))",
                         "instant": false,
-                        "legendFormat": "{{deployment_host}}",
+                        "legendFormat": "{{container}}",
                         "queryType": "range",
                         "range": true
                       }
@@ -5006,7 +5009,7 @@
         "spec": {
           "id": 8,
           "title": "Poll Activity by Container",
-          "description": "SNMP poll executions per container. A flat or missing line means that container has stopped polling.",
+          "description": "SNMP poll output per container: CHF device plus interface metric records (kentik_ktranslate_chf_kkc_device_metrics + interface_metrics). ktranslate does not log each poll, so this comes from CHF, not Loki. A flat or missing line means that container has stopped polling.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -5017,18 +5020,17 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "loki",
+                      "group": "prometheus",
                       "version": "v0",
                       "datasource": {
-                        "name": "grafanacloud-logs"
+                        "name": "grafanacloud-prom"
                       },
                       "spec": {
                         "app": "grafana-assistant-app",
-                        "direction": "backward",
                         "editorMode": "code",
-                        "expr": "sum by(deployment_host) (count_over_time({service_name=~\"ktranslate.*|integrations/ktranslate-netflow\"} | service_name=~\"$service_name\" |= \"SNMP interface metric poll\" [$__auto]))",
+                        "expr": "sum by (service_name) (kentik_ktranslate_chf_kkc_device_metrics{service_name=~\"$service_name\"}) + sum by (service_name) (kentik_ktranslate_chf_kkc_interface_metrics{service_name=~\"$service_name\"})",
                         "instant": false,
-                        "legendFormat": "{{deployment_host}}",
+                        "legendFormat": "{{service_name}}",
                         "queryType": "range",
                         "range": true
                       }
@@ -6132,7 +6134,7 @@
           "ktranslate"
         ],
         "asDropdown": true,
-        "targetBlank": true,
+        "targetBlank": false,
         "includeVars": true,
         "keepTime": true
       }

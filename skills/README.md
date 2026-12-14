@@ -10,9 +10,9 @@ Two companion guides for **ktranslate-based Network Device Details** dashboards 
 ## Prerequisites (any stack)
 
 - **Collector:** [ktranslate](https://github.com/kentik/ktranslate) exporting OTLP metrics to Grafana Cloud Prometheus
-- **Metric prefixes:** `kentik_snmp_*`, `kentik_ping_*`, `network_io_by_flow*` (flows)
+- **Alloy alignment:** `config.alloy.sample` renames ktranslate SNMP series to the snmp_exporter contract. Standard MIB metrics keep stock names (`ifHCInOctets`, `ifOperStatus`, `sysUpTime`, `up`), vendor and computed metrics are `snmp_*` (`snmp_CPU`, `snmp_PollingHealth`). Ping stays `kentik_ping_*`, flows are `network_io_by_flow*`.
 - **Dashboard:** Network Device Details style board — **TabsLayout** v2 manifest (not legacy `POST /api/dashboards/db` flattening)
-- **Device identity label:** `device_name` on all series (dashboard variable name may differ — see below)
+- **Device identity label:** `snmp_target` on SNMP series; `device_name` on ping, flow and CHF series (dashboard variable name may differ — see below)
 
 **Why one Details board + `has_*`:** see [docs/dashboards.md](../docs/dashboards.md) — import the full 00–04 set; conditional rows keep vendor-specific panels hidden until the selected device exports the gate metric.
 
@@ -22,9 +22,10 @@ Imported dashboards may name the device selector differently. **Do not hardcode 
 
 | Role | Label in PromQL | Common variable names |
 |------|-----------------|-------------------------|
-| Single device (Device Details) | `device_name` | `$instance`, `$device`, `$device_name` |
-| Fleet filter (Device Summary) | `device_name` + often `provider` | `$device_name`, `$provider` |
-| Interface drill-down | `if_interface_name` | `$interface_name`, `$interface` |
+| Single device (Device Details) | `snmp_target` | `$instance`, `$device` |
+| Fleet filter (Device Summary) | `snmp_target` + `snmp_group` | `$snmp_target`, `$snmp_group` |
+| Interface drill-down | `ifName` | `$interface_name`, `$interface` |
+| Flow board device | `device_name` | `$device_name` |
 
 In these skills, **`$device`** means *your* single-device selector variable. Replace with the name shown in **Dashboard settings → Variables**.
 
@@ -36,9 +37,10 @@ In these skills, **`$device`** means *your* single-device selector variable. Rep
 | `has_*` conditional rows | Exact list of `has_*` vars on your import |
 | `labelsToFields → merge → organize` for tables | Column renames per vendor MIB |
 | Hide `deployment_host`, `src_addr`, SNMP junk labels | Extra labels your stack adds |
-| `kentik_ping_*` vs `kentik_snmp_*` gate metrics | Gate metric per vendor (see expand skill) |
-| ktranslate delta-gauge bps (`* 8 / poll_interval`) | Poll interval if not 60s |
-| `max by(device_name)` to collapse stale series | Whether you multi-home collectors |
+| `kentik_ping_*` (`device_name`) vs `snmp_*` (`snmp_target`) gate metrics | Gate metric per vendor (see expand skill) |
+| `rate(ifHC*Octets[$__rate_interval]) * 8` for bps | Whether your Alloy applies the same alignment |
+| `max by(snmp_target)` to collapse stale series | Whether you multi-home collectors |
+| SQL expression inputs with `or on()` placeholder rows | Which labels your SQL references |
 
 | Not portable — verify on your fleet |
 |---------------------------------------|
@@ -48,18 +50,16 @@ In these skills, **`$device`** means *your* single-device selector variable. Rep
 
 ## ktranslate PromQL (all stacks)
 
-ktranslate SNMP interface/error metrics are typically **delta gauges** (per poll), not native Prometheus counters:
+ktranslate sends per-poll deltas. Alloy (`deltatocumulative`, then `convert_sum_to_gauge`) turns SNMP interface and error series into cumulative counters without `_total`, so they work with `rate()` exactly like `snmp_exporter`:
 
 | Use | Avoid |
 |-----|-------|
-| `(kentik_snmp_ifHCInOctets{...}) * 8 / 60` for bps @ 60s poll | `rate(kentik_snmp_ifHC*Octets[...])` |
-| `(kentik_snmp_ifInErrors{...}) / 60` for errors/s | `rate(kentik_snmp_if*Errors[...])` |
-| `kentik_snmp_MemoryUtilization` when profile tags support it | Hand-rolled Used/Available ratios |
-| `max_over_time(network_io_by_flow_bytes[...])` for flow rollups | `rate(network_io_by_flow_bytes[...])` |
+| `rate(ifHCInOctets{...}[$__rate_interval]) * 8` for bps | `kentik_snmp_ifHCInOctets * 8 / 60` (old delta math) |
+| `rate(ifInErrors{...}[$__rate_interval])` for errors/s | raw `ifInErrors` divided by a rate |
+| `snmp_MemoryUtilization` when profile tags support it | Hand-rolled Used/Available ratios |
+| `max_over_time(network_io_by_flow_bytes[...])` for flow rollups | `rate(network_io_by_flow_bytes[...])` (rollups are 60s gauges) |
 
-`rate()` remains appropriate for **true counters** (some firewall/session metrics, CHF healthcheck totals).
-
-Adjust `/ 60` if your poll interval is not 60 seconds (`poll_time_sec` in ktranslate config).
+See [docs/grafana.md](../docs/grafana.md) and [docs/alloy-relabeling-gotchas.md](../docs/alloy-relabeling-gotchas.md) for the full contract and OTTL traps.
 
 ## Importing into Grafana Cloud Assistant
 

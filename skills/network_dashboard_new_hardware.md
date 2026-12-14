@@ -4,7 +4,7 @@ Use when a **new device type** (ktranslate SNMP profile or vendor) is added and 
 
 **Panel standards:** [Design Patterns](network_dashboard_design.md)
 
-**Convention:** `$device` = your single-device dashboard variable (PromQL label `device_name`).
+**Convention:** `$device` = your single-device dashboard variable (PromQL label `snmp_target` on SNMP series, `device_name` on ping, flow and CHF series).
 
 ---
 
@@ -25,14 +25,14 @@ The dashboard uses **`has_*` conditional rows**. Each row renders only when the 
 **Live Prometheus (any stack):**
 
 ```promql
-count by (__name__) ({device_name=~"$device"})
+count by (__name__) ({snmp_target=~"$device"})
 ```
 
-Or in Explore: label values for `__name__` with selector `{device_name=~"$device"}` and filter `kentik_.*`.
+Or in Explore: label values for `__name__` with selector `{snmp_target=~"$device"}` (add a second query with `{device_name=~"$device"}` and filter `kentik_ping_.*` for ping).
 
 **Grafana MCP / Assistant tools:**
 
-- `search_label_values` — label `__name__`, selector `{device_name=~"$device"}`, regex `kentik_.*`
+- `search_label_values` — label `__name__`, selector `{snmp_target=~"$device"}`, regex `snmp_.*|if.*`
 
 **SNMP profile (expected vs actual):**
 
@@ -55,18 +55,18 @@ Discover variables via:
 - Exported v2 manifest (`spec.variables` or classic `templating.list`)
 - gcx: `dashboards get <uid>`
 
-All `has_*` filters should use `device_name=~"$device"` (or your equivalent).
+All SNMP `has_*` filters should use `snmp_target=~"$device"` (or your equivalent); `has_ping` uses `device_name`.
 
 ### Example gate metrics (verify on your fleet — not universal constants)
 
 | Variable | Example gate metric | Notes |
 |----------|---------------------|-------|
-| `has_ping` | `kentik_ping_PacketLossPct` | Not `kentik_snmp_*` |
-| `has_cpu` | `kentik_snmp_CPU` | |
-| `has_memory` | `kentik_snmp_MemoryUtilization` *or* `hrStorageUsedPercent` | Match what panels query |
-| `has_interfaces` | `kentik_snmp_if_OperStatus` | |
-| `has_polling` | `kentik_snmp_PollingHealth` | |
-| `has_bgp` | vendor-specific, e.g. `tBgpPeerNgConnState` | Confirm via live query |
+| `has_ping` | `kentik_ping_PacketLossPct` | Filter and label with `device_name`; not renamed by Alloy |
+| `has_cpu` | `snmp_CPU` | |
+| `has_memory` | `snmp_MemoryUtilization` *or* `hrStorageUsedPercent` | Match what panels query |
+| `has_interfaces` | `ifOperStatus` | |
+| `has_polling` | `snmp_PollingHealth` | |
+| `has_bgp` | vendor-specific, e.g. `snmp_tBgpPeerNgConnState` | Confirm via live query |
 
 ---
 
@@ -94,16 +94,16 @@ refresh: onTimeRangeChanged
 query:
   group: prometheus
   qryType: 1
-  label: device_name
+  label: snmp_target            # device_name for kentik_ping_*
   metric: <primary metric for this section>
-  labelFilters: [{ device_name =~ "$device" }]
+  labelFilters: [{ snmp_target =~ "$device" }]
 ```
 
 **Gate metric rules:**
 
 1. Must return label values when the device supports the feature
 2. Must match the **same metric family** panels query (see Design Patterns — ping vs SNMP)
-3. Confirm live: `count(<metric>{device_name="<device>"})`
+3. Confirm live: `count(<metric>{snmp_target="<device>"})`
 
 ---
 
@@ -130,11 +130,12 @@ items: [{ kind: ConditionalRenderingVariable, variable: "has_<feature>", operato
 3. Select a device **without** those metrics
 4. Row **hidden** (not merely empty — empty indicates wrong gate or query)
 5. Multi-row tables: confirm row count matches entity count (`merge` present)
-6. Screenshot: layout, units, legends
+6. SQL expression panels: run the chain with each input emptied and confirm an empty table, not an error (see Design Patterns, SQL expression panels)
+7. Screenshot: layout, units, legends
 
 ```promql
-count(<gate_metric>{device_name="<new-device>"})
-max by(device_name)(<panel_metric>{device_name="<new-device>"})
+count(<gate_metric>{snmp_target="<new-device>"})
+max by(snmp_target)(<panel_metric>{snmp_target="<new-device>"})
 ```
 
 ---

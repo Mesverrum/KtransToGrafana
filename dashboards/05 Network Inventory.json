@@ -14,7 +14,7 @@
   "spec": {
     "annotations": [],
     "cursorSync": "Off",
-    "description": "Fleet inventory: models, providers, SNMP groups, serials, and firmware when profiles export it. Companion to Device Summary \u2014 drill to Device Details.",
+    "description": "Fleet inventory: models, platforms, SNMP groups, serials, and firmware when profiles export it. Companion to Device Summary \u2014 drill to Device Details.",
     "editable": true,
     "elements": {
       "panel-501": {
@@ -39,7 +39,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "count(count by(snmp_target) (snmp_PollingHealth{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})) OR vector(0)",
+                        "expr": "count(count by(snmp_target) (snmp_PollingHealth{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})) OR vector(0)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -105,7 +105,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "count(count by(tags_kentik_model) (snmp_CPU{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})) OR vector(0)",
+                        "expr": "count(count by(tags_kentik_model) (snmp_CPU{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})) OR vector(0)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -153,7 +153,7 @@
         "kind": "Panel",
         "spec": {
           "id": 503,
-          "title": "Distinct providers",
+          "title": "Distinct platforms",
           "description": "",
           "links": [],
           "data": {
@@ -171,7 +171,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "count(count by(provider) (snmp_CPU{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})) OR vector(0)",
+                        "expr": "count(count by(platform) (snmp_CPU{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})) OR vector(0)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -237,7 +237,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "count(count by(snmp_group) (snmp_CPU{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})) OR vector(0)",
+                        "expr": "count(count by(snmp_group) (snmp_CPU{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})) OR vector(0)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -303,7 +303,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "(count(count by(snmp_target) (snmp_PollingHealth{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})) OR vector(0)) - (count(count by(snmp_target) (snmp_PollingHealth{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"} offset 24h)) OR vector(0))",
+                        "expr": "(count(count by(snmp_target) (snmp_PollingHealth{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})) OR vector(0)) - (count(count by(snmp_target) (snmp_PollingHealth{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"} offset 24h)) OR vector(0))",
                         "instant": false,
                         "legendFormat": "__auto",
                         "range": true
@@ -369,7 +369,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "count by(tags_kentik_model) (snmp_CPU{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})",
+                        "expr": "count by(tags_kentik_model) (snmp_CPU{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})",
                         "instant": true,
                         "legendFormat": "{{tags_kentik_model}}",
                         "range": false
@@ -438,7 +438,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "count by(snmp_group) (snmp_CPU{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})",
+                        "expr": "count by(snmp_group) (snmp_CPU{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})",
                         "instant": true,
                         "legendFormat": "{{snmp_group}}",
                         "range": false
@@ -489,7 +489,7 @@
         "kind": "Panel",
         "spec": {
           "id": 508,
-          "title": "Devices by provider",
+          "title": "Devices by platform",
           "description": "",
           "links": [],
           "data": {
@@ -507,9 +507,9 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "count by(provider) (snmp_CPU{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})",
+                        "expr": "count by(platform) (snmp_CPU{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})",
                         "instant": true,
-                        "legendFormat": "{{provider}}",
+                        "legendFormat": "{{platform}}",
                         "range": false
                       }
                     },
@@ -567,7 +567,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "max by(snmp_target, tags_kentik_model, provider, snmp_group) (snmp_CPU{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})",
+                        "expr": "max by(snmp_target, tags_kentik_model, platform, snmp_group) (snmp_CPU{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -580,24 +580,41 @@
               ],
               "transformations": [
                 {
-                  "kind": "labelsToFields",
-                  "group": "",
+                  "kind": "Transformation",
+                  "group": "labelsToFields",
                   "spec": {
                     "disabled": false,
                     "options": null
                   }
                 },
                 {
-                  "kind": "merge",
-                  "group": "",
+                  "kind": "Transformation",
+                  "group": "merge",
                   "spec": {
                     "disabled": false,
                     "options": null
                   }
                 },
                 {
-                  "kind": "organize",
-                  "group": "",
+                  "kind": "Transformation",
+                  "group": "filterFieldsByName",
+                  "spec": {
+                    "disabled": false,
+                    "options": {
+                      "include": {
+                        "names": [
+                          "snmp_group",
+                          "snmp_target",
+                          "platform",
+                          "tags_kentik_model"
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "group": "organize",
+                  "kind": "Transformation",
                   "spec": {
                     "disabled": false,
                     "options": {
@@ -611,12 +628,17 @@
                         "service_name": true,
                         "src_addr": true
                       },
-                      "indexByName": {},
+                      "indexByName": {
+                        "platform": 2,
+                        "snmp_group": 0,
+                        "snmp_target": 1,
+                        "tags_kentik_model": 3
+                      },
                       "renameByName": {
-                        "device_name": "Device",
-                        "provider": "Provider",
-                        "tags_kentik_model": "Model",
-                        "tags_snmp_group": "SNMP group"
+                        "platform": "Platform",
+                        "snmp_group": "SNMP group",
+                        "snmp_target": "Device",
+                        "tags_kentik_model": "Model"
                       }
                     }
                   }
@@ -667,7 +689,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "max by(snmp_target, snmp_group) (sysUpTime{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})",
+                        "expr": "max by(snmp_target, snmp_group) (sysUpTime{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -680,24 +702,40 @@
               ],
               "transformations": [
                 {
-                  "kind": "labelsToFields",
-                  "group": "",
+                  "kind": "Transformation",
+                  "group": "labelsToFields",
                   "spec": {
                     "disabled": false,
                     "options": null
                   }
                 },
                 {
-                  "kind": "merge",
-                  "group": "",
+                  "kind": "Transformation",
+                  "group": "merge",
                   "spec": {
                     "disabled": false,
                     "options": null
                   }
                 },
                 {
-                  "kind": "organize",
-                  "group": "",
+                  "kind": "Transformation",
+                  "group": "filterFieldsByName",
+                  "spec": {
+                    "disabled": false,
+                    "options": {
+                      "include": {
+                        "names": [
+                          "snmp_group",
+                          "snmp_target",
+                          "Value"
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "group": "organize",
+                  "kind": "Transformation",
                   "spec": {
                     "disabled": false,
                     "options": {
@@ -706,15 +744,19 @@
                         "__name__": true,
                         "deployment_host": true,
                         "job": true,
-                        "provider": true,
+                        "platform": true,
                         "service_name": true,
                         "src_addr": true
                       },
-                      "indexByName": {},
+                      "indexByName": {
+                        "Value": 2,
+                        "snmp_group": 0,
+                        "snmp_target": 1
+                      },
                       "renameByName": {
                         "Value": "Uptime",
-                        "device_name": "Device",
-                        "tags_snmp_group": "SNMP group"
+                        "snmp_group": "SNMP group",
+                        "snmp_target": "Device"
                       }
                     }
                   }
@@ -750,7 +792,7 @@
         "spec": {
           "id": 511,
           "title": "Polling health",
-          "description": "1 = Healthy. Non-1 means the poller is struggling for that device.",
+          "description": "Status: UP/DOWN from up{job_snmp=\"integrations/snmp\"}, the poll result for the device. Polling health: the PollingHealth label on snmp_PollingHealth (GOOD when the poller is healthy; other values show as raw text). A device missing from the table has no poll result in the last few minutes.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -767,7 +809,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "max by(snmp_target, snmp_group) (snmp_PollingHealth{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})",
+                        "expr": "max by(snmp_target, snmp_group, PollingHealth) (snmp_PollingHealth{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -776,46 +818,96 @@
                     "refId": "A",
                     "hidden": false
                   }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "$datasource"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "expr": "max by(snmp_target, snmp_group) (up{job_snmp=\"integrations/snmp\",collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"})",
+                        "instant": true,
+                        "legendFormat": "__auto",
+                        "range": false
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "B"
+                  }
                 }
               ],
               "transformations": [
                 {
-                  "kind": "labelsToFields",
-                  "group": "",
+                  "kind": "Transformation",
+                  "group": "labelsToFields",
                   "spec": {
                     "disabled": false,
                     "options": null
                   }
                 },
                 {
-                  "kind": "merge",
-                  "group": "",
+                  "kind": "Transformation",
+                  "group": "merge",
                   "spec": {
                     "disabled": false,
                     "options": null
                   }
                 },
                 {
-                  "kind": "organize",
-                  "group": "",
+                  "kind": "Transformation",
+                  "group": "joinByField",
+                  "spec": {
+                    "disabled": false,
+                    "options": {
+                      "byField": "snmp_target",
+                      "mode": "outer"
+                    }
+                  }
+                },
+                {
+                  "group": "organize",
+                  "kind": "Transformation",
                   "spec": {
                     "disabled": false,
                     "options": {
                       "excludeByName": {
                         "Time": true,
-                        "Value": true,
+                        "Time 1": true,
+                        "Time 2": true,
+                        "Value #A": true,
                         "__name__": true,
+                        "collector": true,
                         "deployment_host": true,
+                        "device_role": true,
+                        "instance": true,
                         "instrumentation_name": true,
                         "job": true,
+                        "job_snmp": true,
+                        "mib_name": true,
+                        "platform": true,
+                        "service_instance_id": true,
                         "service_name": true,
-                        "src_addr": true
+                        "site": true,
+                        "src_addr": true,
+                        "tags_kentik_model": true,
+                        "tenant": true
                       },
-                      "indexByName": {},
+                      "indexByName": {
+                        "PollingHealth": 3,
+                        "Value #B": 2,
+                        "snmp_group": 0,
+                        "snmp_target": 1
+                      },
                       "renameByName": {
-                        "Value": "Health",
-                        "device_name": "Device",
-                        "tags_snmp_group": "SNMP group"
+                        "PollingHealth": "Polling health",
+                        "Value #B": "Status",
+                        "snmp_group": "SNMP group",
+                        "snmp_target": "Device"
                       }
                     }
                   }
@@ -838,7 +930,59 @@
               },
               "fieldConfig": {
                 "defaults": {},
-                "overrides": []
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Status"
+                    },
+                    "properties": [
+                      {
+                        "id": "mappings",
+                        "value": [
+                          {
+                            "options": {
+                              "0": {
+                                "color": "red",
+                                "index": 1,
+                                "text": "DOWN"
+                              },
+                              "1": {
+                                "color": "green",
+                                "index": 0,
+                                "text": "UP"
+                              }
+                            },
+                            "type": "value"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Polling health"
+                    },
+                    "properties": [
+                      {
+                        "id": "mappings",
+                        "value": [
+                          {
+                            "options": {
+                              "GOOD": {
+                                "color": "green",
+                                "index": 0,
+                                "text": "GOOD"
+                              }
+                            },
+                            "type": "value"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               }
             }
           }
@@ -849,7 +993,7 @@
         "spec": {
           "id": 512,
           "title": "Hardware serials (chassis / FRU)",
-          "description": "Nokia TIMETRA hw_serial tags (and similar when present). Lab simulators often show placeholder serials.",
+          "description": "One row per chassis or FRU component that reports a serial (Nokia TIMETRA hw_serial), ktranslate series only. Columns run from least to most specific. Lab simulators often show placeholder serials.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -866,7 +1010,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "snmp_tmnxHwOperState{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",hw_serial!=\"\",hw_serial!=\"N/A\"}",
+                        "expr": "snmp_tmnxHwOperState{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",hw_serial!=\"\",hw_serial!=\"N/A\"}",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -879,46 +1023,83 @@
               ],
               "transformations": [
                 {
-                  "kind": "labelsToFields",
-                  "group": "",
+                  "kind": "Transformation",
+                  "group": "labelsToFields",
                   "spec": {
                     "disabled": false,
                     "options": null
                   }
                 },
                 {
-                  "kind": "merge",
-                  "group": "",
+                  "kind": "Transformation",
+                  "group": "merge",
                   "spec": {
                     "disabled": false,
                     "options": null
                   }
                 },
                 {
-                  "kind": "organize",
-                  "group": "",
+                  "kind": "Transformation",
+                  "group": "filterFieldsByName",
                   "spec": {
                     "disabled": false,
                     "options": {
-                      "excludeByName": {
-                        "Time": true,
-                        "Value": true,
-                        "__name__": true,
-                        "deployment_host": true,
-                        "instrumentation_name": true,
-                        "job": true,
-                        "service_name": true,
-                        "src_addr": true
+                      "include": {
+                        "names": [
+                          "snmp_group",
+                          "snmp_target",
+                          "hw_class",
+                          "hw_name",
+                          "hw_serial"
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "group": "organize",
+                  "kind": "Transformation",
+                  "spec": {
+                    "disabled": false,
+                    "options": {
+                      "excludeByName": {},
+                      "indexByName": {
+                        "hw_class": 2,
+                        "hw_name": 3,
+                        "hw_serial": 4,
+                        "snmp_group": 0,
+                        "snmp_target": 1
                       },
-                      "indexByName": {},
                       "renameByName": {
-                        "device_name": "Device",
                         "hw_class": "Class",
                         "hw_name": "Name",
                         "hw_serial": "Serial",
-                        "tags_snmp_group": "SNMP group",
-                        "tmnxHwOperState": "Oper state"
+                        "snmp_group": "SNMP group",
+                        "snmp_target": "Device"
                       }
+                    }
+                  }
+                },
+                {
+                  "group": "sortBy",
+                  "kind": "Transformation",
+                  "spec": {
+                    "disabled": false,
+                    "options": {
+                      "sort": [
+                        {
+                          "field": "SNMP group"
+                        },
+                        {
+                          "field": "Device"
+                        },
+                        {
+                          "field": "Class"
+                        },
+                        {
+                          "field": "Name"
+                        }
+                      ]
                     }
                   }
                 }
@@ -951,7 +1132,7 @@
         "spec": {
           "id": 513,
           "title": "Firmware / software versions",
-          "description": "Portable probe for firmware/software/sysDescr-style metrics from snmp-profiles. Empty on estates that only export model tags (e.g. current SRL lab) \u2014 use Devices + model instead.",
+          "description": "Software version per device, parsed from sysDescr (first N.N... token) on the ktranslate sysUpTime series, with the full sysDescr for reference. A device whose sysDescr has no version string shows a blank Version.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -968,7 +1149,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "count by(snmp_target, tags_kentik_model) ({__name__=~\"(?i)snmp_.*(firmware|software.?version|sysDescr|sysdescr).*\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}) OR on() vector(0)",
+                        "expr": "label_replace(group by (snmp_group, snmp_target, tags_kentik_model, SysDescr) (sysUpTime{collector=\"ktranslate\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\",SysDescr=~\".+\"}), \"version\", \"$1\", \"SysDescr\", \"(?:.*?)v?([0-9]+\\\\.[0-9]+[^ ,;]*).*\")",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -981,43 +1162,77 @@
               ],
               "transformations": [
                 {
-                  "kind": "labelsToFields",
-                  "group": "",
+                  "kind": "Transformation",
+                  "group": "labelsToFields",
                   "spec": {
                     "disabled": false,
                     "options": null
                   }
                 },
                 {
-                  "kind": "merge",
-                  "group": "",
+                  "kind": "Transformation",
+                  "group": "merge",
                   "spec": {
                     "disabled": false,
                     "options": null
                   }
                 },
                 {
-                  "kind": "organize",
-                  "group": "",
+                  "kind": "Transformation",
+                  "group": "filterFieldsByName",
                   "spec": {
                     "disabled": false,
                     "options": {
-                      "excludeByName": {
-                        "Time": true,
-                        "Value": true,
-                        "__name__": true,
-                        "deployment_host": true,
-                        "instrumentation_name": true,
-                        "job": true,
-                        "service_name": true,
-                        "src_addr": true
-                      },
-                      "indexByName": {},
-                      "renameByName": {
-                        "__name__": "Metric",
-                        "device_name": "Device",
-                        "tags_kentik_model": "Model"
+                      "include": {
+                        "names": [
+                          "snmp_group",
+                          "snmp_target",
+                          "tags_kentik_model",
+                          "version",
+                          "SysDescr"
+                        ]
                       }
+                    }
+                  }
+                },
+                {
+                  "group": "organize",
+                  "kind": "Transformation",
+                  "spec": {
+                    "disabled": false,
+                    "options": {
+                      "excludeByName": {},
+                      "indexByName": {
+                        "SysDescr": 4,
+                        "snmp_group": 0,
+                        "snmp_target": 1,
+                        "tags_kentik_model": 2,
+                        "version": 3
+                      },
+                      "renameByName": {
+                        "SysDescr": "Description",
+                        "snmp_group": "SNMP group",
+                        "snmp_target": "Device",
+                        "tags_kentik_model": "Model",
+                        "version": "Version"
+                      }
+                    }
+                  }
+                },
+                {
+                  "group": "sortBy",
+                  "kind": "Transformation",
+                  "spec": {
+                    "disabled": false,
+                    "options": {
+                      "sort": [
+                        {
+                          "field": "SNMP group"
+                        },
+                        {
+                          "field": "Device"
+                        }
+                      ]
                     }
                   }
                 }
@@ -1067,7 +1282,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "count({__name__=~\"(?i)snmp_.*(firmware|software.?version|sysDescr).*\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}) OR vector(0)",
+                        "expr": "count({collector=\"ktranslate\",__name__=~\"(?i)snmp_.*(firmware|software.?version|sysDescr).*\",snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"}) OR vector(0)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -1548,44 +1763,7 @@
       {
         "kind": "QueryVariable",
         "spec": {
-          "name": "provider",
-          "current": {
-            "text": "All",
-            "value": [
-              "$__all"
-            ]
-          },
-          "label": "Provider",
-          "hide": "dontHide",
-          "refresh": "onTimeRangeChanged",
-          "skipUrlSync": false,
-          "query": {
-            "kind": "DataQuery",
-            "group": "prometheus",
-            "version": "v0",
-            "datasource": {
-              "name": "$datasource"
-            },
-            "spec": {
-              "qryType": 1,
-              "query": "label_values(sysUpTime,provider)",
-              "refId": "A"
-            }
-          },
-          "regex": "",
-          "regexApplyTo": "value",
-          "sort": "alphabeticalAsc",
-          "options": [],
-          "multi": true,
-          "includeAll": true,
-          "allValue": ".*",
-          "allowCustomValue": true
-        }
-      },
-      {
-        "kind": "QueryVariable",
-        "spec": {
-          "name": "device_name",
+          "name": "snmp_target",
           "current": {
             "text": "All",
             "value": [
@@ -1605,8 +1783,9 @@
             },
             "spec": {
               "qryType": 1,
-              "query": "label_values(snmp_PollingHealth{snmp_group=~\"$snmp_group\",snmp_target=~\"$snmp_target\"},snmp_target)",
-              "refId": "A"
+              "query": "label_values(snmp_PollingHealth{snmp_group=~\"$snmp_group\"},snmp_target)",
+              "refId": "A",
+              "labelFilters": []
             }
           },
           "regex": "",

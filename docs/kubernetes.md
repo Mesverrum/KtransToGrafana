@@ -107,6 +107,6 @@ make k8s-down-wipe     # also deletes PVC ktrans-state (device list is gone)
 
 ## Dashboards and verification
 
-Unchanged from Compose. Push [dashboards/](../dashboards/) with `python3 scripts/push-dashboards.py`. Verify with `kentik_snmp_PollingHealth` / `kentik_snmp_CPU` and `network_io_by_flow` — see [grafana.md](grafana.md).
+Unchanged from Compose. Push [dashboards/](../dashboards/) with `python3 scripts/push-dashboards.py`. Verify with `snmp_PollingHealth` / `snmp_CPU` and `network_io_by_flow` — see [grafana.md](grafana.md).
 
-Filter multiple collector sites with `deployment_host` (`KTRANS_HOST`) and credential groups with `tags_snmp_group`.
+Filter multiple collector sites with `deployment_host` (`KTRANS_HOST`) and credential groups with `snmp_group`.

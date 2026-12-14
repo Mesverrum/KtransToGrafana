@@ -32,7 +32,7 @@ You should get one row per polled device, grouped by credential group (`snmp_gro
 count by (snmp_group, snmp_target, collector) (sysUpTime)
 ```
 
-If the table is empty after a couple minutes, walk [troubleshooting/bring-up.md](../troubleshooting/bring-up.md) (devices YAML → Alloy on `localhost:12346` → this query). Do not `GET` `GC_OTLP_URL` in a browser (404). Confirm `snmpwalk` from the Docker host ([troubleshooting/snmp.md](../troubleshooting/snmp.md)). After changing `groups/*.env`, run `make generate` and restart the affected SNMP poller so `tags_snmp_group` updates on new scrapes.
+If the table is empty after a couple minutes, walk [troubleshooting/bring-up.md](../troubleshooting/bring-up.md) (devices YAML → Alloy on `localhost:12346` → this query). Do not `GET` `GC_OTLP_URL` in a browser (404). Confirm `snmpwalk` from the Docker host ([troubleshooting/snmp.md](../troubleshooting/snmp.md)). After changing `groups/*.env`, run `make generate` and restart the affected SNMP poller so `snmp_group` updates on new scrapes.
 
 `GC_OTLP_URL`, `GC_OTLP_ACCOUNT`, and `GC_OTLP_KEY` must come from the **same** OpenTelemetry connection snippet. Mixing stacks/regions looks like “Grafana is empty” while Alloy is healthy locally.
 
@@ -70,8 +70,8 @@ The repo ships a set of assets to get you started:
 - **`dashboards/`** — v2 Grafana manifests (source of truth for this repo; import via `python3 scripts/push-dashboards.py`, gcx v2, or Grafana UI — **not** legacy `POST /api/dashboards/db` on tabbed boards):
   - **`00 Ktranslate Architecture`** — deployment guide and links
   - **`01 Ktranslate Health`** — collector CHF / jchf health; filter by `$snmp_group` and `service_name`
-  - **`02 Network Flow Summary`** — NetFlow/sFlow rollups (`network_io_by_flow_bytes`; shared flow catalog — no `tags_snmp_group`)
-  - **`03 Network Device Summary`** — fleet overview (TabsLayout); `$snmp_group` scopes SNMP panels via `tags_snmp_group=~"$snmp_group"`
+  - **`02 Network Flow Summary`** — NetFlow/sFlow rollups (`network_io_by_flow_bytes`; shared flow catalog — no `snmp_group`)
+  - **`03 Network Device Summary`** — fleet overview (TabsLayout); `$snmp_group` scopes SNMP panels via `snmp_group=~"$snmp_group"`
   - **`04 Network Device Details`** — per-device drill-down (TabsLayout); `$snmp_group` + `$instance`; conditional `has_*` rows (see [dashboards.md](dashboards.md))
   - **`05 Network Inventory`** — models, SNMP groups, serials, firmware probe
   - **`06 Network Risk`** — hardware / errors / BGP / poller health
@@ -95,7 +95,7 @@ python3 scripts/push-dashboards.py
 
 Uses the v2 dashboard API. Skips `02 Network Flow Summary.json` by default (`KTRANS_PUSH_SKIP` can override).
 
-**Updating tabbed dashboards:** use gcx or HTTP v2 `GET`/`PUT` — never legacy `POST /api/dashboards/db` on `TabsLayout` boards (flattens tabs). See [configuration.md § snmp_group](configuration.md#snmp_group-on-metrics) for PromQL label naming (`tags_snmp_group` on OTLP series).
+**Updating tabbed dashboards:** use gcx or HTTP v2 `GET`/`PUT` — never legacy `POST /api/dashboards/db` on `TabsLayout` boards (flattens tabs). See [configuration.md § snmp_group](configuration.md#snmp_group-on-metrics) for PromQL label naming (`snmp_group` after Alloy renames `tags_snmp_group`).
 
 - **`alerts/`** — example alert rules, a contact point, and a notification template you can adapt.
 - **`skills/`** — portable guides for network dashboard design and onboarding new hardware ([`skills/README.md`](../skills/README.md)). Copy into Grafana Cloud Assistant or use as agent context when extending dashboards.

@@ -18,7 +18,7 @@ The generator picks up everything matching `groups/*.env`. One device is the sam
 
 Every variable is documented inline in the sample. The important ones:
 
-- **`GROUP`** — short identifier (`cisco`, `palo`, etc.). Used in container names, file paths, the OTEL `service.name` (a label identifying which collector produced the data), and stamped on every SNMP metric via `global.user_tags.snmp_group` in the generated poller config. In Grafana Explore the label appears as **`tags_snmp_group`** (OTLP export); dashboard variable **`$snmp_group`** filters with `tags_snmp_group=~"$snmp_group"`. Prefer that over `service_name` when filtering fleet dashboards by credential group — `service_name` also varies with `KTRANS_HOST` when you run multiple deployments.
+- **`GROUP`** — short identifier (`cisco`, `palo`, etc.). Used in container names, file paths, the OTEL `service.name` (a label identifying which collector produced the data), and stamped on every SNMP metric via `global.user_tags.snmp_group` in the generated poller config. ktranslate emits it as `tags_snmp_group`; Alloy renames it to **`snmp_group`**, so in Grafana Explore the label is `snmp_group` and dashboard variable **`$snmp_group`** filters with `snmp_group=~"$snmp_group"`. Prefer that over `service_name` when filtering fleet dashboards by credential group — `service_name` also varies with `KTRANS_HOST` when you run multiple deployments.
 - **`SNMP_VERSION`** — `v2c`, `v3`, or `mixed`. The other credential fields are only required for the matching version; `mixed` lets one group carry both v2c and v3 candidates (see [Multiple candidate credentials](#multiple-candidate-credentials-unknown-mapping)).
 - **`DISCOVERY_SOURCE`** — where this group's device list comes from: `cidr`, `netbox`, or `split` (defaults to `cidr` if unset, or `split` when `ROLE=poll`).
 - **`ROLE`** — `both` (default: discover + poll), `discover` (scan only), or `poll` (poller only; inventory comes from another group's scan). See [One discovery scan, many pollers](#one-discovery-scan-many-pollers).
@@ -53,15 +53,15 @@ global:
     snmp_group: <GROUP>
 ```
 
-ktranslate copies `global.user_tags` onto every SNMP series from that poller. When metrics are exported via **OTLP** to Grafana Cloud (the default in this stack), the label appears as **`tags_snmp_group`** on series — the dashboard variable is still named `$snmp_group`, but PromQL filters use `tags_snmp_group=~"$snmp_group"`. After discovery, verify in Grafana Explore:
+ktranslate copies `global.user_tags` onto every SNMP series from that poller. When metrics are exported via **OTLP** to Grafana Cloud (the default in this stack), ktranslate emits the label as `tags_snmp_group` and Alloy renames it to **`snmp_group`** on the series, so PromQL filters use `snmp_group=~"$snmp_group"`. After discovery, verify in Grafana Explore:
 
 ```
-count by (tags_snmp_group, device_name) (kentik_snmp_CPU)
+count by (snmp_group, snmp_target) (snmp_CPU)
 ```
 
-(`kentik_snmp_PollingHealth` is equivalent. Do not query `kentik_snmp_DeviceMetrics` — that series is not on this OTLP path.)
+(`snmp_PollingHealth` is equivalent. Do not query `kentik_snmp_DeviceMetrics` — that series is not on this OTLP path.)
 
-You should see one `tags_snmp_group` value per credential group (`cisco`, `palo`, …). The bundled dashboards (`01`–`04`) expose a **`$snmp_group`** template variable. Flow and syslog receivers use a shared catalog with `user_tags: {}` — flow metrics are not tagged with `tags_snmp_group`; use `device_name` or flow attributes instead.
+You should see one `snmp_group` value per credential group (`cisco`, `palo`, …). The bundled dashboards (`01`–`04`) expose a **`$snmp_group`** template variable. Flow and syslog receivers use a shared catalog with `user_tags: {}` — flow metrics are not tagged with `snmp_group`; use `device_name` or flow attributes instead.
 
 For site- or region-scoped groups, give each group a distinct `GROUP` name (e.g. `hq`, `branch1`) and unique ports — one poller per group. Deeper inventory attributes (site, role, tenant) belong in NetBox/CMDB enrichment later; `snmp_group` is intentionally just the credential-group key.
 

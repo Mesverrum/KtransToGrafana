@@ -4,8 +4,9 @@
 Requires GRAFANA_URL and GRAFANA_TOKEN in the environment (or .env in repo root).
 Optional:
   GRAFANA_DASHBOARD_NAMESPACE  default stacks-<GC_OTLP_ACCOUNT>
-  GRAFANA_DASHBOARD_FOLDER     default network-lab
-  KTRANS_PUSH_SKIP             comma-separated filenames to skip (e.g. flow board)
+  GRAFANA_DASHBOARD_FOLDER     default ktranslate (auto-created if missing)
+  GRAFANA_PROM_DS_UID          default grafanacloud-prom
+  KTRANS_PUSH_SKIP             comma-separated filenames to skip
 
 Usage:
   python3 scripts/push-dashboards.py
@@ -23,7 +24,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 DASH_DIR = REPO / "dashboards"
-DEFAULT_SKIP = {"02 Network Flow Summary.json"}
+DEFAULT_SKIP: set[str] = set()
 
 
 def load_env() -> None:
@@ -71,6 +72,19 @@ def req(method: str, base: str, token: str, path: str, body: dict | None = None)
         return e.code, payload
 
 
+def ensure_folder(base: str, token: str, folder: str, dry_run: bool) -> None:
+    if dry_run:
+        return
+    status, _ = req("GET", base, token, f"/api/folders/{folder}")
+    if status == 200:
+        return
+    status, out = req("POST", base, token, "/api/folders", {"uid": folder, "title": folder})
+    if 200 <= status < 300 or status == 409:
+        print(f"ensured folder {folder!r} (http={status})")
+    else:
+        print(f"WARN: could not create folder {folder!r} (http={status}): {out}", file=sys.stderr)
+
+
 def upsert(
     dash: dict,
     *,
@@ -85,8 +99,9 @@ def upsert(
     if dry_run:
         return title, 200, "dry-run"
 
+    dash["metadata"]["namespace"] = ns
     ann = dash.setdefault("metadata", {}).setdefault("annotations", {})
-    ann["grafana.app/folder"] = ann.get("grafana.app/folder", folder)
+    ann["grafana.app/folder"] = folder
     for key in ("resourceVersion", "generation", "creationTimestamp", "uid"):
         dash["metadata"].pop(key, None)
 
@@ -127,15 +142,19 @@ def main() -> int:
         sys.exit("set GRAFANA_URL and GRAFANA_TOKEN in .env or environment")
 
     ns = namespace()
-    folder = os.environ.get("GRAFANA_DASHBOARD_FOLDER", "network-lab").strip() or "network-lab"
+    folder = os.environ.get("GRAFANA_DASHBOARD_FOLDER", "ktranslate").strip() or "ktranslate"
+    prom_uid = os.environ.get("GRAFANA_PROM_DS_UID", "grafanacloud-prom").strip() or "grafanacloud-prom"
     skipped = skip_set()
+    ensure_folder(base, token, folder, args.dry_run)
     fails = 0
 
     for path in sorted(DASH_DIR.glob("*.json")):
         if path.name in skipped:
             print(f"skip {path.name}")
             continue
-        dash = json.loads(path.read_text(encoding="utf-8"))
+        raw_text = path.read_text(encoding="utf-8")
+        raw_text = raw_text.replace("grafanacloud-marcnetterfield1-prom", prom_uid)
+        dash = json.loads(raw_text)
         title, status, action = upsert(
             dash,
             base=base,
